@@ -228,15 +228,44 @@
   function collection(){
     return `<div class="full collection ${view}"><header class="topbar">${backButton}<h1>${titles[view]}</h1></header><div class="cards">${view==="like"?likedCards():view==="trip"?tripCards():memoryCards()}</div>${view==="like"?'<button class="pill plan-button" data-act="plan">Plan</button>':""}</div>`;
   }
+  function walkingMapLink(stops,current){
+    const coordinates=p=>p.latitude+","+p.longitude;
+    const usePlaceIds=config.placeSource==="sqlite";
+    const locationText=p=>usePlaceIds?[p.name,p.address].filter(Boolean).join(", "):coordinates(p);
+    const params=new URLSearchParams({api:"1"});
+    if(stops.length===1){
+      const place=get(stops[0]);
+      params.set("query",locationText(place));
+      if(usePlaceIds)params.set("query_place_id",place.id);
+      return {href:"https://www.google.com/maps/search/?"+params,label:"View place in Google Maps"};
+    }
+    // Mobile Maps URLs support three waypoints between the endpoints.
+    const legsPerLink=4;
+    const first=Math.floor(Math.min(current,stops.length-2)/legsPerLink)*legsPerLink;
+    const segment=stops.slice(first,first+legsPerLink+1).map(get);
+    const origin=segment[0],destination=segment[segment.length-1],waypoints=segment.slice(1,-1);
+    params.set("travelmode","walking");
+    params.set("origin",locationText(origin));
+    params.set("destination",locationText(destination));
+    if(waypoints.length)params.set("waypoints",waypoints.map(locationText).join("|"));
+    if(usePlaceIds){
+      params.set("origin_place_id",origin.id);
+      params.set("destination_place_id",destination.id);
+      if(waypoints.length)params.set("waypoint_place_ids",waypoints.map(p=>p.id).join("|"));
+    }
+    const label=segment.length===stops.length?"Open full walk in Google Maps"
+      :`Walk stops ${first+1}–${first+segment.length} in Google Maps`;
+    return {href:"https://www.google.com/maps/dir/?"+params,label};
+  }
   function itinerary(){
     const planning=view==="planning",t=planning?draft:activeTrip;
     if(!planning && walkingStop!==null){
       const place=get(t.stops[walkingStop]);
-      const query=new URLSearchParams({api:"1",destination:[place.latitude,place.longitude].join(","),travelmode:"walking",dir_action:"navigate"});
+      const link=walkingMapLink(t.stops,walkingStop);
       const last=walkingStop===t.stops.length-1;
       return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small>
         <section class="route-sheet glass"><header aria-live="polite"><p>Stop ${walkingStop+1} of ${t.stops.length}</p><h1>${h(place.name)}</h1><p>${h(place.address)}</p></header>
-        <a class="walking-link" href="https://www.google.com/maps/dir/?${h(query.toString())}" target="_blank" rel="noopener noreferrer">Walking directions in Google Maps ↗</a>
+        <a class="walking-link" href="${h(link.href)}" target="_blank" rel="noopener noreferrer">${h(link.label)} ↗</a>
         <div class="drawing-tools">${walkingStop?'<button data-act="previous-stop">Previous stop</button>':""}<button data-act="arrived">${last?"Finish walk":"Arrived · Next stop"}</button></div></section>`;
     }
     const drawControls=planning&&config.drawingEnabled

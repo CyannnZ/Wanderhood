@@ -127,7 +127,7 @@ tests/
 
 ## Status and roadmap
 
-The most recent verified baseline count was **7,141 places**. Future counts reflect provider updates. Open a saved trip and tap **Start** to follow its stops in order. Each stop has a Google Maps walking-directions link. Return to Wanderhood and tap **Arrived · Next stop** or **Finish walk**. In the profile menu, **Change password** works in a signed-in browser. Signing out revokes that login’s password recovery access.
+The most recent verified baseline count was **7,141 places**. Future counts reflect provider updates. Open a saved trip and tap **Start** to follow its stops in order. **Open full walk in Google Maps** gives walking directions from the first saved stop through the last. Walks with more than five stops open in consecutive sections, with the stop numbers shown on each link. A single-stop trip opens the place in Google Maps. Return to Wanderhood and tap **Arrived · Next stop** or **Finish walk**. In the profile menu, **Change password** works in a signed-in browser. Signing out revokes that login’s password recovery access.
 
 Run the offline tests from the repository root:
 

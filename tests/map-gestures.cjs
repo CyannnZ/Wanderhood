@@ -235,7 +235,7 @@ async function run(){
       assert.ok((await response.text()).includes('id="'+policy.hash.slice(1)+'"'));
     }
     await send("Page.addScriptToEvaluateOnNewDocument",{source:`
-      const trip={id:"sample-walk",name:"Museum walk",stops:["coffee","chapter"]};
+      const trip={id:"sample-walk",name:"Museum walk",stops:["coffee","chapter","forma"]};
       const original=window.fetch.bind(window);
       window.fetch=(input,options)=>{
         const path=new URL(input,location.href).pathname;
@@ -257,12 +257,19 @@ async function run(){
     };
     await clickAction("menu");await clickAction("trip");await clickAction("open-trip");
     await clickAction("start");
-    const destination=async()=>new URL(await evaluate("document.querySelector('.walking-link').href")).searchParams;
-    assert.equal((await destination()).get("destination"),"40.7323,-73.9973");
-    assert.equal((await destination()).get("travelmode"),"walking");
+    const walkLink=()=>evaluate("document.querySelector('.walking-link').href");
+    const fullWalk=new URL(await walkLink());
+    assert.equal(fullWalk.origin+fullWalk.pathname,"https://www.google.com/maps/dir/");
+    assert.deepEqual(Object.fromEntries(fullWalk.searchParams),{
+      api:"1",travelmode:"walking",origin:"40.7323,-73.9973",
+      waypoints:"40.7217,-73.9988",destination:"40.7427,-73.9923"
+    });
     await clickAction("arrived");
-    assert.equal((await destination()).get("destination"),"40.7217,-73.9988");
+    assert.equal(await evaluate("document.querySelector('.route-sheet h1').textContent"),"Chapter House");
+    assert.equal(await walkLink(),fullWalk.href);
     await clickAction("previous-stop");await clickAction("arrived");await clickAction("arrived");
+    assert.equal(await walkLink(),fullWalk.href);
+    await clickAction("arrived");
     assert.equal(await evaluate("document.querySelector('#phone').dataset.view"),"trip");
     const preview=await send("Runtime.evaluate",{awaitPromise:true,returnByValue:true,expression:`
       (async()=>{

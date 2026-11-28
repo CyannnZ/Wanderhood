@@ -80,7 +80,7 @@ img{display:block}
 #notice{position:absolute;z-index:20;left:50%;bottom:82px;transform:translateX(-50%);width:max-content;max-width:86%;border-radius:14px;background:#353639;color:white;font-size:12px;padding:8px 14px;pointer-events:none}
 #notice:empty{display:none}
 .auth{overflow:auto}
-.auth-inner{position:relative;min-height:max(690px,100%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px}
+.auth-inner{position:relative;width:min(100%,442px);margin-inline:auto;min-height:max(690px,100%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px}
 .intro{position:absolute;left:24px;top:72px}
 .intro p{font-size:10px;color:#b8b8b3;line-height:15px}
 .intro h1{margin-top:4px;font-size:32px;font-weight:300;line-height:48px}
@@ -95,6 +95,11 @@ img{display:block}
 .field::after{content:none}
 .field input{width:0;min-width:0;flex:1;background:none;border:0;border-left:1px solid #ffffff2e;padding:0 4px 0 8px;height:15px;font-size:13px;outline:none;border-radius:0}
 .field input::placeholder{color:#dad9d2;opacity:1}
+.field input:is(:autofill, :-webkit-autofill){
+  background-clip:text;
+  -webkit-text-fill-color:var(--ink);
+  caret-color:var(--ink);
+}
 .field button{flex:none}
 .auth-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}
 .switch{text-align:center;font-size:12px;color:#c5c5be;margin:8px 0 -4px}
@@ -103,4 +108,9 @@ img{display:block}
 .terms{text-align:center;font-size:10px;line-height:15px;color:#aaa9a5;margin-top:12px}
 .terms a,.walking-link{color:inherit;text-decoration:underline}
 .form-error{font-size:11px;color:#ffcfbc;padding-top:6px}
+@media(min-width:600px){
+  .auth-inner{min-height:100%;display:grid;grid-template-rows:minmax(max-content,1fr) auto minmax(max-content,1fr);justify-content:stretch}
+  .auth .intro{position:static;align-self:end;margin-bottom:20px}
+  .auth .terms{align-self:start}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

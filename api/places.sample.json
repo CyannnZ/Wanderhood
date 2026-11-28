@@ -1,0 +1,6 @@
+[
+  {"id":"coffee","name":"Sunday Coffee","address":"18 W 8th St, New York","borough":"Manhattan","category":"Cafe","longitude":-73.9973,"latitude":40.7323,"tagline":"Coffee, warm light, slow mornings.","photo":"/assets/sunday-coffee.png","photos":[]},
+  {"id":"chapter","name":"Chapter House","address":"42 Crosby St, New York","borough":"Manhattan","category":"Shop","longitude":-73.9988,"latitude":40.7217,"tagline":"A quiet corner for your next read.","photo":"/assets/chapter-house.png","photos":[]},
+  {"id":"forma","name":"Forma Gallery","address":"126 W 22nd St, New York","borough":"Manhattan","category":"Art","longitude":-73.9923,"latitude":40.7427,"tagline":"Art and a little room to breathe.","photo":"/assets/forma-gallery.png","photos":[]},
+  {"id":"amber","name":"Amber Table","address":"31 Water St, Brooklyn","borough":"Brooklyn","category":"Food","longitude":-73.9931,"latitude":40.7031,"tagline":"Seasonal plates in a cozy setting.","photo":"/assets/amber-table.png","photos":[]}
+]

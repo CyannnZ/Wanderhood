@@ -10,10 +10,15 @@ import warnings
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+if __package__:
+    from .environment import load_env
+else:
+    from environment import load_env
 
 
 BASE_URL = "https://gmapapi.jsonutil.online"
 KEY_ENV = "GMAPS_PROXY_KEY"
+DIRECT_KEY_ENV = "GOOGLE_PLACES_API_KEY"
 NYC_PLACE = "places/ChIJOwg_06VPwokRYv534QaPC8g"
 PREVIOUS_COUNT = 7141
 MIN_RATING = 3.5
@@ -43,7 +48,30 @@ PHOTO_NAME = re.compile(r"places/[A-Za-z0-9_-]+/photos/[A-Za-z0-9_-]+")
 
 
 class ProxyError(Exception):
-    pass
+    def __init__(self, message, *, status=None, hint=None, retry_after=None):
+        super().__init__(message)
+        self.status = status
+        self.hint = hint
+        self.retry_after = retry_after
+
+
+def proxy_error_hint(error):
+    """Classify provider errors without repeating response text or credentials."""
+    try:
+        content = error.read(8192).decode("utf-8", errors="replace").lower()
+    except (AttributeError, OSError, ValueError):
+        return None
+    # The proxy also returns localized rate, balance, quota and credential errors.
+    # Unicode escapes preserve recognition of the original upstream messages.
+    if re.search(r"rate.limit.exceeded|too many requests|\u8bf7\u6c42\u8fc7\u4e8e\u9891\u7e41|\u8bf7\u6c42\u9891\u7387\u8fc7\u9ad8", content):
+        return "rate limit"
+    if re.search(r"insufficient (?:balance|credits)|quota (?:exceeded|exhausted)|"
+                 r"daily_limit_exceeded|\u4f59\u989d\u4e0d\u8db3|\u914d\u989d(?:\u4e0d\u8db3|\u8017\u5c3d)|\u6b21\u6570(?:\u4e0d\u8db3|\u5df2\u7528\u5b8c)", content):
+        return "quota or balance"
+    if re.search(r"api_key_(?:invalid|service_blocked|expired)|service_disabled|"
+                 r"billing_disabled|(?:invalid|expired) (?:api )?key|\u65e0\u6548(?:\u7684)?\u5bc6\u94a5|\u5361\u53f7\u5df2\u8fc7\u671f|\u672a\u5f00\u901a", content):
+        return "key, endpoint permission or billing"
+    return None
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -53,13 +81,23 @@ class NoRedirects(HTTPRedirectHandler):
 
 
 class PlacesProxy:
+    base_url = BASE_URL
+    key_header = None
+
     def __init__(self, key):
         self.key = key
         self.opener = build_opener(NoRedirects())
 
     def request(self, path, *, body=None, mask=None, params=None):
-        url = f"{BASE_URL}{path}?{urlencode({**(params or {}), 'key': self.key})}"
+        query = dict(params or {})
         headers = {"Accept": "application/json"}
+        if self.key_header:
+            headers[self.key_header] = self.key
+        else:
+            query["key"] = self.key
+        url = f"{self.base_url}{path}"
+        if query:
+            url += "?" + urlencode(query)
         if body is not None:
             headers["Content-Type"] = "application/json"
         if mask:
@@ -69,10 +107,19 @@ class PlacesProxy:
             with self.opener.open(request, timeout=25) as response:
                 payload = json.load(response)
         except HTTPError as error:
-            error.close()
-            raise ProxyError(f"{path}: HTTP {error.code}") from None
+            with error:
+                hint = proxy_error_hint(error)
+                wait = error.headers.get("Retry-After", "").strip()
+                retry_after = int(wait) if re.fullmatch(r"\d{1,8}", wait) else None
+            endpoint = "Place photo media" if path.endswith("/media") else path
+            message = f"{endpoint}: HTTP {error.code}"
+            if hint:
+                message += f" ({hint})"
+            if retry_after is not None:
+                message += f"; retry after {retry_after} seconds"
+            raise ProxyError(message, status=error.code, hint=hint, retry_after=retry_after) from None
         except (URLError, OSError):
-            raise ProxyError(f"{path}: network, DNS, TLS or connection timeout") from None
+            raise ProxyError(f"{path}: network, DNS, TLS or connection timeout", status=503) from None
         except (UnicodeError, ValueError):
             raise ProxyError(f"{path}: expected a JSON response") from None
         if not isinstance(payload, dict) or "error" in payload:
@@ -111,12 +158,22 @@ class PlacesProxy:
             raise ProxyError("Places Aggregate: returned IDs do not match the reported count")
         return count, ids
 
-    def details(self, place_id):
+    def details(self, place_id, *, extra_fields="", photos_only=False):
         if not PLACE_ID.fullmatch(place_id):
             raise ProxyError("Expected a Place ID without the places/ prefix")
-        result = self.request(f"/v1/places/{place_id}", mask=DETAIL_FIELDS, params={"languageCode": "en"})
-        if result.get("id") != place_id or not result.get("displayName", {}).get("text"):
-            raise ProxyError("Place Details: missing name or mismatched Place ID")
+        mask = "id,photos" if photos_only else ",".join(filter(None, (DETAIL_FIELDS, extra_fields)))
+        path = f"/v1/places/{place_id}"
+        try:
+            result = self.request(path, mask=mask, params={"languageCode": "en"})
+        except ProxyError as error:
+            if photos_only or extra_fields != "location" or error.status != 400 or error.hint:
+                raise
+            # Some valid records reject optional detail fields. Keep the full
+            # eligibility check and exact-ID validation on the reduced response.
+            result = self.request(path, mask="id,displayName,location,shortFormattedAddress,primaryType,rating,businessStatus,photos",
+                                  params={"languageCode": "en"})
+        if result.get("id") != place_id or (not photos_only and not (result.get("displayName") or {}).get("text")):
+            raise ProxyError("Place Details: missing name or mismatched Place ID", status=422)
         return result
 
     def photo(self, name):
@@ -147,6 +204,11 @@ class PlacesProxy:
         if len(places) != 1 or not PLACE_ID.fullmatch(places[0].get("id", "")):
             raise ProxyError("Nearby Search: expected one Place ID in the Midtown sample")
         return {"nearbySearchReturnedPlaceId": True}
+
+
+class DirectPlaces(PlacesProxy):
+    base_url = "https://places.googleapis.com"
+    key_header = "X-Goog-Api-Key"
 
 
 def photo_refs(place):
@@ -218,6 +280,7 @@ def lookup_place(proxy, place_id, with_photos):
 
 
 def main():
+    load_env()
     parser = argparse.ArgumentParser(description=__doc__, epilog="Without arguments, runs smoke --ask-key.")
     parser.add_argument("mode", choices=("count", "smoke", "lookup"))
     parser.add_argument("--expanded", action="store_true", help="Also count the proposed extra primary types")

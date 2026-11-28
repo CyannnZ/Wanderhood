@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "places_proxy"))
 
 from nyc_leisure_proxy import (  # noqa: E402
-    BASELINE_TYPES, EXTRA_TYPES, MIDTOWN, NoRedirects, PlacesProxy, ProxyError, count_city, lookup_place, main, smoke_test,
+    BASELINE_TYPES, EXTRA_TYPES, MIDTOWN, NoRedirects, PlacesProxy, ProxyError, count_city, lookup_place, main, proxy_error_hint, smoke_test,
 )
 
 
@@ -21,6 +21,15 @@ class PlacesProxyTest(unittest.TestCase):
 
     def set_responses(self, *responses):
         self.proxy.opener.open.side_effect = [io.BytesIO(json.dumps(r).encode()) for r in responses]
+
+    def test_localized_provider_errors_keep_their_english_classifications(self):
+        for message, expected in [
+            ("\u8bf7\u6c42\u9891\u7387\u8fc7\u9ad8", "rate limit"),
+            ("\u4f59\u989d\u4e0d\u8db3", "quota or balance"),
+            ("\u5361\u53f7\u5df2\u8fc7\u671f", "key, endpoint permission or billing"),
+        ]:
+            with self.subTest(expected=expected):
+                self.assertEqual(proxy_error_hint(io.BytesIO(message.encode())), expected)
 
     def test_count_preserves_original_scope_and_sends_proxy_key_in_query(self):
         self.set_responses({"count": "7141"}, {"count": 7293})
@@ -42,6 +51,16 @@ class PlacesProxyTest(unittest.TestCase):
         self.assertEqual(len(BASELINE_TYPES), 29)
         self.assertEqual(json.loads(expanded.data)["filter"]["typeFilter"]["includedPrimaryTypes"],
                          list(BASELINE_TYPES + EXTRA_TYPES))
+
+    def test_catalog_field_fallback_still_requires_an_exact_match(self):
+        with patch.object(self.proxy, "request", side_effect=[
+            ProxyError("Field unavailable", status=400), {"id":"another", "displayName":{"text":"Garden"}},
+        ]) as request:
+            with self.assertRaises(ProxyError) as error:
+                self.proxy.details("garden", extra_fields="location")
+            self.assertEqual(error.exception.status, 422)
+            self.assertIn("rating", request.call_args.kwargs["mask"])
+            self.assertNotIn("editorialSummary", request.call_args.kwargs["mask"])
 
     def test_run_without_arguments_asks_for_key_and_runs_smoke(self):
         with (
@@ -97,6 +116,29 @@ class PlacesProxyTest(unittest.TestCase):
             count_city(self.proxy)
         self.assertEqual(str(failure.exception), "/v1:computeInsights: HTTP 403")
         self.assertIsNone(NoRedirects().redirect_request(None, None, 302, "", {}, "https://example.com"))
+
+    def test_provider_rate_limit_keeps_retry_delay_without_repeating_body(self):
+        body = io.BytesIO(b'{"error":{"status":"RESOURCE_EXHAUSTED","reason":"RATE_LIMIT_EXCEEDED","token":"secret"}}')
+        self.proxy.opener.open.side_effect = HTTPError(
+            "https://example.com", 400, "Bad Request", {"Retry-After": "45"}, body)
+        with self.assertRaises(ProxyError) as failure:
+            self.proxy.details("A")
+        self.assertEqual(failure.exception.hint, "rate limit")
+        self.assertEqual(failure.exception.retry_after, 45)
+        self.assertNotIn("secret", str(failure.exception))
+
+    def test_place_alias_mismatch_is_classified_as_a_record_error(self):
+        self.set_responses({"id":"Canonical", "displayName":{"text":"Example Park"}})
+        with self.assertRaises(ProxyError) as failure:
+            self.proxy.details("Old")
+        self.assertEqual(failure.exception.status, 422)
+
+    def test_photo_lookup_only_requests_id_and_photo_references(self):
+        result = {"id": "A", "photos": [{"name": "places/A/photos/One"}]}
+        self.set_responses(result)
+        self.assertEqual(self.proxy.details("A", photos_only=True), result)
+        request = self.proxy.opener.open.call_args.args[0]
+        self.assertEqual(request.get_header("X-goog-fieldmask"), "id,photos")
 
 
 if __name__ == "__main__":

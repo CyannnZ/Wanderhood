@@ -1,732 +1,503 @@
-/* Offline atlas: real borough outlines, snapshot points and an SVG interaction layer. */
-(function () {
-  "use strict";
-
-  const origin = [-73.98, 40.71];
-  const project = ([lon, lat]) => [(lon - origin[0]) * 1000, (origin[1] - lat) * 1320];
-  const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
-  const el = id => document.getElementById(id);
-  const ns = "http://www.w3.org/2000/svg";
-
-  function svg(tag, attrs = {}, label) {
-    const node = document.createElementNS(ns, tag);
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-    if (label !== undefined) node.textContent = label;
-    return node;
+/* Camera coordinates use the 402 × 874 design frame at the citywide scale.
+   XYZ providers and POIs share the same Web Mercator projection. */
+window.createCityMap = function createCityMap({places, stickers, tileUrl, mapImageUrl, onPlace, onViewport, onTileError}) {
+  const surface = document.querySelector("#map");
+  const geography = document.querySelector("#geography");
+  const markers = document.querySelector("#markers");
+  const credit = document.querySelector("#home-controls .credit");
+  let creditHeight = credit.offsetHeight;
+  const width = 402, height = 874, pixelsPerWorld = 244800;
+  const mercatorY = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2;
+  const originX = (-74.259 + 180) / 360 - 15 / pixelsPerWorld;
+  const originY = mercatorY(40.916) - 251 / pixelsPerWorld;
+  const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+  const project = p => [((p.longitude + 180) / 360 - originX) * pixelsPerWorld,
+    (mercatorY(p.latitude) - originY) * pixelsPerWorld];
+  const [[west,south],[east,north]]=window.WanderhoodStudy.cityBounds;
+  const [left,top]=project({longitude:west,latitude:north});
+  const [right,bottom]=project({longitude:east,latitude:south});
+  const city = () => ({x:(left+right)/2,y:(top+bottom)/2,z:1});
+  let camera = city(), saved = null, route = null, request = 0;
+  const buttonCache = new Map(), tiles = new Map(), pointers = new Map();
+  const projected=new WeakMap();
+  function placePoint(p){
+    let entry=projected.get(p);
+    if(!entry||entry.lon!==p.longitude||entry.lat!==p.latitude){
+      entry={lon:p.longitude,lat:p.latitude,xy:project(p)};projected.set(p,entry);
+    }
+    return entry.xy;
   }
-
-  function geometryPath(geometry, point) {
-    if (!geometry) return "";
-    const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
-    return polygons.flat().map(ring => "M" + ring.map(coord =>
-      point(coord).map(value => value.toFixed(2)).join(",")
-    ).join("L") + "Z").join("");
+  let labelId=0;
+  function categoryLabel(category){
+    const ns="http://www.w3.org/2000/svg", id="label-arc-"+(++labelId);
+    const svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("class","sticker-title");svg.setAttribute("aria-hidden","true");
+    const arc=document.createElementNS(ns,"path");
+    // The photo rim and this baseline share the (50, 50) centre at every zoom.
+    arc.id=id;arc.setAttribute("d","M 18.82 68 A 36 36 0 1 1 81.18 68");arc.setAttribute("fill","none");
+    const text=document.createElementNS(ns,"text"),label=document.createElementNS(ns,"textPath");
+    label.setAttribute("href","#"+id);label.setAttribute("startOffset","50%");label.setAttribute("text-anchor","middle");label.textContent=category;
+    if(category.length>10){
+      text.setAttribute("font-size",String(Math.min(16,230/category.length)));
+      label.setAttribute("textLength",String(Math.min(141,category.length*8)));
+      label.setAttribute("lengthAdjust","spacingAndGlyphs");
+    }
+    text.append(label);svg.append(arc,text);return svg;
   }
-
-  function create(atlas, actions, categories) {
-    const canvas = el("map-base");
-    const context = canvas.getContext("2d");
-    const overlay = el("city-map");
-    const previewLayer = el("preview-layer");
-    const districtLayer = el("district-layer");
-    const pinLayer = el("pin-layer");
-    const regionPlaceLayer = el("region-place-layer");
-    const tripLayer = el("trip-layer");
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const [west, north] = project([atlas.cityBounds[0][0], atlas.cityBounds[1][1]]);
-    const [east, south] = project([atlas.cityBounds[1][0], atlas.cityBounds[0][1]]);
-    const overviewWidth = east - west;
-    const overviewHeight = south - north;
-    const center = [(west + east) / 2, (north + south) / 2];
-    const land = atlas.land.features.map(f => new Path2D(geometryPath(f.geometry, project)));
-    const atlasStreets = window.WanderhoodAtlasStreets || {};
-    function streetPath(lines = []) {
-      const path = new Path2D();
-      for (const line of lines) {
-        path.moveTo(...project(line));
-        for (let i = 2; i < line.length; i += 2) path.lineTo(...project([line[i], line[i + 1]]));
-      }
-      return path;
-    }
-    const roadTiles = (atlasStreets.tiles || []).map(tile => ({
-      nw: project([tile.bounds[0], tile.bounds[3]]),
-      se: project([tile.bounds[2], tile.bounds[1]]),
-      local: streetPath(tile.local),
-      major: streetPath(tile.major)
-    }));
-    // Cache the complete network at overview resolution for smooth citywide panning.
-    const overviewRoads = document.createElement("canvas");
-    const roadScale = 1800 / Math.max(overviewWidth, overviewHeight);
-    overviewRoads.width = Math.ceil(overviewWidth * roadScale);
-    overviewRoads.height = Math.ceil(overviewHeight * roadScale);
-    const roadInk = overviewRoads.getContext("2d");
-    roadInk.setTransform(roadScale, 0, 0, roadScale, -west * roadScale, -north * roadScale);
-    for (const [layer, color, weight] of [["local", "#535257", .7], ["major", "#727076", 1.5]]) {
-      roadInk.strokeStyle = color;
-      roadInk.lineWidth = weight / roadScale;
-      for (const tile of roadTiles) roadInk.stroke(tile[layer]);
-    }
-    const sideStreets = streetPath(window.WanderhoodStreets?.local);
-    const localArteries = streetPath(window.WanderhoodStreets?.main);
-    const palette = getComputedStyle(document.documentElement);
-    const colors = Object.fromEntries(Object.entries(categories).map(([key, category]) =>
-      [key, palette.getPropertyValue("--c-" + category.css).trim()]
-    ));
-    const boroughNotes = [
-      [-73.970, 40.792, "曼哈顿", "MANHATTAN", -57],
-      [-73.878, 40.660, "布鲁克林", "BROOKLYN", 0],
-      [-73.783, 40.763, "皇后区", "QUEENS", 0],
-      [-73.848, 40.880, "布朗克斯", "THE BRONX", 0],
-      [-74.156, 40.561, "斯塔滕岛", "STATEN ISLAND", 0]
-    ];
-    const waterNotes = [
-      [-74.038, 40.803, "Hudson River", -55],
-      [-74.087, 40.642, "Upper New York Bay", -47],
-      [-73.911, 40.566, "Lower New York Bay", 0],
-      [-73.748, 40.885, "Long Island Sound", 0]
-    ];
-    let width = 0, height = 0, ratio = 1, fitScale = 1, frame = 0, flight = 0;
-    let camera = { x: center[0], y: center[1], zoom: 1 };
-    let model = null, buckets = [], districtNodes = [], previewNodes = [], pinNodes = [], tripNodes = [];
-    let regionPlaces = [];
-    const regionPlaceNodes = new Map();
-    let outline, line, gesture, pinch, suppressClick = 0, nextLabelId = 0;
-    const touches = new Map();
-
-    const scale = () => fitScale * camera.zoom;
-    const screen = ([x, y]) => [(x - camera.x) * scale() + width / 2, (y - camera.y) * scale() + height / 2];
-    const world = ([x, y]) => [(x - width / 2) / scale() + camera.x, (y - height / 2) / scale() + camera.y];
-
-    function requestDraw() {
-      if (!frame) frame = requestAnimationFrame(draw);
-    }
-
-    function resize() {
-      const rect = overlay.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      width = rect.width;
-      height = rect.height;
-      ratio = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      overlay.setAttribute("viewBox", "0 0 " + width + " " + height);
-      const gutter = width < 440 ? 30 : 84;
-      fitScale = Math.min((width - gutter) / overviewWidth, (height - Math.min(112, height * .16)) / overviewHeight);
-      if (fitScale <= 0) fitScale = 0.2;
-      requestDraw();
-    }
-
-    function base() {
-      const s = scale();
-      const [x, y] = screen([0, 0]);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.fillStyle = "#18191c";
-      context.fillRect(0, 0, width, height);
-
-      context.save();
-      context.translate(x, y);
-      context.scale(s, s);
-      context.fillStyle = "#2a2a2d";
-      context.strokeStyle = "#37373a";
-      context.lineWidth = 1.1 / s;
-      for (const path of land) {
-        context.fill(path, "evenodd");
-        context.stroke(path);
-      }
-      const close = camera.zoom > 4;
-      context.lineCap = "round";
-      context.lineJoin = "round";
-      if (s <= roadScale) {
-        context.drawImage(overviewRoads, west, north, overviewRoads.width / roadScale, overviewRoads.height / roadScale);
-      } else {
-        const [left, top] = world([0, 0]);
-        const [right, bottom] = world([width, height]);
-        const visible = roadTiles.filter(t => t.nw[0] <= right && t.se[0] >= left && t.nw[1] <= bottom && t.se[1] >= top);
-        context.strokeStyle = "#49484d";
-        context.lineWidth = (close ? 1 : .7) / s;
-        for (const tile of visible) context.stroke(tile.local);
-        if (close) context.stroke(sideStreets);
-        context.strokeStyle = "#66656b";
-        context.lineWidth = (close ? 2 : 1.2) / s;
-        for (const tile of visible) context.stroke(tile.major);
-        if (close) context.stroke(localArteries);
-      }
-      context.restore();
-    }
-
-    function drawPoints() {
-      const s = scale();
-      const [tx, ty] = screen([0, 0]);
-      const close = camera.zoom >= 9;
-      const detail = markerProgress(1.15, 8);
-      for (const { points, color, muted } of buckets) {
-        const size = muted ? 1.05 + 1.1 * detail : 1.4 + 2.1 * detail;
-        context.fillStyle = color;
-        context.globalAlpha = muted ? .19 + .08 * detail : .30 + .32 * detail;
-        context.beginPath();
-        for (const { xy } of points) {
-          const x = xy[0] * s + tx;
-          const y = xy[1] * s + ty;
-          if (x < 0 || x > width || y < 0 || y > height) continue;
-          if (close && !muted) {
-            context.moveTo(x + size / 2, y);
-            context.arc(x, y, size / 2, 0, 2 * Math.PI);
-          } else {
-            context.rect(x - size / 2, y - size / 2, size, size);
-          }
-        }
-        context.fill();
-      }
-      context.globalAlpha = 1;
-    }
-
-    function drawLabels() {
-      if (camera.zoom > 3.3) return;
-      const compact = width < 520;
-      const ink = "#e1dddf";
-      context.textAlign = "center";
-      context.lineJoin = "round";
-      for (const [lon, lat, cn, en, angle] of boroughNotes) {
-        const [x, y] = screen(project([lon, lat]));
-        context.save();
-        context.translate(x, y);
-        context.rotate(angle * Math.PI / 180);
-        context.strokeStyle = "#2a2a2d";
-        context.fillStyle = ink;
-        context.lineWidth = 3;
-        context.font = "600 " + (compact ? 11 : 15) + "px " + palette.getPropertyValue("--font-body");
-        context.strokeText(cn, 0, 0);
-        context.fillText(cn, 0, 0);
-        if (!compact) {
-          context.font = "600 9px Georgia, serif";
-          context.letterSpacing = "1.25px";
-          context.strokeText(en, 0, 15);
-          context.fillText(en, 0, 15);
-          context.letterSpacing = "0px";
-        }
-        context.restore();
-      }
-
-      context.fillStyle = "#9d999f";
-      context.font = (compact ? "italic 9px" : "italic 12px") + " Georgia, serif";
-      for (const [lon, lat, name, angle] of waterNotes) {
-        if (compact && name === "Long Island Sound") continue;
-        const [x, y] = screen(project([lon, lat]));
-        context.save();
-        context.translate(x, y);
-        context.rotate(angle * Math.PI / 180);
-        context.fillText(name, 0, 0);
-        context.restore();
-      }
-    }
-
-    function drawStreetLabels() {
-      context.save();
-      context.font = "500 9px " + palette.getPropertyValue("--font-body");
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillStyle = "#a49fa6";
-      context.strokeStyle = "#29282c";
-      context.lineWidth = 2.5;
-      const placed = [];
-      for (const [lon, lat, dx, dy, name] of atlasStreets.labels || []) {
-        const [x, y] = screen(project([lon, lat]));
-        if (x < 20 || x > width - 20 || y < 35 || y > height - 15 ||
-            placed.some(([px, py]) => Math.abs(px - x) < 75 && Math.abs(py - y) < 35)) continue;
-        let angle = Math.atan2(-dy * 1.32, dx);
-        if (angle > Math.PI / 2) angle -= Math.PI;
-        if (angle < -Math.PI / 2) angle += Math.PI;
-        context.save();
-        context.translate(x, y);
-        context.rotate(angle);
-        context.strokeText(name, 0, 0);
-        context.fillText(name, 0, 0);
-        context.restore();
-        placed.push([x, y]);
-      }
-      context.restore();
-    }
-
-    function position(node, [x, y], shown = true) {
-      const inView = shown && x >= -46 && x <= width + 46 && y >= -46 && y <= height + 46;
-      node.style.display = inView ? "" : "none";
-      if (inView) node.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ")");
-      return inView;
-    }
-
-    function markerProgress(start, end) {
-      const t = clamp((camera.zoom - start) / (end - start), 0, 1);
-      return t * t * (3 - 2 * t);
-    }
-
-    function markerAppearance(marker, appearance) {
-      return marker.photo ? appearance : { radius: Math.min(appearance.radius, 7), photo: 0, label: 0 };
-    }
-
-    function applyMarkerStyle(marker, appearance) {
-      const { radius, photo, label } = appearance;
-      marker.dot.setAttribute("r", (radius * (1 - photo * .6)).toFixed(2));
-      marker.dot.style.opacity = (1 - photo).toFixed(2);
-      marker.hit.setAttribute("r", Math.max(12, radius + 4).toFixed(2));
-      marker.node.dataset.markerView = label > 0 ? "sticker" : photo > 0 ? "photo" : "dot";
-      if (!marker.photo) return;
-      marker.photo.style.display = photo > 0 ? "" : "none";
-      if (photo > 0) {
-        marker.photo.style.opacity = photo.toFixed(2);
-        marker.photo.setAttribute("transform", "scale(" + (radius / 24).toFixed(3) + ")");
-      }
-      if (marker.caption) {
-        marker.caption.style.display = label > 0 ? "" : "none";
-        marker.caption.style.opacity = label.toFixed(2);
-      }
-    }
-
-    function fitsOtherPins([x, y], radius, occupied) {
-      return occupied.every(([px, py, pr]) => (px - x) ** 2 + (py - y) ** 2 >= (pr + radius) ** 2);
-    }
-
-    function drawRegionPlaces(occupied) {
-      const detail = markerProgress(8, 48);
-      const spacing = 12 + 11 * (1 - detail);
-      const appearance = { radius: 2.8 + 1.2 * detail, photo: 0, label: 0 };
-      const visible = new Set();
-      const withinViewport = ([x, y]) => x >= 12 && x <= width - 12 && y >= 12 && y <= height - 12;
-      if (camera.zoom >= 1.65) {
-        for (const place of regionPlaces) {
-          const pixel = screen(place.xy);
-          if (!withinViewport(pixel)) continue;
-          let slot = fitsOtherPins(pixel, spacing, occupied) ? pixel : null;
-          // At street level, separate entries imported at the same building point.
-          if (!slot && (camera.zoom >= 78 || camera.zoom >= 52 && occupied.some(([x, y]) =>
-            Math.abs(x - pixel[0]) < 6 && Math.abs(y - pixel[1]) < 6
-          ))) {
-            const [x, y] = pixel;
-            const offsets = camera.zoom >= 78 ? [26, 52] : [26];
-            slot = offsets.flatMap(d => [
-              [x + d, y], [x - d, y], [x, y + d], [x, y - d],
-              [x + d, y + d], [x - d, y - d], [x + d, y - d], [x - d, y + d]
-            ]).find(candidate => withinViewport(candidate) && fitsOtherPins(candidate, spacing, occupied));
-          }
-          if (!slot) continue;
-          let marker = regionPlaceNodes.get(place.id);
-          if (!marker) {
-            marker = placeNode(place);
-            applyMarkerStyle(marker, appearance);
-            regionPlaceNodes.set(place.id, marker);
-          }
-          if (marker.node.parentNode !== regionPlaceLayer) regionPlaceLayer.append(marker.node);
-          marker.dot.setAttribute("r", appearance.radius.toFixed(2));
-          position(marker.node, slot);
-          visible.add(place.id);
-          occupied.push([slot[0], slot[1], spacing]);
-        }
-      }
-      for (const node of regionPlaceLayer.children) {
-        if (!visible.has(node.dataset.mapPlace)) node.style.display = "none";
-      }
-    }
-
-    function draw() {
-      frame = 0;
-      if (!width || !height || !model) return;
-      base();
-      drawPoints();
-      drawStreetLabels();
-      drawLabels();
-      const selected = model.selected;
-      outline.setAttribute("d", selected && camera.zoom >= 1.65 ? geometryPath(selected.geometry, coord => screen(project(coord))) : "");
-      const regionStyle = {
-        radius: 6 + 15 * markerProgress(1.15, 4.1),
-        photo: markerProgress(1.2, 1.9),
-        label: markerProgress(2.45, 3.35)
-      };
-      const placeStyle = {
-        radius: 5 + 15 * markerProgress(1.45, 5.2),
-        photo: markerProgress(1.5, 2.65),
-        label: markerProgress(3.35, 4.9)
-      };
-      const previewStyle = {
-        radius: 3 + 13 * markerProgress(1.6, 5.2),
-        photo: markerProgress(1.65, 2.85),
-        label: markerProgress(4.65, 6.1)
-      };
-      const occupied = [];
-      const tripScale = .7 + .3 * markerProgress(1, 3.2);
-      for (const { node, place } of tripNodes) {
-        const pixel = screen(place.xy);
-        if (position(node, pixel)) {
-          node.setAttribute("transform", node.getAttribute("transform") + " scale(" + tripScale.toFixed(2) + ")");
-          occupied.push([pixel[0], pixel[1], 15 * tripScale]);
-        }
-      }
-      for (const marker of districtNodes) {
-        const pixel = screen(marker.region.xy);
-        const appearance = markerAppearance(marker, regionStyle);
-        const spacing = appearance.radius + 7 + 12 * appearance.label;
-        const visible = !selected || camera.zoom < 1.65;
-        if (position(marker.node, pixel, visible)) {
-          applyMarkerStyle(marker, appearance);
-          occupied.push([pixel[0], pixel[1], spacing]);
-        }
-      }
-      for (const marker of pinNodes) {
-        const pixel = screen(marker.place.xy);
-        let appearance = markerAppearance(marker, placeStyle);
-        let spacing = appearance.radius + 6 + 5 * appearance.label;
-        const isActive = marker.place.id === model.active?.id;
-        let slot = isActive || ((!selected || camera.zoom >= 1.65) && fitsOtherPins(pixel, spacing, occupied)) ? pixel : null;
-        if (!slot && selected && marker.photo && camera.zoom >= 2.65) {
-          // Where venues are close, keep a smaller photo visible until there is room for its label.
-          appearance = { ...appearance, radius: Math.min(appearance.radius, 12), label: 0 };
-          spacing = appearance.radius + 4;
-          if (fitsOtherPins(pixel, spacing, occupied)) slot = pixel;
-        }
-        if (!slot && camera.zoom >= 3.3) {
-          const [x, y] = pixel;
-          const gap = spacing * 2;
-          slot = [[x + gap, y], [x - gap, y], [x, y + gap], [x, y - gap]].find(candidate =>
-            candidate[0] > 24 && candidate[0] < width - 24 && candidate[1] > 28 && candidate[1] < height - 28 &&
-            fitsOtherPins(candidate, spacing, occupied));
-        }
-        if (position(marker.node, slot || pixel, Boolean(slot))) {
-          applyMarkerStyle(marker, appearance);
-          occupied.push([slot[0], slot[1], spacing]);
-        }
-      }
-      if (selected) drawRegionPlaces(occupied);
-      const maxPreviews = Math.min(28, 10 + Math.floor(8 * Math.log2(Math.max(1, camera.zoom))));
-      let visiblePreviews = 0;
-      for (const marker of previewNodes) {
-        const appearance = markerAppearance(marker, previewStyle);
-        const previewSpacing = 13 + appearance.radius + 8 * appearance.label;
-        const pixel = screen(marker.place.xy);
-        const [x, y] = pixel;
-        const visible = visiblePreviews < maxPreviews && x >= 18 && x <= width - 18 && y >= 70 && y <= height - 34 &&
-          !(x > width - 69 && y > height - 166) && fitsOtherPins(pixel, previewSpacing, occupied);
-        if (position(marker.node, pixel, visible)) {
-          applyMarkerStyle(marker, appearance);
-          visiblePreviews++;
-          occupied.push([x, y, previewSpacing]);
-        }
-      }
-      line.setAttribute("points", model.trip.map(place => screen(place.xy).join(",")).join(" "));
-      el("zoom-in").disabled = camera.zoom >= 80;
-      el("zoom-out").disabled = camera.zoom <= 0.58;
-      el("map-canvas").classList.toggle("is-closeup", camera.zoom > 3.3);
-    }
-
-    function markerIcon(node, imageUrl, name) {
-      const hit = svg("circle", { r: 12, class: "map-hit" });
-      const dot = svg("circle", { class: "zoom-marker-dot" });
-      node.append(hit, dot);
-      if (!imageUrl) return { node, hit, dot };
-      const radius = 24;
-      const photo = svg("g", { class: "zoom-marker-photo" });
-      let caption;
-      if (name) {
-        caption = svg("g");
-        caption.append(svg("path", {
-          d: "M" + (-radius / 3) + " " + (radius - 1) + "H" + radius / 3 + "L0 " + (radius + 10) + "Z",
-          class: "sticker-tail"
-        }));
-      }
-      photo.append(svg("circle", { r: radius + 2, class: "sticker-rim" }));
-      const image = svg("image", {
-        href: imageUrl, x: -radius, y: -radius, width: radius * 2, height: radius * 2,
-        class: "sticker-photo", preserveAspectRatio: "xMidYMid slice"
-      });
-      photo.append(image);
-      if (caption) {
-        const pathId = "pin-arc-" + ++nextLabelId;
-        const arc = svg("defs");
-        arc.append(svg("path", { id: pathId, d: "M -32 -4 A 32 32 0 0 1 32 -4" }));
-        caption.append(arc);
-        const labelWidth = Math.max(46, Array.from(name).length * 15 + 12);
-        caption.append(svg("rect", {
-          x: -labelWidth / 2, y: -radius - 29, width: labelWidth, height: 34, rx: 5, class: "map-hit"
-        }));
-        const label = svg("text", { class: "sticker-name", "text-anchor": "middle" });
-        label.append(svg("textPath", { href: "#" + pathId, startOffset: "50%" }, name));
-        caption.append(label);
-        photo.append(caption);
-      }
-      node.append(photo);
-      return { node, hit, dot, photo, caption };
-    }
-
-    function regionNode(region) {
-      const current = model.selected?.id === region.id;
-      const hasPhoto = Boolean(region.cover?.photo);
-      const node = svg("g", {
-        class: "map-district atlas-region" + (current ? " is-selected" : "") + (hasPhoto ? " is-featured" : ""),
-        role: "button",
-        tabindex: "0",
-        "data-map-region": region.id,
-        "aria-label": "浏览片区：" + region.name,
-        "aria-pressed": String(current)
-      });
-      node.style.setProperty("--cat-color", colors[region.categories[0]] || "#456858");
-      node.append(svg("title", {}, region.name));
-      return { region, ...markerIcon(node, region.cover?.photo?.url, region.title) };
-    }
-
-    function placeNode(place, subtle = false) {
-      const current = model.active?.id === place.id;
-      const node = svg("g", {
-        class: "map-pin photo-pin" + (current ? " is-active" : "") + (subtle ? " preview-pin" : ""),
-        role: "button",
-        tabindex: "0",
-        "data-map-place": place.id,
-        "aria-label": "查看地点：" + place.name
-      });
-      node.style.setProperty("--cat-color", colors[place.category]);
-      node.append(svg("title", {}, place.name));
-      return { place, ...markerIcon(node, place.photo?.url, place.label) };
-    }
-
-    function render(next) {
-      if (model?.selected?.id !== next.selected?.id) {
-        regionPlaceNodes.clear();
-        regionPlaceLayer.replaceChildren();
-      }
-      model = next;
-      buckets = [];
-      for (const [items, muted] of [[model.points, false], [model.context, true]]) {
-        const byCategory = Object.fromEntries(Object.keys(categories).map(key => [key, []]));
-        for (const place of items) byCategory[place.category].push(place);
-        for (const [key, points] of Object.entries(byCategory)) buckets.push({ points, color: colors[key], muted });
-      }
-      const priorFocus = document.activeElement;
-      outline = svg("path", { class: "atlas-envelope" });
-      districtNodes = model.regions
-        .slice().sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
-        .map(regionNode);
-      districtLayer.replaceChildren(outline, ...districtNodes.map(item => item.node));
-
-      line = svg("polyline", { class: "trip-route" });
-      tripNodes = model.trip.map((place, index) => {
-        const node = svg("g");
-        node.append(svg("circle", { r: 21, class: "map-hit" }));
-        node.append(svg("circle", { r: 11, class: "trip-node-bg" }));
-        node.append(svg("text", { x: 0, y: 3.7, class: "trip-node-text" }, String(index + 1)));
-        return { node, place };
-      });
-      const selectedIds = new Set(model.trip.map(place => place.id));
-      const records = new Map(model.pins.map(place => [place.id, place]));
-      if (model.active) records.set(model.active.id, model.active);
-      regionPlaces = (model.regionPlaces || []).filter(place => !selectedIds.has(place.id) && !records.has(place.id));
-      previewNodes = model.preview.filter(place => !selectedIds.has(place.id) && !records.has(place.id))
-        .map(place => placeNode(place, true));
-      previewLayer.replaceChildren(...previewNodes.map(item => item.node));
-      pinNodes = Array.from(records.values()).filter(place => !selectedIds.has(place.id))
-        .sort((a, b) => Number(b.id === model.active?.id) - Number(a.id === model.active?.id) ||
-          (model.selected ? Number(Boolean(b.photo)) - Number(Boolean(a.photo)) : 0))
-        .map(place => placeNode(place));
-      // Numbered stops remain visible even when the optional connecting line is off.
-      line.style.display = model.showTripLine ? "" : "none";
-      tripLayer.replaceChildren(line);
-      pinLayer.replaceChildren(...pinNodes.map(item => item.node), ...tripNodes.map(({ node, place }) => {
-        node.classList.add("map-pin", "numbered-pin");
-        node.setAttribute("role", "button");
-        node.setAttribute("tabindex", "0");
-        node.setAttribute("data-map-place", place.id);
-        node.setAttribute("aria-label", "查看行程地点：" + place.name);
-        return node;
-      }));
-      if (priorFocus?.matches("[data-map-place], [data-map-region]")) {
-        const target = [...pinLayer.children, ...districtLayer.children, ...previewLayer.children, ...regionPlaceLayer.children].find(node =>
-          node.dataset.mapPlace && node.dataset.mapPlace === priorFocus.dataset.mapPlace ||
-          node.dataset.mapRegion && node.dataset.mapRegion === priorFocus.dataset.mapRegion
-        );
-        (target || overlay).focus({ preventScroll: true });
-      }
-      requestDraw();
-    }
-
-    function cameraAt(nextX, nextY, zoom) {
-      return {
-        x: clamp(nextX, west - 85, east + 85),
-        y: clamp(nextY, north - 85, south + 85),
-        zoom: clamp(zoom, 0.58, 80)
-      };
-    }
-
-    function move(nextX, nextY, zoom = camera.zoom) {
-      cancelAnimationFrame(flight);
-      camera = cameraAt(nextX, nextY, zoom);
-      requestDraw();
-    }
-
-    function flyTo(x, y, zoom) {
-      if (reduceMotion.matches) return move(x, y, zoom);
-      cancelAnimationFrame(flight);
-      const from = camera;
-      const to = cameraAt(x, y, zoom);
-      const started = performance.now();
-      function animate(now) {
-        const progress = Math.min(1, Math.max(0, (now - started) / 390));
-        const ease = progress * progress * (3 - 2 * progress);
-        camera = {
-          x: from.x + (to.x - from.x) * ease,
-          y: from.y + (to.y - from.y) * ease,
-          zoom: from.zoom * (to.zoom / from.zoom) ** ease
-        };
-        requestDraw();
-        if (progress < 1) flight = requestAnimationFrame(animate);
-      }
-      flight = requestAnimationFrame(animate);
-    }
-
-    function zoomBy(factor, pixel = [width / 2, height / 2]) {
-      const [x, y] = world(pixel);
-      const zoom = clamp(camera.zoom * factor, 0.58, 80);
-      const s = fitScale * zoom;
-      move(x - (pixel[0] - width / 2) / s, y - (pixel[1] - height / 2) / s, zoom);
-    }
-
-    function fit(xys, minimum = 20, maximum = 650) {
-      if (!xys.length) return;
-      const xs = xys.map(xy => xy[0]), ys = xys.map(xy => xy[1]);
-      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const spanX = clamp(x1 - x0, minimum, maximum);
-      const spanY = clamp(y1 - y0, minimum, maximum);
-      const focusWidth = width || overlay.parentElement.clientWidth || 350;
-      const focusHeight = height || overlay.parentElement.clientHeight || 390;
-      const padding = focusWidth < 440 ? 96 : 124;
-      const zoom = Math.min((focusWidth - padding) / spanX, (focusHeight - padding) / spanY) / fitScale;
-      flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.max(1, zoom));
-    }
-
-    function reset() { flyTo(center[0], center[1], 1); }
-
-    function selectTarget(target) {
-      const marker = target.closest("[data-map-place], [data-map-region]");
-      if (!marker) return false;
-      if (marker.dataset.mapPlace) actions.place(marker.dataset.mapPlace, marker);
-      else actions.region(marker.dataset.mapRegion);
-      return true;
-    }
-
-    function nearby(pixel) {
-      const [x, y] = world(pixel);
-      let radiusSquared = (10 / scale()) ** 2;
-      let match;
-      // At a closer zoom, the surrounding context dots can also open details.
-      const layers = camera.zoom >= 6 ? [model.points, model.context] : [model.points];
-      for (const points of layers) {
-        for (const place of points) {
-          const distance = (place.xy[0] - x) ** 2 + (place.xy[1] - y) ** 2;
-          if (distance < radiusSquared) {
-            radiusSquared = distance;
-            match = place;
-          }
-        }
-      }
-      return match;
-    }
-
-    overlay.addEventListener("pointerdown", event => {
-      if (event.button !== 0) return;
-      if (event.pointerType === "touch") {
-        if (touches.size >= 2) return;
-        touches.set(event.pointerId, [event.clientX, event.clientY]);
-        if (touches.size === 2) {
-          gesture = null;
-          pinch = pinchMetrics();
-          for (const id of touches.keys()) overlay.setPointerCapture(id);
-          return;
-        }
-      }
-      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-    });
-
-    function pinchMetrics() {
-      const [first, second] = touches.values();
-      const rect = overlay.getBoundingClientRect();
-      return {
-        center: [(first[0] + second[0]) / 2 - rect.left, (first[1] + second[1]) / 2 - rect.top],
-        distance: Math.max(1, Math.hypot(first[0] - second[0], first[1] - second[1]))
-      };
-    }
-
-    overlay.addEventListener("pointermove", event => {
-      if (touches.has(event.pointerId)) touches.set(event.pointerId, [event.clientX, event.clientY]);
-      if (pinch) {
-        const next = pinchMetrics();
-        const [x, y] = world(pinch.center);
-        const zoom = clamp(camera.zoom * next.distance / pinch.distance, 0.58, 80);
-        const s = fitScale * zoom;
-        move(x - (next.center[0] - width / 2) / s, y - (next.center[1] - height / 2) / s, zoom);
-        pinch = next;
-        return;
-      }
-      if (gesture?.id !== event.pointerId) return;
-      const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
-      if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
-      if (!gesture.moved) {
-        gesture.moved = true;
-        overlay.setPointerCapture(event.pointerId);
-        overlay.classList.add("is-dragging");
-      }
-      move(camera.x - dx / scale(), camera.y - dy / scale());
-      gesture.x = event.clientX;
-      gesture.y = event.clientY;
-    });
-    function endGesture(event) {
-      const endedTouch = touches.delete(event.pointerId);
-      if (pinch && endedTouch) {
-        pinch = null;
-        suppressClick = performance.now() + 300;
-        if (touches.size) {
-          const [id, [x, y]] = touches.entries().next().value;
-          gesture = { id, x, y, moved: true };
-        }
-      }
-      if (gesture?.id !== event.pointerId) return;
-      if (gesture.moved) suppressClick = performance.now() + 300;
-      overlay.classList.remove("is-dragging");
-      gesture = null;
-    }
-    overlay.addEventListener("pointerup", endGesture);
-    overlay.addEventListener("pointercancel", endGesture);
-    overlay.addEventListener("pointerleave", event => {
-      if (event.pointerType !== "touch" && !gesture?.moved) endGesture(event);
-    });
-    overlay.addEventListener("click", event => {
-      if (!model || performance.now() < suppressClick || selectTarget(event.target)) return;
-      const rect = overlay.getBoundingClientRect();
-      const place = nearby([event.clientX - rect.left, event.clientY - rect.top]);
-      if (place) actions.place(place.id);
-    });
-    overlay.addEventListener("wheel", event => {
-      if (!model || !event.deltaY) return;
-      event.preventDefault();
-      const rect = overlay.getBoundingClientRect();
-      const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1;
-      const factor = Math.exp(-clamp(event.deltaY * units, -170, 170) / 350);
-      zoomBy(factor, [event.clientX - rect.left, event.clientY - rect.top]);
-    }, { passive: false });
-    overlay.addEventListener("keydown", event => {
-      const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      if (event.key === "Enter" || event.key === " ") {
-        if (event.target !== overlay && selectTarget(event.target)) event.preventDefault();
-        return;
-      }
-      if (delta[event.key]) move(camera.x + delta[event.key][0] * 52 / scale(), camera.y + delta[event.key][1] * 52 / scale());
-      else if (event.key === "+" || event.key === "=") zoomBy(1.5);
-      else if (event.key === "-") zoomBy(1 / 1.5);
-      else if (event.key === "Home") actions.resetView();
-      else return;
-      event.preventDefault();
-    });
-
-    el("zoom-in").addEventListener("click", () => zoomBy(1.5));
-    el("zoom-out").addEventListener("click", () => zoomBy(1 / 1.5));
-    el("zoom-reset").addEventListener("click", actions.resetView);
-    new ResizeObserver(resize).observe(el("map-canvas"));
-    resize();
-    return { render, fit, reset };
+  let dragged = false, lastTap = null, tapPlace=null;
+  const hitPositions=new Map();
+  let viewportWidth=surface.clientWidth,viewportHeight=surface.clientHeight;
+  const fit = () => Math.min(viewportWidth/(right-left),viewportHeight/(bottom-top));
+  const markerFit = () => Math.min(viewportWidth/width,viewportHeight/height);
+  const scale = () => fit() * camera.z;
+  const stickerGrid=createStickerGrid(places,placePoint);
+  function nearbyCells(depth){
+    const margin=Math.min(viewportWidth,viewportHeight)*.6;
+    const dx=(viewportWidth/2+margin)/scale(),dy=(viewportHeight/2+margin)/scale();
+    return stickerGrid.visible(depth,camera.x-dx,camera.y-dy,camera.x+dx,camera.y+dy);
   }
-
-  window.WanderhoodMap = { create, project };
-})();
+  function point(x,y) {
+    return [(x-camera.x)*scale()+viewportWidth/2,(y-camera.y)*scale()+viewportHeight/2];
+  }
+  let gestureBounds;
+  function local(event) {
+    const rect = pointers.size && gestureBounds ? gestureBounds : surface.getBoundingClientRect();
+    return [event.clientX-rect.left,event.clientY-rect.top];
+  }
+  function schedule() { if (!request) request = requestAnimationFrame(draw); }
+  const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  let motion=null;
+  function zoomTarget(start,factor,from,to=from){
+    const z=clamp(start.z*factor,1,128),cx=viewportWidth/2,cy=viewportHeight/2;
+    return {z,x:start.x+(from[0]-cx)/(fit()*start.z)-(to[0]-cx)/(fit()*z),
+              y:start.y+(from[1]-cy)/(fit()*start.z)-(to[1]-cy)/(fit()*z)};
+  }
+  function glide(target,duration,kind){
+    target.x=clamp(target.x,left,right);target.y=clamp(target.y,top,bottom);
+    if(reducedMotion.matches){camera=target;motion=null;}
+    else motion={start:{...camera},target,time:performance.now(),duration,kind};
+    schedule();
+  }
+  function smoothZoom(factor,pivot){
+    const start=motion?.kind==="zoom"?motion.target:camera;
+    glide(zoomTarget(start,factor,pivot),145,"zoom");
+  }
+  function advance(time){
+    if(!motion)return;
+    if(surface.inert && motion.kind!=="inspect"){motion=null;return;}
+    const {start,target,duration}=motion;
+    const t=clamp((time-motion.time)/duration,0,1);
+    if(t===1){camera=target;motion=null;return;}
+    const weight=1-(1-t)**3;
+    // Interpolate inverse scale so the point under the zoom gesture stays anchored.
+    camera={x:start.x+(target.x-start.x)*weight,y:start.y+(target.y-start.y)*weight,
+            z:1/((1-weight)/start.z+weight/target.z)};
+    schedule();
+  }
+  function paintTiles() {
+    const z = clamp(Math.round(Math.log2(pixelsPerWorld*scale()/256)),0,19);
+    const count = 2**z, unit = pixelsPerWorld/count, used = new Set();
+    const left = camera.x-surface.clientWidth/2/scale(), top = camera.y-surface.clientHeight/2/scale();
+    const startX = Math.floor((originX+left/pixelsPerWorld)*count);
+    const startY = Math.floor((originY+top/pixelsPerWorld)*count);
+    for(let y=startY;y<=startY+Math.ceil(surface.clientHeight/scale()/unit)+1;y++) {
+      for(let x=startX;x<=startX+Math.ceil(surface.clientWidth/scale()/unit)+1;x++) {
+        const key = [z,x,y].join("/"); used.add(key);
+        let img = tiles.get(key);
+        if(!img) {
+          img = document.createElement("img"); img.alt="";
+          img.addEventListener("error",()=>{if(!tileFailure){tileFailure=true;onTileError?.();}});
+          img.src = tileUrl.replace("{z}",z).replace("{x}",x).replace("{y}",y);
+          geography.append(img); tiles.set(key,img);
+        }
+        const [sx,sy] = point(x*unit-originX*pixelsPerWorld,y*unit-originY*pixelsPerWorld);
+        Object.assign(img.style,{left:sx+"px",top:sy+"px",width:unit*scale()+0.5+"px",height:unit*scale()+0.5+"px"});
+      }
+    }
+    for(const [key,img] of tiles) if(!used.has(key)){img.remove();tiles.delete(key);}
+  }
+  const photoMap = geography.querySelector(".city-overview");
+  Object.assign(photoMap.style,{inset:"auto",left:"0",top:"0",width:width+"px",height:height+"px",transformOrigin:"0 0"});
+  const paintOffline = window.createOfflineStreets(geography, schedule,{originX,originY,pixelsPerWorld});
+  // Reuse only images visited in this open map. The map still uses the provider's
+  // complete, labelled image at each settled camera position.
+  const recentViews=new Map(),inFlight=new Map();
+  let snapshot,snapshotTimer,requestedView="";
+  function showSnapshot(img,frame,animate){
+    if(snapshot?.img!==img){
+      snapshot?.img.remove();
+      geography.insertBefore(img,routeInk);
+    }
+    const {w,h,cameraScale,worldScale}=frame;
+    Object.assign(img.style,{width:w+"px",height:h+"px",left:"0",top:"0",transformOrigin:"0 0"});
+    const view={...frame,img,arriving:animate && !reducedMotion.matches,noticeHeight:Math.ceil(25*cameraScale/worldScale)};
+    snapshot=view;
+    surface.parentElement.style.setProperty("--provider-band",view.noticeHeight+"px");
+    surface.style.setProperty("--provider-footer",frame.footer+"px");
+    if(view.arriving)img.animate([{opacity:0},{opacity:1}],{duration:150}).onfinish=()=>{
+      if(snapshot===view){view.arriving=false;schedule();}
+    };
+    schedule();
+  }
+  function paintSnapshot(){
+    // Keep the full provider image (including its printed credits) above the
+    // fixed home controls. Local streets continue underneath to the screen edge.
+    const footer=route?0:Math.min(creditHeight,viewportHeight-1);
+    const sw=viewportWidth,sh=viewportHeight-footer;
+    if(!sw||!sh)return "hidden";
+    let streetMode="base";
+    if(snapshot){
+      const [x,y]=point(snapshot.x,snapshot.y),ratio=scale()/snapshot.worldScale;
+      const w=snapshot.w*ratio,h=snapshot.h*ratio;
+      const left=x-w/2,top=y-h/2;
+      const zoomChange=Math.abs(Math.log2(scale()/snapshot.cameraScale));
+      // During camera movement the local streets follow the fingers. Show the
+      // provider image only at its requested viewport so its footer never drifts.
+      const aligned=zoomChange<.015 && Math.abs(left)<1.5 && Math.abs(top)<1.5
+        && Math.abs(left+w-sw)<1.5 && Math.abs(top+h-sh)<1.5;
+      snapshot.img.hidden=!aligned;
+      surface.classList.toggle("has-provider-image",aligned);
+      if(aligned){
+        snapshot.img.style.transform="translate3d("+left+"px,"+top+"px,0) scale("+ratio+")";
+        if(!footer && !snapshot.arriving){
+          streetMode="hidden";
+        }
+      }
+    }
+    // One complete provider image covers the viewport at an integer Mercator zoom.
+    const z=clamp(Math.floor(Math.log2(pixelsPerWorld*scale()/256*Math.min(640/sw,640/sh))),0,19);
+    const worldScale=256*2**z/pixelsPerWorld;
+    const w=clamp(Math.round(sw*worldScale/scale()),1,640),h=clamp(Math.round(sh*worldScale/scale()),1,640);
+    const [lon,lat]=coordinatesAt([sw/2,sh/2]);
+    const query=new URLSearchParams({lon:lon.toFixed(6),lat:lat.toFixed(6),zoom:z,width:w,height:h}).toString();
+    if(pointers.size || motion){
+      clearTimeout(snapshotTimer);requestedView="";
+      return streetMode;
+    }
+    if(query===requestedView)return streetMode;
+    clearTimeout(snapshotTimer);requestedView=query;
+    const frame={query,x:camera.x,y:camera.y-footer/(2*scale()),w,h,worldScale,cameraScale:scale(),footer};
+    const visited=recentViews.get(query);
+    if(visited){
+      recentViews.delete(query);recentViews.set(query,visited);
+      showSnapshot(visited,frame,false);
+      return streetMode;
+    }
+    function loadView(){
+      let request=inFlight.get(query);
+      if(!request){
+        request=new Promise((resolve,reject)=>{
+          const img=new Image();img.alt="";img.decoding="async";
+          img.onload=()=>resolve(img);img.onerror=reject;
+          img.src=mapImageUrl+"?"+query;
+        }).then(img=>{
+          recentViews.set(query,img);
+          if(recentViews.size>6)recentViews.delete(recentViews.keys().next().value);
+          return img;
+        }).finally(()=>inFlight.delete(query));
+        inFlight.set(query,request);
+      }
+      request.then(img=>{
+        if(requestedView===query)showSnapshot(img,frame,true);
+      }).catch(()=>{if(requestedView===query)onTileError?.();});
+    }
+    snapshotTimer=setTimeout(loadView,300);
+    return streetMode;
+  }
+  const westRoute = {square:[250.4,397.2],island:[220.4,381.2],highline:[229.2,342.8]};
+  let sampleRoute = false;
+  const routeInk = document.createElement("div");
+  routeInk.className="sample-route";routeInk.hidden=true;
+  routeInk.innerHTML='<img src="assets/west-segment-1.svg" alt=""><img src="assets/west-segment-2.svg" alt="">';
+  geography.append(routeInk);
+  // Paths live in projected map coordinates. Updating a single transform keeps
+  // overlays and numbered pins aligned throughout a pan or pinch.
+  const ns="http://www.w3.org/2000/svg";
+  const overlay=document.createElementNS(ns,"svg"),world=document.createElementNS(ns,"g");
+  const sharedLines=document.createElementNS(ns,"g"),itineraryLine=document.createElementNS(ns,"path");
+  overlay.classList.add("map-lines");overlay.setAttribute("aria-hidden","true");
+  const sketch=document.createElementNS(ns,"path"),vertices=document.createElementNS(ns,"path");
+  sketch.classList.add("sketch-line");vertices.classList.add("sketch-vertices");
+  let vertexListener=null;
+  world.append(sharedLines,itineraryLine,sketch,vertices);overlay.append(world);surface.insertBefore(overlay,markers);
+  function setSketch(coords=[],listener=null){
+    vertexListener=listener;
+    sketch.setAttribute("d",linePath({type:"LineString",coordinates:coords}));
+    vertices.setAttribute("d",listener?coords.map(([longitude,latitude])=>"M"+project({longitude,latitude}).join(",")+"l0.000001,0").join(" "):"");
+    surface.classList.toggle("drawing",!!listener);
+  }
+  function coordinatesAt(pos){
+    const x=camera.x+(pos[0]-viewportWidth/2)/scale(),y=camera.y+(pos[1]-viewportHeight/2)/scale();
+    return [(originX+x/pixelsPerWorld)*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(originY+y/pixelsPerWorld))))*180/Math.PI];
+  }
+  function linePath(geometry){
+    if(!geometry)return "";
+    const lines=geometry.type==="LineString"?[geometry.coordinates]:geometry.coordinates;
+    return lines.map(line=>line.map(([longitude,latitude],i)=>
+      (i?"L":"M")+project({longitude,latitude}).join(",")).join(" ")).join(" ");
+  }
+  function setLines(collection){
+    const fragment=document.createDocumentFragment();
+    for(const feature of collection.features){
+      const path=document.createElementNS(ns,"path");
+      path.setAttribute("d",linePath(feature.geometry));fragment.append(path);
+    }
+    sharedLines.replaceChildren(fragment);
+  }
+  function setRouteGeometry(geometry,kind){
+    itineraryLine.setAttribute("d",linePath(geometry));
+    itineraryLine.setAttribute("class",kind==="walking"?"walking-line":"preview-line");
+  }
+  let viewportKey="",viewportTimer, tileFailure=false;
+  function updateViewport(){
+    if(!tileUrl || !onViewport)return;
+    const z=clamp(Math.round(Math.log2(pixelsPerWorld*scale()/256)),0,19);
+    const dx=surface.clientWidth/2/scale(),dy=surface.clientHeight/2/scale();
+    const lon=x=>(originX+x/pixelsPerWorld)*360-180;
+    const lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*(originY+y/pixelsPerWorld))))*180/Math.PI;
+    const bbox=[lon(camera.x-dx),lat(camera.y+dy),lon(camera.x+dx),lat(camera.y-dy)];
+    const key=z+":"+bbox.map(v=>v.toFixed(5)).join(",");
+    if(key===viewportKey)return;
+    viewportKey=key;clearTimeout(viewportTimer);viewportTimer=setTimeout(()=>onViewport(z,bbox),250);
+  }
+  function draw(time) {
+    request = 0;
+    advance(time);
+    surface.classList.toggle("moving",!!motion || pointers.size>0);
+    camera.x = clamp(camera.x,left,right); camera.y = clamp(camera.y,top,bottom);
+    if(camera.z===1 && !route && !inspectedId && !motion)camera=city();
+    const [originLeft,originTop]=point(0,0);
+    world.setAttribute("transform",`translate(${originLeft} ${originTop}) scale(${scale()})`);
+    const overview=!route && camera.z<=1.7;
+    surface.parentElement.classList.toggle("citywide",overview);
+    if(!overview)updateViewport();
+    if(tileUrl && !overview){
+      photoMap.hidden=true;
+      paintOffline(camera,scale(),viewportWidth,viewportHeight,false,"hidden",false);
+      paintTiles();
+    }
+    else {
+      const [x,y]=point(0,0);
+      photoMap.hidden=false;
+      photoMap.style.transform="translate3d("+x+"px,"+y+"px,0) scale("+scale()+")";
+      if(overview){
+        clearTimeout(snapshotTimer);requestedView="";
+        if(snapshot)snapshot.img.hidden=true;
+        surface.classList.remove("has-provider-image");
+      }
+      const mode=overview?"overview":mapImageUrl?paintSnapshot():"base";
+      paintOffline(sampleRoute && camera.z===2.5?{...camera,z:1}:camera,scale(),viewportWidth,viewportHeight,!overview && !!stickers,mode,!!motion||pointers.size>0);
+    }
+    routeInk.hidden=!sampleRoute;
+    if(sampleRoute){
+      const [x,y]=point(170,224);
+      routeInk.style.transform="translate("+x+"px,"+y+"px) scale("+scale()/2.5+")";
+    }
+    const needed = new Set();
+    const routeIds = route && new Map(route.map((p,i)=>[p.id,i+1]));
+    const level=Math.log2(camera.z);
+    const baseDiameter=18+12*level;
+    const visible=[],edgeSlots=new Map();
+    const depth=Math.floor(level);
+    const cells=route ? route.map(place=>({place})) : nearbyCells(depth);
+    for(const cell of cells){
+      const p=cell.place;
+      let [x,y]=placePoint(p);
+      if(sampleRoute)[x,y]=westRoute[p.id];
+      const [sx,sy]=point(x,y);
+      const entry={p,sticker:stickers?.[p.id],sx,sy,x,y,count:cell.members?.length || 1};
+      if(route){
+        if(sx>=-30 && sy>=-30 && sx<=viewportWidth+30 && sy<=viewportHeight+30)visible.push(entry);
+      }else{
+        const edgeX=clamp(sx,0,viewportWidth),edgeY=clamp(sy,0,viewportHeight);
+        const gap=Math.hypot(sx-edgeX,sy-edgeY);
+        if(!gap){visible.push(entry);continue;}
+        if(gap>Math.min(viewportWidth,viewportHeight)*.6)continue;
+        // Nearby places remain in sight at the edge they would enter from.
+        // Only the closest one occupies a given section of that edge.
+        const slot=Math.round(edgeX/44)+","+Math.round(edgeY/44);
+        if(!edgeSlots.has(slot)||gap<edgeSlots.get(slot).gap)
+          edgeSlots.set(slot,{...entry,sx:edgeX,sy:edgeY,gap});
+      }
+    }
+    for(const entry of [...visible,...edgeSlots.values()]){
+      const {p,sticker,x,y,gap,sx,sy,count}=entry;
+      const shrink=gap?Math.max(.48,1-gap/95):1;
+      const distance=Math.hypot((sx-viewportWidth/2)/viewportWidth,(sy-viewportHeight/2)/viewportHeight);
+      const focus=Math.exp(-10*distance*distance);
+      const size=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*shrink*stickerDensityScale(count);
+      if(snapshot && !snapshot.img.hidden){
+        const band=snapshot.noticeHeight,r=route?13:size*.58;
+        const imageBottom=viewportHeight-snapshot.footer;
+        const crossesLogo=sy+r>imageBottom-.85*band && sx-r<2.8*band;
+        const crossesNotice=sy+r>imageBottom-.55*band && sx+r>viewportWidth-5.6*band;
+        if(sy-r<imageBottom && (crossesLogo || crossesNotice))continue;
+      }
+      needed.add(p.id);
+      let button = buttonCache.get(p.id);
+      if(!button) {
+        button=document.createElement(route?"span":"button");
+        button.className=route?"route-dot":"sticker";
+        if(!route){
+          if(depth>0 && !reducedMotion.matches)button.animate([{opacity:0},{opacity:1}],{duration:180});
+          button.type="button";button.dataset.place=p.id;button.setAttribute("aria-label",p.name+" · "+p.category);
+          const frame=document.createElement("span");frame.className="sticker-photo";
+          const src=p.markerPhoto || p.photo;
+          if(src){
+            const img=document.createElement("img");
+            img.decoding="async";img.alt="";img.draggable=false;
+            img.src=src.replace(/^(\/?assets\/(?:amber-table|sunday-coffee|forma-gallery|chapter-house|marker-shop))\.png$/,"$1-pin.webp");
+            frame.append(img);
+          }
+          else frame.textContent=p.category.slice(0,1);
+          const title=categoryLabel(p.category);
+          const tip=document.createElement("img");tip.className="sticker-tip";tip.alt="";tip.src="assets/pin-"+(p.pin||1)+".svg";
+          const art=document.createElement("span");art.className="sticker-art";
+          art.style.setProperty("--pin-tilt",(sticker?.[3] ?? -15)+"deg");
+          art.append(frame,tip,title);button.append(art);
+          button.addEventListener("click",e=>{if(e.detail===0)onPlace(p.id);});
+        }
+        buttonCache.set(p.id,button);markers.append(button);
+      }
+      if(route){
+        button.style.left=sx+"px";button.style.top=sy+"px";
+        button.textContent=routeIds.get(p.id);
+      }
+      else {
+        hitPositions.set(p.id,{x:sx,y:sy,worldX:x,worldY:y,size,radius:Math.max(22,size/2)});
+        button.style.transform="translate3d("+sx+"px,"+sy+"px,0)";
+        const art=button.firstElementChild;
+        art.style.transform="translate(-50%,-50%) rotate(var(--pin-tilt)) scale("+size/96+")";
+        button.style.zIndex=String(Math.round(size));
+      }
+    }
+    for(const [id,node] of buttonCache) if(!needed.has(id)){node.remove();buttonCache.delete(id);hitPositions.delete(id);}
+    surface.dispatchEvent(new Event("wanderhood:mapdraw",{bubbles:true}));
+  }
+  function clearPins(){markers.replaceChildren();buttonCache.clear();hitPositions.clear();}
+  function setRoute(stops) {
+    motion=null;
+    if(!saved) saved={...camera};
+    route=stops;clearPins();
+    sampleRoute=!!stickers && stops.map(p=>p.id).join(",")==="square,island,highline";
+    setRouteGeometry(stops.length>1 && !sampleRoute?{type:"LineString",coordinates:stops.map(p=>[p.longitude,p.latitude])}:null,"preview");
+    if(!stops.length){schedule();return;}
+    if(sampleRoute){camera={x:250.4,y:398.8,z:2.5};schedule();return;}
+    const coords=stops.map(project);
+    const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1]);
+    const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+    camera.z=clamp(Math.min(viewportWidth*.51/Math.max(1,right-left),viewportHeight*.35/Math.max(1,bottom-top))/fit(),1,18);
+    camera.x=(left+right)/2;camera.y=(top+bottom)/2+viewportHeight*.075/scale();
+    schedule();
+  }
+  function reset(){glide(city(),260,"reset");}
+  surface.addEventListener("pointerdown",e=>{
+    if(e.button!==0 || pointers.size>=2)return;
+    motion=null;tapPlace=null;
+    if(!pointers.size){dragged=false;gestureBounds=surface.getBoundingClientRect();}
+    const xy=local(e);pointers.set(e.pointerId,{xy,origin:xy,target:e.target,time:e.timeStamp,vx:0,vy:0});
+    surface.setPointerCapture(e.pointerId);
+    if(pointers.size>1){dragged=true;lastTap=null;}
+  });
+  surface.addEventListener("pointermove",e=>{
+    const input=pointers.get(e.pointerId);if(!input)return;
+    const prev=input.xy,next=local(e);
+    const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)?.[1];
+    if(other){
+      const [ox,oy]=other.xy;
+      const distance=a=>Math.hypot(a[0]-ox,a[1]-oy);
+      const midpoint=a=>[(a[0]+ox)/2,(a[1]+oy)/2];
+      camera=zoomTarget(camera,distance(next)/Math.max(1,distance(prev)),midpoint(prev),midpoint(next));
+      input.vx=input.vy=other.vx=other.vy=0;
+    }else{
+      if(!dragged && Math.hypot(next[0]-input.origin[0],next[1]-input.origin[1])<4)return;
+      const dx=next[0]-prev[0],dy=next[1]-prev[1];
+      const dt=Math.max(1,e.timeStamp-input.time),weight=1-Math.exp(-dt/35);
+      input.vx+=(clamp(dx/dt,-2,2)-input.vx)*weight;
+      input.vy+=(clamp(dy/dt,-2,2)-input.vy)*weight;
+      dragged=true;camera.x-=dx/scale();camera.y-=dy/scale();
+    }
+    input.xy=next;input.time=e.timeStamp;schedule();
+  });
+  surface.addEventListener("pointerup",e=>{
+    const input=pointers.get(e.pointerId);pointers.delete(e.pointerId);
+    if(!input)return;
+    schedule();
+    if(dragged){
+      lastTap=null;
+      const speed=Math.hypot(input.vx,input.vy);
+      if(!pointers.size && !vertexListener && speed>.12 && e.timeStamp-input.time<70 && !reducedMotion.matches){
+        const duration=clamp(speed*185,150,380),travel=duration/3/scale();
+        glide({...camera,x:camera.x-input.vx*travel,y:camera.y-input.vy*travel},duration,"pan");
+      }else schedule();
+      return;
+    }
+    if(vertexListener){lastTap=null;vertexListener(coordinatesAt(local(e)));return;}
+    const sticker=input.target.closest(".sticker");
+    if(sticker){
+      lastTap=null;tapPlace=sticker.dataset.place;
+      return;
+    }
+    const now=performance.now(),pos=local(e);
+    if(lastTap && now-lastTap.time<320 && Math.hypot(pos[0]-lastTap.pos[0],pos[1]-lastTap.pos[1])<24){
+      smoothZoom(2,pos);lastTap=null;
+    } else lastTap={time:now,pos};
+  });
+  // Open after the native click has landed, so that click cannot reach the new card backdrop.
+  surface.addEventListener("click",e=>{
+    if(e.detail && tapPlace){const id=tapPlace;tapPlace=null;onPlace(id);}
+  });
+  surface.addEventListener("pointercancel",e=>{pointers.delete(e.pointerId);tapPlace=null;dragged=true;schedule();});
+  surface.addEventListener("wheel",e=>{
+    e.preventDefault();
+    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewportHeight:1);
+    smoothZoom(Math.exp(-clamp(pixels,-500,500)*.003),local(e));
+  },{passive:false});
+  surface.addEventListener("keydown",e=>{
+    const center=[surface.clientWidth/2,surface.clientHeight/2];
+    if(e.key==="+"||e.key==="=")smoothZoom(1.6,center);
+    else if(e.key==="-")smoothZoom(1/1.6,center);
+    else if(e.key==="Home")reset();
+    else return;
+    e.preventDefault();
+  });
+  new ResizeObserver(()=>{
+    creditHeight=credit.offsetHeight;schedule();
+  }).observe(credit);
+  new ResizeObserver(()=>{
+    viewportWidth=surface.clientWidth;viewportHeight=surface.clientHeight;
+    gestureBounds=surface.getBoundingClientRect();schedule();
+    if(inspectedPin)focusInspection();
+  }).observe(surface);
+  let browseCamera=null,inspectedId=null,inspectedPin=null,inspectionTip=null;
+  function focusInspection(){
+    const [tipX,tipY]=inspectionTip(viewportWidth,viewportHeight);
+    const target={z:camera.z,x:inspectedPin.worldX-(tipX-viewportWidth/2)/scale(),
+      y:inspectedPin.worldY-(tipY-viewportHeight/2)/scale()};
+    glide(target,310,"inspect");
+  }
+  function inspect(id,tip){
+    const pin=hitPositions.get(id);if(!pin)return null;
+    inspectedId=id;buttonCache.get(id)?.classList.add("inspected");
+    browseCamera={...camera};
+    inspectedPin=pin;inspectionTip=tip;focusInspection();
+    return {origin:[pin.x,pin.y],size:pin.size};
+  }
+  function finishInspection(){
+    if(!browseCamera)return;
+    buttonCache.get(inspectedId)?.classList.remove("inspected");inspectedId=null;inspectedPin=null;inspectionTip=null;
+    glide(browseCamera,190,"restore");browseCamera=null;
+  }
+  return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))),
+    reset,inspect,finishInspection,setRoute,setLines,setRouteGeometry,setSketch,leaveRoute(){
+    motion=null;
+    setRouteGeometry(null,"preview");
+    setSketch();
+    if(saved){camera=saved;saved=null;route=null;sampleRoute=false;clearPins();schedule();}
+  }, anchor(id){
+    const el=buttonCache.get(id);if(!el)return null;
+    const pin=el.getBoundingClientRect(),mapBox=surface.getBoundingClientRect();
+    return [pin.left+pin.width/2-mapBox.left,pin.top+pin.height/2-mapBox.top];
+  },
+  get zoomLevel(){return camera.z;},refresh(){clearPins();schedule();}};
+};

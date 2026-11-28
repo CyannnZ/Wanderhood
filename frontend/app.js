@@ -1,883 +1,452 @@
-/* Wanderhood exploration and itinerary. */
-(function () {
+(async function startExplorer() {
   "use strict";
-
-  const $ = id => document.getElementById(id);
-  const study = window.WanderhoodStudy;
-  const catalog = window.WanderhoodPlaces;
-  const content = $("browser-content");
-  const categories = {
-    coffee: { name: "咖啡甜点", icon: "cup", css: "coffee", dwell: 30 },
-    food: { name: "餐饮", icon: "utensils", css: "food", dwell: 60 },
-    culture: { name: "文化艺术", icon: "frame", css: "culture", dwell: 60 },
-    shop: { name: "特色逛店", icon: "bag", css: "shops", dwell: 30 },
-    outdoor: { name: "户外休闲", icon: "leaf", css: "outdoors", dwell: 45 }
+  const phone=document.querySelector("#phone"), screen=document.querySelector("#screen");
+  const config=window.WanderhoodSource || {}, preview=window.WanderhoodPreview;
+  const h=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const safeImage=value=>{
+    if(!value || typeof value!=="string")return "";
+    try{const u=new URL(value,location.href);return ["https:","http:","blob:"].includes(u.protocol)||u.protocol==="file:"&&location.protocol==="file:"?h(u.href):"";}catch{return "";}
   };
-  const boroughs = new Map([
-    ["曼哈顿", "曼哈顿"], ["布鲁克林", "布鲁克林"], ["皇后区", "皇后区"],
-    ["布朗克斯", "布朗克斯"], ["史泰登岛", "斯塔滕岛"]
-  ]);
-  const boroughTerms = {
-    "曼哈顿": "Manhattan", "布鲁克林": "Brooklyn", "皇后区": "Queens",
-    "布朗克斯": "Bronx", "史泰登岛": "Staten Island 史泰登岛"
-  };
-  const icon = (name, extra = "") =>
-    '<svg class="od-icon icon ' + extra + '" aria-hidden="true"><use href="#icon-' + name + '"></use></svg>';
-  const escape = value => String(value ?? "").replace(/[&<>"']/g, character =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]
-  );
-  const keyText = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const number = new Intl.NumberFormat("zh-CN");
-  const count = value => number.format(value);
-  const listBatch = 24;
-  const maxStops = 6;
-  const betweenStops = 15;
-  const dwellValues = [15, 30, 45, 60, 75, 90, 120, 150, 180];
-  const tripKey = "wanderhood-dev2-trip";
-  const savedKey = "wanderhood-dev2-saved";
-  const tripDialog = $("trip-dialog");
-  const placeDialog = $("place-dialog");
-  const placeSheetContent = $("place-sheet-content");
-  const stickerLabel = { coffee: "Cafe", food: "Food", culture: "Art", shop: "Shop", outdoor: "Park" };
-
-  if (!study?.profiles || !study?.regions || !catalog || !window.WanderhoodMap) {
-    content.innerHTML = '<div class="empty-state"><h4>本地快照未载入</h4><p>请确认页面及其脚本在同一文件夹，再重新打开页面。</p></div>';
-    $("map-context-label").textContent = "地点快照未载入";
-    return;
+  const backButton='<button class="round" data-act="back" aria-label="Back"><img alt="" src="assets/back.svg"></button>';
+  function notify(message){
+    const n=document.querySelector("#notice");n.textContent=message;
+    clearTimeout(notify.timer);notify.timer=setTimeout(()=>{n.textContent="";},4000);
   }
-
-  function dateInNewYork() {
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"
-    }).formatToParts(new Date());
-    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-    return [values.year, values.month, values.day].join("-");
+  const base=document.documentElement.dataset.api;
+  const api=base?window.createWanderhoodApi(base):null;
+  if(api){
+    Object.assign(config,{preview:false,catalogUrl:base+"/places"});
+    try{Object.assign(config,await api.config());}
+    catch{notify("Map configuration could not be loaded. Showing local streets.");}
   }
-
-  let storageAvailable = true;
-  function load(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      try { return JSON.parse(raw); } catch { return fallback; }
-    } catch {
-      storageAvailable = false;
-      return fallback;
+  let source=window.WanderhoodPlaces;
+  if(config.catalogUrl){
+    try{
+      const response=await fetch(config.markersUrl || config.catalogUrl);
+      if(!response.ok)throw new Error();
+      source=await response.json();
+    }catch{source=[];notify("Places could not be loaded.");}
+  }
+  const rows=Array.isArray(source)?source:(source?.rows || []).map(row=>Object.fromEntries(source.fields.map((key,i)=>[key,row[i]])));
+  const demo=!config.catalogUrl && !rows.length && config.preview!==false;
+  function normalize(row){
+    const profile=window.WanderhoodStudy?.profiles?.[row.id] || {};
+    const data={...profile,...row};
+    const photo=typeof data.photo==="string"?data.photo:data.photo?.url;
+    const names={coffee:"Cafe",food:"Food",culture:"Art",shop:"Shop",outdoor:"Park"};
+    const credits=(Array.isArray(data.photos)?data.photos:[]).flatMap(p=>{
+      if(!p?.author)return [];
+      try{const authors=JSON.parse(p.author);if(Array.isArray(authors))return authors.map(a=>a.displayName).filter(Boolean);}catch{}
+      return [p.author];
+    });
+    return {...data,credits:[...new Set(credits)],id:String(data.id),name:data.title || data.name || "Place",category:names[data.category] || data.category || "Place",
+      longitude:Number(data.longitude),latitude:Number(data.latitude),photo:photo || "",tagline:data.tagline || data.label || "",
+      photos:(Array.isArray(data.photos)?data.photos:[]).map(p=>typeof p==="string"?p:p?.url).filter(Boolean)};
+  }
+  const places=(demo?preview.places:rows).filter(p=>p.id!=null && p.longitude!=null && p.latitude!=null).map(row=>{
+      const place=normalize(row);
+      if(config.markersUrl && !place.markerPhoto)place.markerPhoto=place.photo;
+      return place;
+    })
+    .filter(p=>Number.isFinite(p.longitude)&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<85.06);
+  const byId=new Map(places.map(p=>[p.id,p]));
+  const get=id=>byId.get(id);
+  async function restoreNotebookPlaces(notebook){
+    if(!api)return;
+    const ids=new Set([...notebook.likes,...notebook.trips.flatMap(t=>t.stops),...notebook.memories.map(m=>m.place)]);
+    await Promise.all([...ids].filter(id=>!byId.has(id)).map(async id=>{
+      try{
+        const row=await api.place(id);
+        if(row.longitude!=null && row.latitude!=null)byId.set(id,normalize(row));
+      }catch{/* A saved place can have been removed from the source catalog. */}
+    }));
+  }
+  const account=api?.account || window.WanderhoodAccount || window.createPreviewAccount(demo?preview.personal:()=>({likes:[],trips:[],memories:[]}));
+  let viewportRequest;
+  async function viewportCredit(zoom,bbox){
+    if(!api)return;
+    viewportRequest?.abort();const controller=new AbortController();viewportRequest=controller;
+    try{
+      const result=await api.attribution(zoom,bbox,controller.signal);
+      if(controller.signal.aborted)return;
+      config.attribution=result.attribution;
+      for(const el of document.querySelectorAll(".credit small:not(.city-source),.route-credit,.drawer-credit"))el.textContent=config.attribution;
+    }catch(err){if(err.name!=="AbortError")notify("Map attribution is temporarily unavailable.");}
+  }
+  let detailRequest,inspection;
+  if(config.mapImageUrl){
+    phone.classList.add("proxy-map");
+  }
+  let companions=[],choosingPlace=false;
+  const map=window.createCityMap({places,stickers:demo?preview.stickers:null,tileUrl:config.tileUrl,mapImageUrl:config.mapImageUrl,
+    onViewport:viewportCredit,onTileError:()=>notify("Online map could not be loaded."),onPlace:id=>openPlace(id,true)});
+  function openPlace(id,fromMap){
+    choosingPlace=false;
+    if(fromMap){
+      companions=[get(id),...map.companions(get(id))];
+      inspection=map.inspect(id,cardTip);
+    }
+    detail=id;flipped=false;show("detail");
+    const card=screen.querySelector(".postcard"),pin=fromMap && inspection?.origin;
+    let opening;
+    if(pin && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const dx=pin[0]-card.offsetLeft-card.offsetWidth/2,dy=pin[1]-card.offsetTop-card.offsetHeight/2;
+      const timing={duration:310,easing:"cubic-bezier(.22,.75,.25,1)"};
+      for(const element of card.querySelectorAll(".face.front,.hero-photo")){
+        element.animate([{borderRadius:"50%"},{borderRadius:getComputedStyle(element).borderRadius}],timing);
+      }
+      opening=card.animate([
+        {translate:dx+"px "+dy+"px",scale:String(inspection.size/card.offsetWidth)},
+        {translate:"0 0",scale:"1"}
+      ],timing);
+    }
+    if(api){
+      detailRequest?.abort();
+      const controller=new AbortController();detailRequest=controller;
+      Promise.all([api.place(id,controller.signal),opening?.finished.catch(()=>{})]).then(([row])=>{
+        if(controller.signal.aborted)return;
+        Object.assign(get(id),normalize(row));
+        if(view==="detail"&&detail===id&&!choosingPlace)rerender();
+      }).catch(err=>{if(err.name!=="AbortError"&&view==="detail"&&detail===id)notify("Full place details are unavailable.");});
     }
   }
-
-  const { project } = window.WanderhoodMap;
-  const allPlaces = catalog.rows.map(row => {
-    const [id, name, category, longitude, latitude, borough, address] = row;
-    const profile = study.profiles[id];
-    const activities = profile?.activities || [];
-    const title = profile?.title || name;
-    return {
-      id, name, title, category, borough, address, activities, profile,
-      photo: profile?.photo, label: profile?.label || stickerLabel[category], replacementId: study.retired[id],
-      xy: project([longitude, latitude]), nameKey: keyText(title + " " + name),
-      search: keyText([name, title, address, boroughs.get(borough), boroughTerms[borough], categories[category].name, ...activities].join(" "))
-    };
-  });
-  const placeById = new Map(allPlaces.map(place => [place.id, place]));
-  const places = allPlaces.filter(place => !place.replacementId);
-  const mapPreviewPlaces = study.previewIds.map(id => placeById.get(id)).filter(Boolean);
-  const regions = study.regions.map(raw => {
-    const title = raw.name;
-    const aliases = raw.aliases || [];
-    const members = raw.placeIds.map(id => placeById.get(id)).filter(Boolean);
-    const featuredIds = new Set(raw.featuredPlaceIds || raw.placeIds);
-    members.sort((a, b) => Number(b.name.toLowerCase() === raw.featured.toLowerCase()) -
-      Number(a.name.toLowerCase() === raw.featured.toLowerCase()));
-    return {
-      ...raw, title, alias: aliases[0], members, featuredIds, cover: members.find(place => place.photo) || members[0],
-      extent: raw.geometry?.type === "Polygon" ? raw.geometry.coordinates[0].map(project) : members.map(place => place.xy),
-      xy: project(raw.center), categories: [...new Set(members.map(place => place.category))],
-      search: keyText([raw.name, ...aliases, boroughs.get(raw.borough), boroughTerms[raw.borough], raw.description].join(" "))
-    };
-  });
-  const regionById = new Map(regions.map(region => [region.id, region]));
-  const playOptions = [...new Set(Object.values(study.profiles).flatMap(profile => profile.activities || []))]
-    .sort((a, b) => a.localeCompare(b, "zh-CN"));
-  const saved = load(savedKey, []);
-  const previous = load(tripKey, {}) || {};
-  const storedStops = Array.isArray(previous.stops) ? previous.stops : [];
-  const seenStops = new Set();
-  const stops = [];
-  for (const record of storedStops) {
-    if (!record || !placeById.has(record.id) || seenStops.has(record.id) || stops.length === maxStops) continue;
-    seenStops.add(record.id);
-    stops.push({ id: record.id, dwell: dwellValues.includes(record.dwell) ? record.dwell : categories[placeById.get(record.id).category].dwell });
-  }
-  const validHours = value => Number.isFinite(value) && value >= 1 && value <= 12 && Number.isInteger(value * 2);
-  const state = {
-    query: "", borough: "", interests: new Set(), play: "",
-    tab: "featured", region: null, detail: null, favorites: false, limit: listBatch,
-    favoritesIds: new Set(Array.isArray(saved) ? saved.filter(id => typeof id === "string") : []),
-    stops, tripLine: true,
-    date: /^\d{4}-\d{2}-\d{2}$/.test(previous.date) ? previous.date : dateInNewYork(),
-    time: /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(previous.time) ? previous.time : "10:00",
-    duration: ["half", "full", "custom"].includes(previous.duration) ? previous.duration : "half",
-    hours: validHours(previous.hours) ? previous.hours : 4
-  };
-
-  let matches = [], dots = places, regionResults = [], queryTokens = [];
-  let resultsScroll = 0, placeReturn;
-  let searchTimer, dialogTrigger, jumpToMap = false;
-
-  function save(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      storageAvailable = false;
-      renderStorageStatus();
-    }
-  }
-
-  function saveTrip() {
-    const { stops, date, time, duration, hours } = state;
-    save(tripKey, { stops, date, time, duration, hours });
-  }
-
-  const map = window.WanderhoodMap.create(study, {
-    place: (id, marker) => openPlace(id, marker),
-    region: id => openRegion(id),
-    resetView: () => state.region ? closeRegion(true) : fitBorough()
-  }, categories);
-
-  function textMatches(value) {
-    return queryTokens.every(token => value.includes(token));
-  }
-
-  function primaryFilters(place) {
-    return (!state.borough || place.borough === state.borough) &&
-      (!state.interests.size || state.interests.has(place.category));
-  }
-
-  function playMatches(place) {
-    return !state.play || place.activities.includes(state.play);
-  }
-
-  function filterResults() {
-    const normalized = keyText(state.query);
-    queryTokens = normalized.split(" ").filter(Boolean);
-    dots = state.borough || state.interests.size ? places.filter(primaryFilters) : places;
-    const namedMembers = new Set();
-    if (queryTokens.length) {
-      for (const region of regions) {
-        if (textMatches(region.search)) region.placeIds.forEach(id => namedMembers.add(id));
+  if(config.attribution)document.querySelector(".credit small").textContent=config.attribution;
+  let view="home",user=null,book=null,detail=null,flipped=false,reviewId=null,activeTrip=null;
+  let selected=[],draft=null,sortIndex=null,pending=null,formState={},busy=false;
+  let routeRequest,routeTimer,routeState="";
+  let editPoints=null;
+  let walkingStop=null;
+  const titles={like:"Like",trip:"Trip",memory:"Memory"};
+  const authViews=["login","signup","reset"];
+  const footer='<p class="terms">By continuing, you agree to our<br><a href="policies.html#terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="policies.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>';
+  const msg=err=>err?.message || "Something went wrong. Please try again.";
+  function show(next){
+    clearTimeout(routeTimer);routeRequest?.abort();routeState="";
+    editPoints=null;
+    if(["go","planning"].includes(view)&&!["go","planning"].includes(next))map.leaveRoute();
+    if(inspection && next==="home"){map.finishInspection();inspection=null;}
+    view=next;phone.dataset.view=view;
+    document.querySelector("#map").inert=!["home","go","planning"].includes(view);
+    document.querySelector("#home-controls").inert=view!=="home";
+    screen.innerHTML=render();
+    if(view==="detail")measureCard();
+    if(view==="planning" || view==="go"){
+      const t=view==="planning"?draft:activeTrip;
+      map.setRoute(t.stops.map(get).filter(Boolean));
+      map.setSketch(t.drawing?.coordinates || []);
+      if(api && t.stops.length>1){
+        routeState=config.routing==="google"?"Finding walking route…":"Stop connection · preview";
+        screen.querySelector(".route-state").textContent=routeState;
+        const controller=new AbortController();routeRequest=controller;
+        routeTimer=setTimeout(async()=>{
+          try{
+            const result=await api.route(t.stops,controller.signal);
+            if(controller.signal.aborted)return;
+            map.setRouteGeometry(result.geometry,result.kind);
+            routeState=result.kind==="walking"
+              ? (result.distanceMeters/1000).toFixed(1)+" km · "+Math.ceil(result.durationSeconds/60)+" min walk"
+              : "Stop connection · preview";
+          }catch(err){
+            if(controller.signal.aborted)return;
+            routeState="Walking route unavailable · showing stop connection";
+          }
+          screen.querySelector(".route-state").textContent=routeState;
+        },220);
       }
     }
-    const passes = place => playMatches(place) && (!state.favorites || state.favoritesIds.has(place.id)) &&
-      (!queryTokens.length || namedMembers.has(place.id) || textMatches(place.search));
-    matches = state.play || state.favorites || queryTokens.length ? dots.filter(passes) : dots;
-    if (normalized) {
-      const rank = place => place.nameKey.startsWith(normalized) ? 0 : place.nameKey.includes(normalized) ? 1 : 2;
-      matches.sort((a, b) => rank(a) - rank(b));
+  }
+  function authField(name,label,type="text"){
+    const icon={name:"user",email:"mail",password:"key"}[name];
+    const value=name==="password"?"":formState[name] || "";
+    const required=view==="login"&&name==="name"?"":"required";
+    const autocomplete=name==="password"?(view==="login"?"current-password":"new-password"):name;
+    return `<label class="field"><i><img src="assets/${icon}.svg" alt=""></i><input type="${type}" name="${name}" value="${h(value)}" placeholder="${label}" aria-label="${label}" autocomplete="${autocomplete}" ${required}>${view==="login"&&name==="password"?'<button type="button" data-act="forgot" class="pill">I forgot</button>':""}</label>`;
+  }
+  function auth(){
+    const [title,subtitle]={login:["Log in","Good to see you again."],signup:["Sign up","Welcome!"],reset:["Reset","No worries!"]}[view];
+    return `<div class="full auth city-back"><div class="auth-inner"><header class="intro"><p>NEW YORK CITY</p><h1>Find your<br>side of the city.</h1></header>
+      <form id="auth-form" class="glass"><div class="form-head"><h2>${title}</h2><p>${subtitle}</p></div>
+      <div><div class="fields">${view==="reset"?"":authField("name","Name")}${authField("email","e-mail address","email")}${authField("password",view==="reset"?"New password":"Password","password")}</div>
+      ${view==="login"?'<p class="switch">New here? <button type="button" data-act="signup">Sign up</button></p>':""}
+      <p class="form-error" role="alert" hidden></p><div class="auth-actions"><button class="pill">Confirm</button><button type="button" class="link" data-act="skip">Skip</button></div></div></form>${footer}</div></div>`;
+  }
+  function side(){
+    return `<div class="full side-wrap" data-act="close-side"><aside class="glass side"><nav>${Object.entries({like:"Places worth a detour",trip:"A little plan to get lost",memory:"Keep the places with you"}).map(([id,sub])=>`<button data-act="${id}">${titles[id]}<small>${sub}</small></button>`).join("")}</nav>
+      <button class="profile" data-act="profile" aria-expanded="false"><strong>${h(user.name)}</strong><small>${h(user.email)}</small></button><button class="signout" data-act="change-password" hidden>Change password</button><button class="signout" data-act="logout" hidden>Sign out</button></aside>${config.tileUrl?`<small class="drawer-credit">${h(config.attribution)}</small>`:""}</div>`;
+  }
+  function rating(p){return p.rating!=null?`<span class="rating"><img src="assets/star.svg" alt="Rating">${Number(p.rating).toFixed(1)}</span>`:"";}
+  function cardWidth(width,height){
+    return Math.round(Math.min(width*.88,height*2/3));
+  }
+  function cardTip(width,height){
+    return [width/2,height/2+cardWidth(width,height)*129/200];
+  }
+  function detailCard(){
+    const p=get(detail);
+    const others=companions.filter(place=>place.id!==detail);
+    const samePin=others.every(place=>place.latitude===p.latitude && place.longitude===p.longitude);
+    const locationLabel=samePin?"at this pin":"near this pin";
+    if(choosingPlace){
+      return `<div class="detail" data-act="dismiss"><section class="location-list" aria-label="Places ${locationLabel}">
+        <header><button type="button" class="link" data-act="close-places">Back</button><h2>Places ${locationLabel}</h2></header>
+        <div>${others.map(place=>`<button type="button" data-act="open-neighbor" data-id="${h(place.id)}"><strong>${h(place.name)}</strong><small>${h(place.category)} · ${h(place.address)}</small></button>`).join("")}</div>
+        </section></div>`;
     }
-    regionResults = regions.filter(region => region.members.some(place =>
-      primaryFilters(place) && playMatches(place) &&
-      (!queryTokens.length || textMatches(region.search) || textMatches(place.search))
-    ));
+    const otherPlaces=others.length?`<button class="other-places" type="button" data-act="other-places">${others.length} other place${others.length===1?"":"s"} ${locationLabel}</button>`:"";
+    const width=cardWidth(phone.clientWidth,phone.clientHeight),scale=width/200;
+    const liked=book?.likes.includes(detail);
+    const title=side=>{
+      const arc="card-category-"+side;
+      const fontSize=Math.round(18*scale);
+      return `<svg class="type-label" aria-label="${h(p.category)}"><defs><path id="${arc}" d="M 2 12 Q 58 18 114 12" transform="scale(${scale})"/></defs><text font-size="${fontSize}"><textPath href="#${arc}" startOffset="50%" text-anchor="middle">${h(p.category)}</textPath></text></svg><img class="detail-tip" src="assets/detail-tip.svg" alt="">`;
+    };
+    const placeholder=demo&&p.id==="gentle"?"assets/gallery-placeholder.png":null;
+    const photos=p.photos.length?p.photos:placeholder?Array(3).fill(placeholder):p.photo?[p.photo]:[];
+    return `<div class="detail" data-act="dismiss"><article class="postcard ${flipped?"flipped":""}" style="--card-width:${width}px" aria-label="${h(p.name)}">
+      <div class="face front" data-act="flip" role="group" tabindex="${flipped?-1:0}" aria-label="Show place details" aria-hidden="${flipped}"><div class="hero-photo">${p.photo?`<img src="${safeImage(p.photo)}" alt="">`:""}<div class="hero-copy"><h2 class="place-name">${h(p.name)}</h2><p class="tagline">${h(p.tagline)}</p></div><button class="heart ${liked?"saved":""}" tabindex="${flipped?-1:0}" data-act="favorite" aria-label="${liked?"Remove from":"Add to"} likes" aria-pressed="${!!liked}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.8933 3.07333C13.5528 2.73267 13.1485 2.46243 12.7036 2.27806C12.2586 2.09368 11.7817 1.99878 11.3 1.99878C10.8183 1.99878 10.3414 2.09368 9.89643 2.27806C9.45146 2.46243 9.04717 2.73267 8.70667 3.07333L8 3.78L7.29333 3.07333C6.60554 2.38554 5.67269 1.99914 4.7 1.99914C3.72731 1.99914 2.79446 2.38554 2.10667 3.07333C1.41887 3.76113 1.03247 4.69398 1.03247 5.66667C1.03247 6.63936 1.41887 7.57221 2.10667 8.26L8 14.1533L13.8933 8.26C14.234 7.9195 14.5042 7.51521 14.6886 7.07024C14.873 6.62526 14.9679 6.14832 14.9679 5.66667C14.9679 5.18501 14.873 4.70807 14.6886 4.2631C14.5042 3.81812 14.234 3.41384 13.8933 3.07333Z"/></svg></button></div><div class="card-foot"><p class="address">${h(p.address)}</p>${rating(p)}${otherPlaces}</div>${title("front")}</div>
+      <div class="face back" tabindex="${flipped?0:-1}" data-act="flip" role="group" aria-label="Show cover" aria-hidden="${!flipped}"><h2 class="place-name">${h(p.name)}</h2><p class="address">${h(p.address)}</p>${rating(p)}<p class="story">${h(p.description || p.tagline)}${p.credits.length?`<br>Photo · ${h(p.credits.join(", "))}`:""}</p><button class="more" data-act="more" aria-expanded="false" hidden>See more</button>${photos.length?`<div class="gallery" role="region" aria-label="Place photos" tabindex="0">${photos.map((src,i)=>`<img draggable="false" alt="${h(p.name)}, photo ${i+1}" src="${safeImage(src)}">`).join("")}</div>`:""}${title("back")}</div></article></div>`;
   }
-
-  function filteredMembers(region) {
-    return region.members.filter(place => primaryFilters(place) && playMatches(place) &&
-      (!queryTokens.length || textMatches(place.search) || textMatches(region.search)));
+  function likedCards(){
+    return book.likes.map(get).filter(Boolean).map(p=>`<button class="panel like-card" aria-pressed="${selected.includes(p.id)}" data-act="select" data-id="${h(p.id)}">${p.photo?`<img class="thumb" alt="" src="${safeImage(p.photo)}">`:'<span class="thumb"></span>'}<span class="like-body"><span>${h(p.name)}</span><small>${h(p.address)}</small><span class="note">${h(p.tagline)}</span></span><span class="check"></span></button>`).join("")||'<p class="empty">Tap the heart on a place to save it here.</p>';
   }
-
-  function filteredAction() {
-    state.limit = listBatch;
-    filterResults();
-    renderExplore({ top: true });
+  function summary(t){return `${t.stops.length} ${t.stops.length===1?"stop":"stops"} &nbsp;·&nbsp; Walking${t.distance?" &nbsp;·&nbsp; "+h(t.distance):""}`;}
+  function tripCards(){return book.trips.map(t=>{
+    const names=t.stops.map(id=>get(id)?.name).filter(Boolean);
+    return `<button class="panel trip-card" data-act="open-trip" data-id="${h(t.id)}"><div><h2>${h(t.name)}</h2><p class="summary">${summary(t)}</p></div><div class="trip-stops"><span>${h(names[0])}</span><span>${names.length===2?"→ ":""}${h(names.slice(1).join(" → "))}</span></div></button>`;
+  }).join("")||'<p class="empty">Plan a trip from your liked places.</p>';}
+  function memoryCards(){
+    return book.memories.map(m=>{
+      const p=get(m.place);if(!p)return "";
+      const date=new Date(m.date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"2-digit"}).toUpperCase();
+      const editing=reviewId===p.id;
+      const info=`<h2>${h(p.name)}</h2><p class="memory-meta">${h(date)} &nbsp;·&nbsp; ${h((m.area||p.borough||p.address||"New York").toUpperCase())}</p>`;
+      const review=m.text?`<p class="stars" aria-label="${m.rating} out of 5">${"★".repeat(m.rating)+"☆".repeat(5-m.rating)}</p><p class="memory-text">${h(m.text)}</p>`:'<p class="question">What will you remember?</p><span class="add-review">＋ &nbsp; Add a review</span>';
+      if(!editing)return `<button class="panel memory-card" data-act="review" data-id="${h(p.id)}">${info}${review}</button>`;
+      return `<form class="panel memory-card editor" id="review-form">${info}<select name="rating" aria-label="Rating">${[5,4,3,2,1].map(v=>`<option value="${v}" ${v===(m.rating||5)?"selected":""}>${"★".repeat(v)}</option>`).join("")}</select><textarea name="text" required maxlength="2000" aria-label="Private review" placeholder="What will you remember?">${h(m.text)}</textarea><div class="editor-actions"><button type="button" class="link" data-act="cancel-review">Cancel</button><button class="pill">Save</button></div></form>`;
+    }).join("")||'<p class="empty">Places in your saved trips will appear here for your private reviews.</p>';
   }
-
-  const categoryTag = key => '<span class="tag cat-' + categories[key].css + '">' + categories[key].name + "</span>";
-  function backButton(label) {
-    return '<button class="back-button" type="button" data-action="back">' + icon("arrow-left") + escape(label) + "</button>";
+  function collection(){
+    return `<div class="full collection ${view}"><header class="topbar">${backButton}<h1>${titles[view]}</h1></header><div class="cards">${view==="like"?likedCards():view==="trip"?tripCards():memoryCards()}</div>${view==="like"?'<button class="pill plan-button" data-act="plan">Plan</button>':""}</div>`;
   }
-
-  function empty(title, message, action, label) {
-    return '<div class="empty-state"><span class="empty-mark">' + icon("compass") +
-      '</span><h4>' + escape(title) + '</h4><p>' + escape(message) + '</p><button type="button" class="secondary-button" data-action="' + action + '">' +
-      escape(label) + "</button></div>";
-  }
-
-  function clusterCard(region) {
-    return '<button type="button" class="district-card' + (region.featured ? ' featured-card' : '') + '" data-action="region" data-id="' + region.id + '">' +
-      '<span class="district-card-top"><span class="district-borough">' + icon("pin") + escape(boroughs.get(region.borough)) + '</span>' +
-      '<span class="od-nowrap">' + region.members.length + ' 个地点 ' + icon("chevron-right") + '</span></span>' +
-      '<span class="district-name">' + escape(region.title) + '</span>' +
-      '<span class="district-description od-clamp-2">' + escape(region.description) + '</span>' +
-      '<span class="card-tags">' + region.categories.slice(0, 3).map(categoryTag).join("") + '</span></button>';
-  }
-
-  function placeRow(place) {
-    const category = categories[place.category];
-    const index = state.stops.findIndex(stop => stop.id === place.id);
-    return '<li><button type="button" class="place-row cat-' + category.css + '" data-action="place" data-id="' + place.id + '">' +
-      '<span class="place-cat-icon">' + icon(category.icon) + '</span><span class="place-row-main od-field">' +
-      '<span class="place-row-title od-truncate">' + escape(place.title) + '</span>' +
-      '<span class="place-en od-truncate">' + escape(place.address || boroughs.get(place.borough)) + '</span></span>' +
-      '<span class="place-row-side">' + (index >= 0 ? '<span class="place-trip-count" aria-label="已加入第 ' + (index + 1) + ' 站">' + (index + 1) + '</span>' : '') +
-      (state.favoritesIds.has(place.id) ? icon("heart", "heart-mark is-filled") + '<span class="sr-only">已收藏</span>' : '') +
-      icon("chevron-right", "chevron") + '</span></button></li>';
-  }
-
-  function placeList(items, global = false) {
-    return '<ul class="place-list">' + items.slice(0, state.limit).map(placeRow).join("") + '</ul>' +
-      (global && items.length > state.limit
-        ? '<button type="button" class="secondary-button more-places" data-action="more">再看 ' + Math.min(listBatch, items.length - state.limit) +
-          ' 个地点</button><p class="browse-note more-count">已显示 ' + count(state.limit) + ' / ' + count(items.length) + ' 个</p>' : "");
-  }
-
-
-  function overview() {
-    if (!places.length && !regions.length) {
-      return '<div class="empty-state"><h4>地点目录为空</h4><p>载入地点后，即可搜索、收藏和安排行程。</p></div>';
+  function itinerary(){
+    const planning=view==="planning",t=planning?draft:activeTrip;
+    if(!planning && walkingStop!==null){
+      const place=get(t.stops[walkingStop]);
+      const query=new URLSearchParams({api:"1",destination:[place.latitude,place.longitude].join(","),travelmode:"walking",dir_action:"navigate"});
+      const last=walkingStop===t.stops.length-1;
+      return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small>
+        <section class="route-sheet glass"><header aria-live="polite"><p>Stop ${walkingStop+1} of ${t.stops.length}</p><h1>${h(place.name)}</h1><p>${h(place.address)}</p></header>
+        <a class="walking-link" href="https://www.google.com/maps/dir/?${h(query.toString())}" target="_blank" rel="noopener noreferrer">Walking directions in Google Maps ↗</a>
+        <div class="drawing-tools">${walkingStop?'<button data-act="previous-stop">Previous stop</button>':""}<button data-act="arrived">${last?"Finish walk":"Arrived · Next stop"}</button></div></section>`;
     }
-    if (state.favorites) {
-      return '<div class="section-heading"><h3>收藏地点</h3><span class="count-badge">' + count(matches.length) + ' 个</span></div>' +
-        (matches.length ? placeList(matches, true) :
-          empty("暂无符合条件的收藏", state.favoritesIds.size ? "试试调整搜索与筛选。" : "打开地点详情，点收藏即可在这里找到。", "leave-favorites", "返回探索"));
-    }
-    const viewingPlaces = state.tab === "places";
-    const tab = (key, label) => '<button type="button" data-action="tab" data-id="' + key + '" aria-pressed="' + (state.tab === key) + '">' +
-      label + "</button>";
-    return '<div class="browse-heading"><div class="segmented browse-tabs" role="group" aria-label="浏览类型">' +
-      tab("featured", "精选片区") + tab("places", "全部地点") + "</div></div>" +
-      (!viewingPlaces ? (regionResults.length ? '<div class="district-list">' + regionResults.map(clusterCard).join("") + '</div>' :
-          empty("没有符合条件的片区", "可查看符合当前筛选的地点，或放宽筛选。", "tab", "查看地点"))
-        : matches.length ? placeList(matches, true) :
-          empty("没有找到地点", "试试原文名称、路名或更少的筛选条件。", "reset", "重置筛选"));
-  }
-
-  function regionView(region) {
-    const members = filteredMembers(region);
-    return '<header class="view-head">' + backButton("返回片区") +
-      '<h3 tabindex="-1">' + escape(region.name) + "</h3>" +
-      (region.alias ? '<p class="view-title-en" lang="en">' + escape(region.alias) + '</p>' : '') +
-      '<p class="view-description">' + escape(region.description) + '</p></header>' +
-      '<div class="section-heading"><h3>片区地点</h3></div>' +
-      (members.length ? placeList(members, true) : '<p class="browse-note">当前筛选下没有匹配的片区地点。</p>') +
-      '<button class="secondary-button more-places" type="button" data-action="around">浏览地图上的其他地点</button>';
-  }
-
-  function placeDetail(place) {
-    const category = categories[place.category];
-    const favorite = state.favoritesIds.has(place.id);
-    const stopIndex = state.stops.findIndex(stop => stop.id === place.id);
-    const full = stopIndex < 0 && state.stops.length >= maxStops;
-    const { photo, profile } = place;
-    const image = photo
-      ? '<img class="place-cover-image" src="' + escape(photo.url) + '" alt=""' +
-        (photo.position ? ' style="object-position:' + escape(photo.position) + '"' : '') + '>'
+    const drawControls=planning&&config.drawingEnabled
+      ? editPoints
+        ? `<div class="drawing-tools"><span>Tap map to add points · ${editPoints.length}</span><button data-act="undo-point" ${editPoints.length?"":"disabled"}>Undo</button><button data-act="cancel-draw">Cancel</button><button data-act="finish-draw" ${editPoints.length===1?"disabled":""}>Done</button></div>`
+        : `<div class="drawing-tools"><button data-act="draw">${t.drawing?"Edit line":"Draw line"}</button></div>`
       : "";
-    const summary = profile?.summary ? '<p class="place-cover-subtitle">' + escape(profile.summary) + '</p>' : "";
-    const address = place.address ? '<p class="place-sheet-address">' + icon("pin") + escape(place.address) + '</p>' : "";
-    const website = profile?.website ? '<a class="secondary-button place-website" href="' + escape(profile.website) +
-      '" target="_blank" rel="noopener noreferrer">官网</a>' : "";
-    const photoCredit = photo ? '<p class="place-image-credit"><a href="' + escape(photo.source) +
-      '" target="_blank" rel="noopener noreferrer">照片：' + escape(photo.credit) + '</a> · ' +
-      (photo.licenseUrl === photo.source ? escape(photo.license) : '<a href="' +
-        escape(photo.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + escape(photo.license) + '</a>') +
-      ' · 裁切显示' + (photo.note ? " · " + escape(photo.note) : "") + '</p>' : "";
-    return '<header class="place-sheet-header cat-' + category.css + '">' +
-      '<div class="place-cover' + (photo ? '' : ' place-cover--text') + '">' + image +
-      '<div class="place-cover-copy"><span class="place-cover-tag">' + icon(category.icon) + place.label + '</span>' +
-      '<h2 id="place-dialog-title">' + escape(place.title) + '</h2>' + summary + '</div></div>' +
-      address + (profile?.visitNote ? '<p class="place-visit-note">' + escape(profile.visitNote) + '</p>' : '') + '</header>' +
-      '<div class="detail-actions"><button class="' + (stopIndex < 0 ? 'primary-button' : 'secondary-button place-stop-added') +
-      '" type="button" data-action="toggle-stop"' + (full ? " disabled" : "") + '>' +
-      icon(stopIndex < 0 ? "plus" : "check") + (stopIndex < 0 ? "加入行程" : "移出行程") + '</button>' +
-      website + '<button class="secondary-button place-favorite" type="button" data-action="favorite" aria-label="收藏" aria-pressed="' +
-      favorite + '">' + icon("heart") + '</button>' +
-      (full ? '<button class="text-button place-see-trip" type="button" data-action="open-trip">查看行程</button>' : '') +
-      '</div>' + (full ? '<p class="detail-helper">已选满 6 站。</p>' : '') + photoCredit;
+    return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small><section class="route-sheet glass"><header><h1>${h(t.name)}</h1><p class="summary">${summary(t)}</p><p class="route-state" aria-live="polite">${h(routeState)}</p></header><div class="stop-list">${t.stops.map((id,i)=>{
+      const text=`<span>${i+1}</span> ${h(get(id)?.name)}`;
+      return planning?`<button class="stop sortable" ${editPoints?"disabled":""} data-act="sort" data-index="${i}" draggable="true" aria-label="Reorder ${h(get(id)?.name)}" aria-pressed="${sortIndex===i}">${text}</button>`:`<p class="stop">${text}</p>`;
+    }).join("")}</div>${planning&&sortIndex!==null?`<div class="reorder"><button data-act="up" ${sortIndex===0?"disabled":""}>Move up</button><button data-act="down" ${sortIndex===t.stops.length-1?"disabled":""}>Move down</button></div>`:""}
+      ${drawControls}<button class="pill" data-act="${planning?"add-trip":"start"}" ${editPoints?"disabled":""}>${planning?"Add to trip":"Start"}</button></section>`;
   }
-
-  function renderBrowser({ top = false, focus = "", id = "", heading = false } = {}) {
-    const scrolled = content.scrollTop;
-    content.innerHTML = state.region ? regionView(state.region) : overview();
-    content.scrollTop = top ? 0 : scrolled;
-    if (heading) (content.querySelector('h3[tabindex="-1"]') || content).focus({ preventScroll: true });
-    if (focus) focusAction(focus, id);
+  function render(){
+    if(authViews.includes(view))return auth();
+    if(view==="detail")return detailCard();
+    if(view==="side")return side();
+    if(titles[view])return collection();
+    if(view==="go"||view==="planning")return itinerary();
+    return "";
   }
-
-  function renderPlaceSheet({ focus = "" } = {}) {
-    if (!state.detail) return;
-    const samePlace = placeSheetContent.dataset.placeId === state.detail.id;
-    const scrolled = samePlace ? placeSheetContent.scrollTop : 0;
-    placeSheetContent.dataset.placeId = state.detail.id;
-    placeSheetContent.innerHTML = placeDetail(state.detail);
-    placeSheetContent.scrollTop = scrolled;
-    if (focus) placeSheetContent.querySelector('[data-action="' + focus + '"]')?.focus({ preventScroll: true });
-  }
-
-  function focusAction(action, id) {
-    const target = [...content.querySelectorAll("[data-action]")].find(button =>
-      button.dataset.action === action && (!id || button.dataset.id === id)
-    );
-    (target || content).focus({ preventScroll: true });
-  }
-
-  function renderControls() {
-    $("search-input").placeholder = state.region ? "搜索当前片区的地点或玩法" : "搜索地点、街区或体验";
-    $("search-clear").hidden = !$("search-input").value;
-    $("favorites-btn").setAttribute("aria-pressed", String(state.favorites));
-    $("favorites-count").textContent = count([...state.favoritesIds].filter(id => placeById.has(id) && !study.retired[id]).length);
-    $("map-discovery-back").hidden = !state.region;
-    $("map-discovery-back").setAttribute("aria-label", state.borough ? "返回行政区" : "回到纽约总览");
-    for (const chip of $("interest-filters").children) {
-      const key = chip.dataset.interest;
-      chip.setAttribute("aria-pressed", String(key ? state.interests.has(key) : !state.interests.size));
+  function measureCard(){
+    const card=screen.querySelector(".postcard");
+    if(!card)return;
+    // Measure unwarped type so the letters keep their natural spacing on the arc.
+    const coverText=card.querySelector(".type-label text");
+    const label=coverText.closest("svg");
+    let size=Math.round(card.offsetWidth*.09);
+    const allowed=label.clientWidth*.95;
+    const context=cardTextMeasure;
+    context.font=size+"px Candal,sans-serif";
+    size=Math.max(1,Math.min(size,Math.floor(size*allowed/context.measureText(coverText.textContent).width)));
+    for(const text of card.querySelectorAll(".type-label text"))text.setAttribute("font-size",size);
+    for(const heading of card.querySelectorAll(".place-name")){
+      if(!heading.clientWidth)continue;
+      const preferred=Math.round(card.offsetWidth*.055),minimum=Math.round(card.offsetWidth*.043);
+      context.font=preferred+"px Gravitas,Georgia,serif";
+      const fit=Math.floor(preferred*heading.clientWidth/context.measureText(heading.textContent).width);
+      heading.style.fontSize=Math.max(minimum,Math.min(preferred,fit))+"px";
     }
+    const back=card.querySelector(".back");
+    if(back.classList.contains("expanded"))return;
+    const more=back.querySelector(".more"),story=back.querySelector(".story");
+    more.hidden=true;
+    more.hidden=story.scrollHeight<=story.clientHeight+1;
   }
-
-  function renderMap() {
-    const region = state.region;
-    const active = region ? filteredMembers(region) : matches;
-    const visibleRegions = region ? [region] : state.favorites ? [] : regionResults;
-    const quietOverview = !region && state.tab === "featured" && active === places && !state.favorites;
-    const activeIds = !region && active !== dots ? new Set(active.map(place => place.id)) : null;
-    const context = region || quietOverview ? dots : activeIds ? dots.filter(place => !activeIds.has(place.id)) : [];
-    const preview = !region && active.length > 24
-      ? mapPreviewPlaces.filter(place => activeIds ? activeIds.has(place.id) : primaryFilters(place))
-      : [];
-    const pins = region ? active.filter(place => place.photo || region.featuredIds.has(place.id)) :
-      active.length <= 24 ? active : [];
-    const trip = itinerary().segments.map(segment => segment.place);
-    const canShowLine = trip.length > 1;
-    const showTripLine = canShowLine && state.tripLine;
-    $("trip-layer-toggle").disabled = !canShowLine;
-    $("trip-layer-toggle").setAttribute("aria-pressed", String(showTripLine));
-    $("map-context-label").textContent = region ? region.title + " · " + count(active.length) + " 个地点" :
-      (state.borough ? boroughs.get(state.borough) : "全市") + " · " + count(matches.length) + " 个匹配地点";
-    $("map-floating-note").textContent = showTripLine ? "虚线为行程顺序示意" :
-      region ? "放大查看更多地点 · 点击地点查看详情" : "点片区放大 · 拖动地图浏览";
-    $("map-floating-note").classList.toggle("has-trip", showTripLine);
-    map.render({
-      points: quietOverview ? [] : active, context, pins, active: state.detail,
-      preview, regionPlaces: region ? active : [],
-      selected: region, regions: visibleRegions, trip, showTripLine
-    });
-  }
-
-  function renderExplore(options) {
-    renderBrowser(options);
-    renderControls();
-    renderMap();
-  }
-
-  function setMobileView(view) {
-    document.body.classList.toggle("mobile-view-map", view === "map");
-    document.body.classList.toggle("mobile-view-list", view === "list");
-    for (const button of document.querySelectorAll("[data-mobile-view]")) {
-      button.setAttribute("aria-pressed", String(button.dataset.mobileView === view));
-    }
-  }
-
-  function openRegion(id) {
-    const region = regionById.get(id);
-    if (!region) return;
-    if (!state.region) resultsScroll = content.scrollTop;
-    const wasList = document.body.classList.contains("mobile-view-list");
-    state.region = region;
-    state.favorites = false;
-    state.limit = listBatch;
-    filterResults();
-    setMobileView("map");
-    if (wasList) $("explore").scrollIntoView({ block: "start" });
-    renderExplore({ top: true });
-    map.fit(region.extent, 6);
-    $("map-discovery-back").focus({ preventScroll: true });
-  }
-
-  function openPlace(id, from) {
-    const place = placeById.get(id);
-    if (!place || place.replacementId) return;
-    placeReturn = from || $("city-map");
-    state.detail = place;
-    renderMap();
-    if (!state.region && from?.closest("#browser-content")) map.fit([place.xy], 13);
-    renderPlaceSheet();
-    placeDialog.showModal();
-    $("place-close").focus({ preventScroll: true });
-  }
-
-  function closeRegion(fromMap = false) {
-    const regionId = state.region?.id;
-    state.region = null;
-    renderExplore();
-    content.scrollTop = resultsScroll;
-    if (fromMap) $("city-map").focus({ preventScroll: true });
-    else focusAction("region", regionId);
-    fitBorough();
-  }
-
-  function fitBorough() {
-    if (!state.borough) {
-      map.reset();
-      return;
-    }
-    const inBorough = places.filter(place => place.borough === state.borough);
-    if (!inBorough.length) return;
-    const west = inBorough.reduce((a, b) => a.xy[0] < b.xy[0] ? a : b);
-    const east = inBorough.reduce((a, b) => a.xy[0] > b.xy[0] ? a : b);
-    const north = inBorough.reduce((a, b) => a.xy[1] < b.xy[1] ? a : b);
-    const south = inBorough.reduce((a, b) => a.xy[1] > b.xy[1] ? a : b);
-    map.fit([west.xy, east.xy, north.xy, south.xy], 80);
-  }
-
-  function resetFilters() {
-    clearTimeout(searchTimer);
-    state.query = "";
-    state.borough = "";
-    state.play = "";
-    state.interests.clear();
-    $("search-input").value = "";
-    $("borough-select").value = "";
-    $("play-select").value = "";
-    filteredAction();
-    if (!state.region) map.reset();
-  }
-
-  function browserAction(button) {
-    const { action, id } = button.dataset;
-    switch (action) {
-      case "tab":
-        state.tab = id || "places";
-        state.limit = listBatch;
-        renderExplore({ top: true, focus: "tab", id: state.tab });
-        break;
-      case "region": openRegion(id); break;
-      case "place": openPlace(id, button); break;
-      case "back": closeRegion(); break;
-      case "around":
-        state.region = null;
-        state.tab = "places";
-        renderExplore({ top: true, focus: "tab", id: "places" });
-        break;
-      case "favorite": {
-        const place = state.detail;
-        const remove = state.favoritesIds.delete(place.id);
-        if (!remove) state.favoritesIds.add(place.id);
-        save(savedKey, [...state.favoritesIds]);
-        filterResults();
-        renderExplore();
-        renderPlaceSheet({ focus: action });
-        $("place-feedback").textContent = remove ? "已取消收藏" : "已收藏地点";
-        break;
+  const cardTextMeasure=document.createElement("canvas").getContext("2d");
+  document.fonts.addEventListener("loadingdone",measureCard);
+  function rerender(){const scroll=screen.querySelector(".cards")?.scrollTop;screen.innerHTML=render();if(view==="detail")measureCard();if(scroll)screen.querySelector(".cards").scrollTop=scroll;}
+  new ResizeObserver(()=>{
+    const card=screen.querySelector(".postcard");
+    if(card && card.offsetWidth!==cardWidth(phone.clientWidth,phone.clientHeight))rerender();
+  }).observe(phone);
+  function gate(action){pending=action;formState={};show("login");}
+  async function update(change,remote){
+    if(api){
+      try{book=await remote();}
+      catch(err){
+        if(err.status===401){
+          user=null;book=null;
+          gate(view==="detail"?"favorite":"menu");
+        }
+        throw err;
       }
-      case "toggle-stop": toggleStop(state.detail); break;
-      case "open-trip": openTrip(button); break;
-      case "leave-favorites":
-        state.favorites = false;
-        filterResults();
-        renderExplore({ top: true });
-        $("favorites-btn").focus({ preventScroll: true });
-        break;
-      case "more": {
-        const firstNew = (state.region ? filteredMembers(state.region) : matches)[state.limit];
-        state.limit += listBatch;
-        renderBrowser({ focus: "place", id: firstNew?.id });
-        content.querySelector('[data-id="' + firstNew?.id + '"]')?.scrollIntoView({ block: "nearest" });
-        break;
+      return;
+    }
+    const next=structuredClone(book);change(next);await account.save(next);book=next;
+  }
+  async function favorite(){
+    if(!user){gate("favorite");return;}
+    await update(b=>{if(b.likes.includes(detail))b.likes=b.likes.filter(id=>id!==detail);else b.likes.push(detail);},()=>account.like(detail,!book.likes.includes(detail)));
+    show("detail");
+  }
+  function back(){
+    if(view==="home")return;
+    if(view==="detail"&&choosingPlace){choosingPlace=false;rerender();screen.querySelector(".other-places")?.focus();return;}
+    if(view==="planning"){sortIndex=null;show("like");}
+    else if(view==="go" && walkingStop!==null){walkingStop=null;show("go");}
+    else if(view==="go")show("trip");
+    else if(titles[view]){reviewId=null;show("side");}
+    else if(authViews.includes(view)){const target=user?"side":pending==="favorite"?"detail":"home";pending=null;formState={};show(target);}
+    else show("home");
+  }
+  function moveStop(from,to){
+    if(editPoints)return;
+    if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=draft.stops.length||to>=draft.stops.length)return;
+    const [id]=draft.stops.splice(from,1);draft.stops.splice(to,0,id);sortIndex=null;show("planning");
+  }
+  let draggingStop=null;
+  screen.addEventListener("dragstart",e=>{const row=e.target.closest(".sortable");if(row){draggingStop=Number(row.dataset.index);e.dataTransfer.setData("text/plain",String(draggingStop));}});
+  screen.addEventListener("dragover",e=>{if(e.target.closest(".sortable"))e.preventDefault();});
+  screen.addEventListener("drop",e=>{const row=e.target.closest(".sortable");if(row&&draggingStop!=null){e.preventDefault();moveStop(draggingStop,Number(row.dataset.index));}draggingStop=null;});
+  function flip(keyboard=false){
+    flipped=!flipped;
+    const card=screen.querySelector(".postcard");card.classList.toggle("flipped",flipped);
+    for(const f of card.querySelectorAll(".face")){
+      const visible=f.classList.contains("back")===flipped;
+      f.setAttribute("aria-hidden",String(!visible));f.inert=!visible;f.tabIndex=visible?0:-1;
+    }
+    if(keyboard)card.querySelector(".face:not([inert])").focus({preventScroll:true});
+  }
+  async function act(button,e){
+    const action=button.dataset.act,id=button.dataset.id;
+    switch(action){
+      case "reset-view":map.reset();break;
+      case "menu":if(user)show("side");else gate("menu");break;
+      case "dismiss":if(!e.target.closest(".postcard,.location-list"))back();break;
+      case "other-places":choosingPlace=true;rerender();screen.querySelector('[data-act="close-places"]').focus();break;
+      case "close-places":back();break;
+      case "open-neighbor":openPlace(id,false);screen.querySelector(".face.front").focus();break;
+      case "flip":if(!e.target.closest(".gallery,.back.expanded"))flip();break;
+      case "more":{const expanded=button.closest(".back").classList.toggle("expanded");button.textContent=expanded?"See less":"See more";button.setAttribute("aria-expanded",String(expanded));if(!expanded)measureCard();break;}
+      case "favorite":await favorite();break;
+      case "signup":case "forgot":{
+        const data=new FormData(screen.querySelector("form"));formState={name:data.get("name"),email:data.get("email")};
+        show(action==="signup"?"signup":"reset");break;
       }
-      case "reset":
-        resetFilters();
-        $("search-input").focus();
-        break;
-      default: break;
-    }
-  }
-
-
-  function toggleStop(place) {
-    const index = state.stops.findIndex(stop => stop.id === place.id);
-    if (index >= 0) state.stops.splice(index, 1);
-    else {
-      if (state.stops.length >= maxStops) return;
-      state.stops.push({ id: place.id, dwell: categories[place.category].dwell });
-    }
-    saveTrip();
-    renderExplore();
-    renderPlaceSheet({ focus: "toggle-stop" });
-    renderTrip();
-    $("place-feedback").textContent = index >= 0 ? "已移出行程" : "已加入行程第 " + state.stops.length + " 站";
-  }
-
-  function renderStorageStatus() {
-    $("storage-note").innerHTML = storageAvailable ? icon("check") + " 选择保存在当前浏览器" :
-      icon("info") + " 当前窗口无法保存数据，选择仅在本次打开期间保留";
-  }
-
-  function minutesLabel(minutes) {
-    const hours = Math.floor(minutes / 60);
-    const remainder = minutes % 60;
-    return [hours ? hours + " 小时" : "", remainder || !hours ? remainder + " 分钟" : ""].filter(Boolean).join(" ");
-  }
-
-  function timeLabel(minutes) {
-    const day = Math.floor(minutes / 1440);
-    const dateTag = day === 1 ? "次日 " : day > 1 ? "第 " + (day + 1) + " 天 " : "";
-    const time = Math.floor(minutes % 1440 / 60).toString().padStart(2, "0") + ":" + (minutes % 60).toString().padStart(2, "0");
-    return dateTag + time;
-  }
-
-  function itinerary() {
-    const [hours, minutes] = state.time.split(":").map(Number);
-    let start = hours * 60 + minutes;
-    const active = state.stops.filter(stop => !study.retired[stop.id]);
-    const segments = active.map((stop, index) => {
-      if (index) start += betweenStops;
-      const end = start + stop.dwell;
-      const segment = { ...stop, index, start, end, place: placeById.get(stop.id) };
-      start = end;
-      return segment;
-    });
-    return {
-      segments,
-      total: start - (hours * 60 + minutes),
-      available: state.duration === "custom" ? state.hours * 60 : state.duration === "full" ? 480 : 240
-    };
-  }
-
-  function tripRow(segment, count) {
-    const { id, place, index, dwell } = segment;
-    const category = categories[place.category];
-    return '<li class="trip-item cat-' + category.css + '"><span class="trip-index">' + (index + 1) + '</span>' +
-      '<div class="trip-item-main"><h4 class="trip-name">' + escape(place.title) + '</h4><p class="trip-meta">' + escape(boroughs.get(place.borough)) + ' · ' + category.name +
-      '</p><div class="trip-controls"><label class="dwell-field"><span>停留</span><select data-trip-dwell="' + id + '" aria-label="第 ' + (index + 1) + ' 站的停留时间">' +
-      dwellValues.map(value => '<option value="' + value + '"' + (value === dwell ? " selected" : "") + ">" + value + " 分钟</option>").join("") + '</select></label>' +
-      '<button class="trip-control-button" type="button" aria-label="上移第 ' + (index + 1) + ' 站" data-trip-action="up" data-id="' + id + '"' +
-      (index === 0 ? " disabled" : "") + '>' + icon("arrow-up") + '</button>' +
-      '<button class="trip-control-button" type="button" aria-label="下移第 ' + (index + 1) + ' 站" data-trip-action="down" data-id="' + id + '"' +
-      (index === count - 1 ? " disabled" : "") + '>' + icon("arrow-down") + '</button>' +
-      '<button class="trip-remove text-button" type="button" aria-label="移除第 ' + (index + 1) + ' 站" data-trip-action="remove" data-id="' + id + '">移除</button></div></div></li>';
-  }
-
-  function renderSchedule(route = itinerary()) {
-    const { segments, total, available } = route;
-    const remaining = available - total;
-    $("total-duration").textContent = minutesLabel(total);
-    $("available-duration").textContent = minutesLabel(available);
-    $("trip-time-status").textContent = remaining < 0 ? "超出可用时长 " + minutesLabel(-remaining) + "。请缩短停留、移除地点或延长可用时间。" :
-      remaining === 0 ? "已用完可用时长。" : "演示时间内还剩 " + minutesLabel(remaining) + "。";
-    $("trip-time-status").classList.toggle("is-over", remaining < 0);
-    $("trip-timeline").innerHTML = segments.map(({ index, start, end, place, dwell }) =>
-      '<li class="timeline-item cat-' + categories[place.category].css + '"><span class="timeline-time od-nowrap">' + timeLabel(start) +
-      '<small>至 ' + timeLabel(end) + '</small></span><span class="timeline-dot-wrap"><span class="timeline-dot">' + (index + 1) +
-      '</span></span><span class="timeline-body od-field"><strong>' + escape(place.title) + '</strong><span>停留 ' +
-      minutesLabel(dwell) + (index ? " · 上段缓冲 15 分钟" : "") + '</span></span></li>'
-    ).join("");
-    $("trip-card").innerHTML = '<div class="card-top"><div class="od-field"><span class="card-brand">Wanderhood</span><span class="card-brand-cn">漫游纽约</span></div>' +
-      '<span class="card-stamp">行程演示</span></div><h4>我的纽约行程</h4><p class="card-date">' +
-      escape(state.date) + ' · ' + escape(state.time) + ' 纽约本地时间</p>' +
-      '<ol class="card-route">' + segments.map(({ index, start, place, dwell }) =>
-        '<li class="card-stop cat-' + categories[place.category].css + '"><span class="card-stop-index">' + (index + 1) +
-        '</span><span class="od-field"><strong class="card-stop-name">' + escape(place.title) + '</strong><span class="card-stop-meta">' +
-        escape(boroughs.get(place.borough)) + ' · ' + escape(place.address || categories[place.category].name) + '</span></span>' +
-        '<span class="card-stop-meta od-field"><span class="od-nowrap">' + timeLabel(start) + '</span><span class="od-nowrap">' + dwell + ' 分钟</span></span></li>'
-      ).join("") + '</ol><div class="card-footer"><span>' + segments.length + ' 站 · ' + minutesLabel(total) + '</span><span>时间待确认</span></div>' +
-      '<p class="card-note">站间缓冲为 15 分钟示意。到访前请核实交通、入口和开放时间。' +
-      (remaining < 0 ? ' 当前超出可用时长 ' + minutesLabel(-remaining) + '。' : '') + '</p>';
-  }
-
-  function renderTrip() {
-    const route = itinerary();
-    $("explore-trip-count").textContent = state.stops.length;
-    $("explore-trip-count").hidden = !state.stops.length;
-    $("trip-count-label").textContent = state.stops.length + " / " + maxStops + " 站";
-    $("trip-empty").hidden = Boolean(state.stops.length);
-    $("trip-content").hidden = !state.stops.length;
-    const retired = state.stops.filter(stop => study.retired[stop.id]);
-    $("trip-list").innerHTML = route.segments.map(segment => tripRow(segment, route.segments.length)).join("") +
-      retired.map(({ id }) => {
-        const place = placeById.get(id);
-        const successor = placeById.get(study.sameAddressSuccessors?.[id]);
-        const notice = successor ? '原店已停业，该地址现为 ' + escape(successor.title) + '。' : '旧址已迁出，不计入路线。';
-        return '<li class="trip-item trip-item-moved"><span class="trip-index">' + icon("pin") +
-          '</span><div class="trip-item-main"><h4 class="trip-name">' + escape(place.title) +
-          '</h4><p class="trip-meta">' + notice + '</p>' +
-          '<button class="secondary-button small" type="button" data-trip-action="replace" data-id="' + id + '">' +
-          (successor ? '换成现店' : '换成新址') + '</button>' +
-          '<button class="trip-remove text-button" type="button" data-trip-action="remove" data-id="' + id + '">移除</button></div></li>';
-      }).join("");
-    $("show-trip-map").disabled = !route.segments.length;
-    renderStorageStatus();
-    renderSchedule(route);
-    if (!state.stops.length) $("clear-confirm").hidden = true;
-  }
-
-  function syncSettings() {
-    $("trip-date").value = state.date;
-    $("trip-time").value = state.time;
-    $("custom-hours").value = state.hours;
-    $("custom-hours-wrap").hidden = state.duration !== "custom";
-    for (const button of $("duration-modes").children) {
-      button.setAttribute("aria-pressed", String(button.dataset.duration === state.duration));
-    }
-  }
-
-  function openTrip(trigger) {
-    dialogTrigger = trigger;
-    $("clear-confirm").hidden = true;
-    $("hours-error").hidden = true;
-    $("custom-hours").removeAttribute("aria-invalid");
-    syncSettings();
-    renderTrip();
-    if (!tripDialog.open) tripDialog.showModal();
-    tripDialog.querySelector(".trip-scroll").scrollTop = 0;
-    $("trip-close").focus();
-  }
-
-  function focusStop(id, preferred) {
-    const buttons = [...$("trip-list").querySelectorAll("[data-trip-action]")];
-    const target = buttons.find(b => b.dataset.id === id && b.dataset.tripAction === preferred && !b.disabled) ||
-      buttons.find(b => b.dataset.id === id && !b.disabled) ||
-      buttons.find(b => !b.disabled) || $("empty-explore-btn");
-    target.focus({ preventScroll: true });
-  }
-
-  function editTrip(button) {
-    const { id, tripAction } = button.dataset;
-    const index = state.stops.findIndex(stop => stop.id === id);
-    if (index === -1) return;
-    let focusId = id;
-    if (tripAction === "remove") {
-      state.stops.splice(index, 1);
-      focusId = state.stops[Math.min(index, state.stops.length - 1)]?.id;
-    } else if (tripAction === "replace") {
-      const replacement = study.retired[id];
-      if (!replacement || !placeById.has(replacement)) return;
-      if (state.stops.some(stop => stop.id === replacement)) state.stops.splice(index, 1);
-      else state.stops[index] = { ...state.stops[index], id: replacement };
-      focusId = replacement;
-    } else {
-      const ordered = state.stops.filter(stop => !study.retired[stop.id]);
-      const position = ordered.indexOf(state.stops[index]);
-      const neighbor = ordered[position + (tripAction === "up" ? -1 : 1)];
-      if (position < 0 || !neighbor) return;
-      const next = state.stops.indexOf(neighbor);
-      [state.stops[index], state.stops[next]] = [state.stops[next], state.stops[index]];
-    }
-    saveTrip();
-    renderExplore();
-    renderTrip();
-    focusStop(focusId, tripAction);
-  }
-
-  function showExploreOnMap(fitTrip) {
-    jumpToMap = true;
-    tripDialog.close();
-    if (placeDialog.open) {
-      placeReturn = null;
-      placeDialog.close();
-    }
-    setMobileView("map");
-    if (fitTrip && state.region) {
-      state.region = null;
-      renderExplore({ top: true });
-    }
-    if (fitTrip) map.fit(itinerary().segments.map(({ place }) => place.xy), 22);
-    $("explore").scrollIntoView({ block: "start" });
-    $("city-map").focus({ preventScroll: true });
-  }
-
-
-  // Stable containers handle actions for both initial and subsequently rendered controls.
-  for (const container of [content, placeSheetContent]) {
-    container.addEventListener("click", event => {
-      const button = event.target.closest("button[data-action]");
-      if (button) browserAction(button);
-    });
-  }
-  $("map-discovery-back").addEventListener("click", () => closeRegion(true));
-  $("place-close").addEventListener("click", () => placeDialog.close());
-  placeDialog.addEventListener("click", event => {
-    if (event.target === placeDialog) placeDialog.close();
-  });
-  placeDialog.addEventListener("close", () => {
-    const id = state.detail?.id;
-    state.detail = null;
-    $("place-feedback").textContent = "";
-    renderMap();
-    if (!placeReturn) return;
-    const origin = placeReturn;
-    placeReturn = null;
-    requestAnimationFrame(() => {
-      if (placeDialog.open || tripDialog.open) return;
-      const target = origin.isConnected ? origin : origin.dataset.mapPlace
-        ? $("city-map").querySelector('[data-map-place="' + id + '"]')
-        : content.querySelector('[data-action="place"][data-id="' + id + '"]');
-      (target?.getClientRects().length ? target : $("city-map")).focus({ preventScroll: true });
-    });
-  });
-  function updateSearch() {
-    state.query = $("search-input").value;
-    if (!state.region && !state.favorites && state.query.trim()) state.tab = "places";
-    filteredAction();
-  }
-  $("search-input").addEventListener("input", () => {
-    clearTimeout(searchTimer);
-    $("search-clear").hidden = !$("search-input").value;
-    searchTimer = setTimeout(updateSearch, 110);
-  });
-  $("search-input").addEventListener("keydown", event => {
-    if (event.key !== "Enter" || event.isComposing) return;
-    clearTimeout(searchTimer);
-    updateSearch();
-  });
-  $("search-clear").addEventListener("click", () => {
-    clearTimeout(searchTimer);
-    $("search-input").value = "";
-    updateSearch();
-    $("search-input").focus();
-  });
-  $("borough-select").addEventListener("change", event => {
-    state.borough = event.target.value;
-    state.region = null;
-    filteredAction();
-    fitBorough();
-  });
-  $("play-select").addEventListener("change", event => {
-    state.play = event.target.value;
-    filteredAction();
-  });
-  $("interest-filters").addEventListener("click", event => {
-    const target = event.target.closest("[data-interest]");
-    if (!target) return;
-    const key = target.dataset.interest;
-    if (!key) state.interests.clear();
-    else if (!state.interests.delete(key)) state.interests.add(key);
-    filteredAction();
-  });
-  $("reset-filters").addEventListener("click", resetFilters);
-  $("favorites-btn").addEventListener("click", () => {
-    state.favorites = !state.favorites;
-    state.region = null;
-    state.limit = listBatch;
-    filterResults();
-    renderExplore({ top: true });
-  });
-  for (const button of document.querySelectorAll("[data-mobile-view]")) {
-    button.addEventListener("click", () => {
-      setMobileView(button.dataset.mobileView);
-      document.querySelector('[data-mobile-view][aria-pressed="false"]')?.focus({ preventScroll: true });
-    });
-  }
-  $("trip-layer-toggle").addEventListener("click", () => {
-    state.tripLine = !state.tripLine;
-    renderMap();
-  });
-
-  $("explore-trip-btn").addEventListener("click", event => openTrip(event.currentTarget));
-  $("trip-close").addEventListener("click", () => tripDialog.close());
-  tripDialog.addEventListener("click", event => {
-    if (event.target === tripDialog) tripDialog.close();
-  });
-  tripDialog.addEventListener("close", () => {
-    if (jumpToMap) {
-      jumpToMap = false;
-      return;
-    }
-    if (placeDialog.open) {
-      renderPlaceSheet();
-      const action = placeSheetContent.querySelector('[data-action="open-trip"]') ||
-        placeSheetContent.querySelector('[data-action="toggle-stop"]:not(:disabled)');
-      (action || $("place-close")).focus({ preventScroll: true });
-      return;
-    }
-    const fallback = $("explore-trip-btn");
-    const target = dialogTrigger?.getClientRects().length ? dialogTrigger : fallback;
-    target.focus({ preventScroll: true });
-  });
-  $("empty-explore-btn").addEventListener("click", () => showExploreOnMap(false));
-  $("show-trip-map").addEventListener("click", () => showExploreOnMap(true));
-  $("trip-list").addEventListener("click", event => {
-    const button = event.target.closest("[data-trip-action]");
-    if (button) editTrip(button);
-  });
-  $("trip-list").addEventListener("change", event => {
-    const id = event.target.dataset.tripDwell;
-    if (!id) return;
-    const stop = state.stops.find(record => record.id === id);
-    const minutes = Number(event.target.value);
-    if (!stop || !dwellValues.includes(minutes)) return;
-    stop.dwell = minutes;
-    saveTrip();
-    renderSchedule();
-  });
-  $("duration-modes").addEventListener("click", event => {
-    const target = event.target.closest("button[data-duration]");
-    if (!target) return;
-    state.duration = target.dataset.duration;
-    $("hours-error").hidden = true;
-    $("custom-hours").removeAttribute("aria-invalid");
-    syncSettings();
-    saveTrip();
-    renderSchedule();
-    if (state.duration === "custom") $("custom-hours").focus({ preventScroll: true });
-  });
-  for (const key of ["date", "time"]) {
-    $("trip-" + key).addEventListener("change", event => {
-      if (!event.target.value) {
-        event.target.value = state[key];
-        return;
+      case "skip":case "back":back();break;
+      case "close-side":if(!e.target.closest("aside"))show("home");break;
+      case "like":case "trip":case "memory":selected=[];reviewId=null;show(action);break;
+      case "profile":{const open=button.getAttribute("aria-expanded")!=="true";for(const item of screen.querySelectorAll(".signout"))item.hidden=!open;button.setAttribute("aria-expanded",String(open));break;}
+      case "change-password":formState={email:user.email};show("reset");break;
+      case "logout":await account.logout();user=null;book=null;selected=[];detail=null;draft=null;activeTrip=null;show("home");break;
+      case "select":selected=selected.includes(id)?selected.filter(v=>v!==id):[...selected,id];button.setAttribute("aria-pressed",String(selected.includes(id)));break;
+      case "plan":
+        if(!selected.length){notify("Select at least one place to plan a trip.");break;}
+        if(api && selected.length>27){notify("Choose up to 27 stops for this route.");break;}
+        const tripId=crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
+        draft={id:tripId,name:selected.length===1?get(selected[0]).name:get(selected[0]).name+" walk",stops:[...selected]};sortIndex=null;show("planning");break;
+      case "sort":{const i=Number(button.dataset.index);if(sortIndex!=null&&sortIndex!==i)moveStop(sortIndex,i);else{sortIndex=sortIndex===i?null:i;rerender();}break;}
+      case "draw":editPoints=structuredClone(draft.drawing?.coordinates || []);sortIndex=null;refreshSketch();break;
+      case "undo-point":editPoints.pop();refreshSketch();break;
+      case "cancel-draw":editPoints=null;map.setSketch(draft.drawing?.coordinates || []);rerender();break;
+      case "finish-draw":
+        draft.drawing=editPoints.length>=2?{type:"LineString",coordinates:editPoints}:null;
+        editPoints=null;map.setSketch(draft.drawing?.coordinates || []);rerender();break;
+      case "up":case "down":moveStop(sortIndex,sortIndex+(action==="up"?-1:1));break;
+      case "add-trip":{
+        await update(b=>{
+          b.trips.unshift(structuredClone(draft));
+          const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+          for(const place of draft.stops)if(!b.memories.some(m=>m.place===place))b.memories.push({place,date});
+        },()=>account.trip(draft));
+        selected=[];sortIndex=null;show("trip");break;
       }
-      state[key] = event.target.value;
-      saveTrip();
-      renderSchedule();
-    });
-  }
-  function updateHours() {
-    const field = $("custom-hours");
-    const valid = validHours(field.valueAsNumber);
-    $("hours-error").hidden = valid;
-    if (!valid) {
-      field.setAttribute("aria-invalid", "true");
-      $("hours-error").textContent = "请输入 1–12 小时，可按半小时调整。暂用 " + state.hours + " 小时。";
-      return;
+      case "open-trip":activeTrip=api?await account.getTrip(id):book.trips.find(t=>t.id===id);if(activeTrip?.stops.every(get))show("go");else notify("Some stops are unavailable in the current catalog.");break;
+      case "start":walkingStop=0;clearTimeout(routeTimer);routeRequest?.abort();rerender();break;
+      case "previous-stop":walkingStop--;rerender();break;
+      case "arrived":
+        if(walkingStop===activeTrip.stops.length-1){walkingStop=null;show("trip");notify("Walk finished.");}
+        else{walkingStop++;rerender();}
+        break;
+      case "review":reviewId=id;rerender();screen.querySelector("textarea")?.focus();break;
+      case "cancel-review":reviewId=null;rerender();break;
     }
-    field.removeAttribute("aria-invalid");
-    state.hours = field.valueAsNumber;
-    saveTrip();
-    renderSchedule();
   }
-  $("custom-hours").addEventListener("change", updateHours);
-  $("custom-hours").addEventListener("keydown", event => {
-    if (event.key === "Enter") updateHours();
+  function refreshSketch(){
+    map.setSketch(editPoints,point=>{
+      if(editPoints.length>=512){notify("A sketch can have up to 512 points.");return;}
+      editPoints.push(point.map(v=>Number(v.toFixed(6))));refreshSketch();
+    });
+    rerender();
+  }
+  phone.addEventListener("click",async e=>{
+    const button=e.target.closest("[data-act]");if(!button||busy)return;
+    busy=true;try{await act(button,e);}catch(err){notify(msg(err));}finally{busy=false;}
   });
-  $("clear-trip").addEventListener("click", () => {
-    $("clear-confirm").hidden = false;
-    $("cancel-clear").focus();
+  screen.addEventListener("submit",async e=>{
+    e.preventDefault();if(busy)return;busy=true;
+    const form=e.target,submit=form.querySelector('button:not([type="button"])');
+    if(submit)submit.disabled=true;
+    try{
+      const data=Object.fromEntries(new FormData(form));
+      if(form.id==="review-form"){
+        if(!data.text.trim())throw new Error("Write a review before saving.");
+        await update(b=>Object.assign(b.memories.find(m=>m.place===reviewId),{rating:Number(data.rating),text:data.text.trim()}),()=>account.review(reviewId,Number(data.rating),data.text.trim()));
+        reviewId=null;rerender();return;
+      }
+      data.email=data.email.trim().toLowerCase();data.name=data.name?.trim();
+      if(view==="signup"&&!data.name)throw new Error("Enter your name.");
+      if(view==="reset"){
+        await account.reset(data);
+        user=null;book=null;notify("Password updated. Log in to continue.");
+        formState={email:data.email};show("login");return;
+      }
+      const result=await account[view](data);
+      user={name:result.name,email:result.email};book=result.notebook;
+      await restoreNotebookPlaces(book);
+      const intent=pending;pending=null;formState={};
+      if(intent==="favorite"){
+        show("detail");
+        if(!book.likes.includes(detail))await favorite();
+      }else show("side");
+    }catch(err){
+      const error=form.querySelector(".form-error");
+      if(error&&form.isConnected){error.textContent=msg(err);error.hidden=false;}else notify(msg(err));
+    }finally{if(submit)submit.disabled=false;busy=false;}
   });
-  $("cancel-clear").addEventListener("click", () => {
-    $("clear-confirm").hidden = true;
-    $("clear-trip").focus();
+  document.addEventListener("keydown",e=>{
+    if(busy)return;
+    if(e.key==="Escape"){e.preventDefault();back();}
+    if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("face")){e.preventDefault();flip(true);}
   });
-  $("confirm-clear").addEventListener("click", () => {
-    state.stops.length = 0;
-    saveTrip();
-    renderExplore();
-    renderTrip();
-    $("empty-explore-btn").focus();
-  });
-  $("print-trip").addEventListener("click", () => window.print());
-
-  $("borough-select").add(new Option("全部行政区", ""));
-  for (const [id, name] of boroughs) $("borough-select").add(new Option(name, id));
-  $("play-select").add(new Option("全部玩法", ""));
-  for (const label of playOptions) $("play-select").add(new Option(label, label));
-  $("interest-filters").innerHTML = '<button type="button" class="interest-chip" data-interest="" aria-pressed="true">全部</button>' +
-    Object.entries(categories).map(([key, category]) =>
-      '<button type="button" class="interest-chip cat-' + category.css + '" data-interest="' + key + '" aria-pressed="false">' +
-      icon(category.icon) + '<span>' + category.name + '</span></button>'
-    ).join("");
-  filterResults();
-  renderExplore();
-  syncSettings();
-  renderTrip();
+  if(api){
+    api.lines().then(lines=>map.setLines(lines)).catch(()=>notify("The shared map lines could not be loaded."));
+    phone.inert=true;
+    try{
+      const saved=await account.session();
+      if(saved){user={name:saved.name,email:saved.email};book=saved.notebook;await restoreNotebookPlaces(book);}
+    }catch{notify("Your session could not be restored.");}finally{phone.inert=false;}
+  }
+  show("home");
 })();
-

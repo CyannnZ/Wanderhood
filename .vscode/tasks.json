@@ -8,6 +8,24 @@
       "args": ["${workspaceFolder}/places_proxy/nyc_leisure_proxy.py", "smoke", "--ask-key"],
       "presentation": {"reveal": "always", "focus": true, "panel": "dedicated"},
       "problemMatcher": []
+    },
+    {
+      "label": "Wanderhood: Collect NYC Places",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["-u", "${workspaceFolder}/places_proxy/crawl.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "presentation": {"reveal": "always", "focus": true, "panel": "dedicated"},
+      "problemMatcher": []
+    },
+    {
+      "label": "Wanderhood: Resume NYC Place Details",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["-u", "${workspaceFolder}/places_proxy/crawl.py", "--sample-only", "--details-only"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "presentation": {"reveal": "always", "focus": true, "panel": "dedicated"},
+      "problemMatcher": []
     }
   ]
 }

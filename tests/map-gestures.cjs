@@ -56,8 +56,8 @@ async function run(){
     if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
     return result.result.value;
   };
-  const touch=(type,points=[])=>send("Input.dispatchTouchEvent",{
-    type,touchPoints:points.map(([x,y],i)=>({x,y,id:i+1}))
+  const touch=(type,points=[],timestamp)=>send("Input.dispatchTouchEvent",{
+    type,timestamp,touchPoints:points.map(([x,y],i)=>({x,y,id:i+1}))
   });
   const watchdog=setTimeout(()=>browser.kill(),60000);
   try{
@@ -175,13 +175,40 @@ async function run(){
       await tap([16,195]);await delay(210);const afterCard=await pin();
       assert.ok(Math.abs(afterCard.size-near.size)<.15 && Math.hypot(afterCard.x-near.x,afterCard.y-near.y)<.5);
       await pinch(72,18,"repeat pinch in");
-      await start();await touch("touchStart",[[110,625]]);
-      for(let i=1;i<=22;i++){
-        await touch("touchMove",[[110+3*i,625-i]]);await delay(9);
+      async function resetToOverview(){
+        const center=await evaluate(`(()=>{const r=document.querySelector('[data-act="reset-view"]').getBoundingClientRect();
+          return [r.x+r.width/2,r.y+r.height/2];})()`);
+        await tap(center);await delay(300);
+        const p=await pin();
+        assert.ok(Math.hypot(p.x-home.x,p.y-home.y)<.5,"Reset should restore the original city center");
       }
-      const release=await pin();await touch("touchEnd");await delay(420);
-      const rest=await pin();await finish("pan and coast");
-      assert.ok(release.x-again.x>55 && rest.x>release.x+1,"Drag or coast failed");
+      async function panAtOverview(hold){
+        await resetToOverview();
+        const before=await pin();
+        await start();
+        // Event times describe finger speed independently of the automation round trip.
+        const t=Date.now()/1000, steps=11, stepMs=16, holdMs=hold?180:16;
+        await touch("touchStart",[[110,625]],t);
+        for(let i=1;i<=steps;i++){
+          await touch("touchMove",[[110+6*i,625-2*i]],t+i*stepMs/1000);
+          await delay(stepMs);
+        }
+        await send("Runtime.evaluate",{expression:"new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))",awaitPromise:true});
+        const release=await pin();
+        await delay(holdMs);
+        await touch("touchEnd",[],t+(steps*stepMs+holdMs)/1000);
+        await delay(420);
+        const rest=await pin(),drag=release.x-before.x,coast=rest.x-release.x;
+        const label=hold?"drag and hold":"pan and coast";
+        await finish(label);
+        console.log(label+" displacement (CSS px)",{drag,coast});
+        assert.ok(Math.abs(drag-66)<1,`Overview drag moved ${drag} px for 66 px of input`);
+        if(hold)assert.ok(Math.abs(coast)<.5,`Map drifted ${coast} px after a held release`);
+        else assert.ok(coast>1,`Flick coasted only ${coast} px after release`);
+        return rest;
+      }
+      await panAtOverview(true);
+      const rest=await panAtOverview(false);
       assert.equal(await evaluate("document.querySelector('#phone').dataset.view"),"home");
       console.log("POI diameter (CSS px)",[home,near,again].map(p=>+p.size.toFixed(2)));
       await tap([rest.x,rest.y]);assert.equal(await evaluate("document.querySelector('#phone').dataset.view"),"detail");

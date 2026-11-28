@@ -69,6 +69,9 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   let motion=null;
   function zoomTarget(start,factor,from,to=from){
     const z=clamp(start.z*factor,1,128),cx=viewportWidth/2,cy=viewportHeight/2;
+    // Recenter once when zooming back to the overview. Pinch ratios can
+    // accumulate a small rounding error on a round trip to zoom level 1.
+    if(start.z>1 && factor<1 && z<=1+1e-12 && !route && !inspectedId)return city();
     return {z,x:start.x+(from[0]-cx)/(fit()*start.z)-(to[0]-cx)/(fit()*z),
               y:start.y+(from[1]-cy)/(fit()*start.z)-(to[1]-cy)/(fit()*z)};
   }
@@ -265,7 +268,6 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     advance(time);
     surface.classList.toggle("moving",!!motion || pointers.size>0);
     camera.x = clamp(camera.x,left,right); camera.y = clamp(camera.y,top,bottom);
-    if(camera.z===1 && !route && !inspectedId && !motion)camera=city();
     const [originLeft,originTop]=point(0,0);
     world.setAttribute("transform",`translate(${originLeft} ${originTop}) scale(${scale()})`);
     const overview=!route && camera.z<=1.7;

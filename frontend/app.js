@@ -204,7 +204,7 @@
     const photos=p.photos.length?p.photos:placeholder?Array(3).fill(placeholder):p.photo?[p.photo]:[];
     return `<div class="detail" data-act="dismiss"><article class="postcard ${flipped?"flipped":""}" style="--card-width:${width}px" aria-label="${h(p.name)}">
       <div class="face front" data-act="flip" role="group" tabindex="${flipped?-1:0}" aria-label="Show place details" aria-hidden="${flipped}"><div class="hero-photo">${p.photo?`<img src="${safeImage(p.photo)}" alt="">`:""}<div class="hero-copy"><h2 class="place-name">${h(p.name)}</h2><p class="tagline">${h(p.tagline)}</p></div><button class="heart ${liked?"saved":""}" tabindex="${flipped?-1:0}" data-act="favorite" aria-label="${liked?"Remove from":"Add to"} likes" aria-pressed="${!!liked}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.8933 3.07333C13.5528 2.73267 13.1485 2.46243 12.7036 2.27806C12.2586 2.09368 11.7817 1.99878 11.3 1.99878C10.8183 1.99878 10.3414 2.09368 9.89643 2.27806C9.45146 2.46243 9.04717 2.73267 8.70667 3.07333L8 3.78L7.29333 3.07333C6.60554 2.38554 5.67269 1.99914 4.7 1.99914C3.72731 1.99914 2.79446 2.38554 2.10667 3.07333C1.41887 3.76113 1.03247 4.69398 1.03247 5.66667C1.03247 6.63936 1.41887 7.57221 2.10667 8.26L8 14.1533L13.8933 8.26C14.234 7.9195 14.5042 7.51521 14.6886 7.07024C14.873 6.62526 14.9679 6.14832 14.9679 5.66667C14.9679 5.18501 14.873 4.70807 14.6886 4.2631C14.5042 3.81812 14.234 3.41384 13.8933 3.07333Z"/></svg></button></div><div class="card-foot"><p class="address">${h(p.address)}</p>${rating(p)}${otherPlaces}</div>${title("front")}</div>
-      <div class="face back" tabindex="${flipped?0:-1}" data-act="flip" role="group" aria-label="Show cover" aria-hidden="${!flipped}"><h2 class="place-name">${h(p.name)}</h2><p class="address">${h(p.address)}</p>${rating(p)}<p class="story">${h(p.description || p.tagline)}${p.credits.length?`<br>Photo · ${h(p.credits.join(", "))}`:""}</p><button class="more" data-act="more" aria-expanded="false" hidden>See more</button>${photos.length?`<div class="gallery" role="region" aria-label="Place photos" tabindex="0">${photos.map((src,i)=>`<img draggable="false" alt="${h(p.name)}, photo ${i+1}" src="${safeImage(src)}">`).join("")}</div>`:""}${title("back")}</div></article></div>`;
+      <div class="face back" tabindex="${flipped?0:-1}" data-act="flip" role="group" aria-label="Show cover" aria-hidden="${!flipped}"><h2 class="place-name">${h(p.name)}</h2><p class="address">${h(p.address)}</p>${rating(p)}<p class="story">${h(p.description || "Waiting to explore")}${p.credits.length?`<br>Photo · ${h(p.credits.join(", "))}`:""}</p><button class="more" data-act="more" aria-expanded="false" hidden>See more</button>${photos.length?`<div class="gallery" role="region" aria-label="Place photos" tabindex="0">${photos.map((src,i)=>`<img draggable="false" alt="${h(p.name)}, photo ${i+1}" src="${safeImage(src)}">`).join("")}</div>`:""}${title("back")}</div></article></div>`;
   }
   function likedCards(){
     return book.likes.map(get).filter(Boolean).map(p=>`<button class="panel like-card" aria-pressed="${selected.includes(p.id)}" data-act="select" data-id="${h(p.id)}">${p.photo?`<img class="thumb" alt="" src="${safeImage(p.photo)}">`:'<span class="thumb"></span>'}<span class="like-body"><span>${h(p.name)}</span><small>${h(p.address)}</small><span class="note">${h(p.tagline)}</span></span><span class="check"></span></button>`).join("")||'<p class="empty">Tap the heart on a place to save it here.</p>';
@@ -358,6 +358,28 @@
   screen.addEventListener("dragstart",e=>{const row=e.target.closest(".sortable");if(row){draggingStop=Number(row.dataset.index);e.dataTransfer.setData("text/plain",String(draggingStop));}});
   screen.addEventListener("dragover",e=>{if(e.target.closest(".sortable"))e.preventDefault();});
   screen.addEventListener("drop",e=>{const row=e.target.closest(".sortable");if(row&&draggingStop!=null){e.preventDefault();moveStop(draggingStop,Number(row.dataset.index));}draggingStop=null;});
+  let galleryDrag=null;
+  screen.addEventListener("pointerdown",e=>{
+    const gallery=e.target.closest(".gallery");
+    if(!gallery||e.pointerType==="touch"||e.button!==0)return;
+    galleryDrag={gallery,pointerId:e.pointerId,startX:e.clientX,startScroll:gallery.scrollLeft};
+    gallery.classList.add("dragging");
+    gallery.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  screen.addEventListener("pointermove",e=>{
+    if(!galleryDrag||e.pointerId!==galleryDrag.pointerId)return;
+    galleryDrag.gallery.scrollLeft=galleryDrag.startScroll-(e.clientX-galleryDrag.startX);
+    e.preventDefault();
+  });
+  const finishGalleryDrag=e=>{
+    if(!galleryDrag||e.pointerId!==galleryDrag.pointerId)return;
+    const {gallery,pointerId}=galleryDrag;galleryDrag=null;
+    gallery.classList.remove("dragging");
+    if(gallery.hasPointerCapture(pointerId))gallery.releasePointerCapture(pointerId);
+  };
+  screen.addEventListener("pointerup",finishGalleryDrag);
+  screen.addEventListener("pointercancel",finishGalleryDrag);
   function flip(keyboard=false){
     flipped=!flipped;
     const card=screen.querySelector(".postcard");card.classList.toggle("flipped",flipped);

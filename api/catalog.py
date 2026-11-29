@@ -70,12 +70,15 @@ class Catalog:
             result = {}
             for row in db.execute(sql, args):
                 pid = row["place_id"]
+                description = row["description"]
+                if "description_source" in fields and row["description_source"] == "catalog_fields":
+                    description = None
                 result[pid] = dict(id=pid, name=row["name"], address=row["short_address"],
                                    borough=borough(pid, row["longitude"], row["latitude"]) if located else None,
                                    category=row["category"] or row["primary_type"],
                                    longitude=row["longitude"] if located else None,
                                    latitude=row["latitude"] if located else None, rating=row["rating"],
-                                   description=row["description"], tagline=row["tagline"],
+                                   description=description, tagline=row["tagline"],
                                    photo=None, photos=[])
             if result:
                 photo_sql = "SELECT place_id, slot, author, source_url, license FROM photos"

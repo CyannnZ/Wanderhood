@@ -70,11 +70,10 @@
 .back .address{margin:1.5cqw 0 .5cqw}.back .rating{margin-bottom:2.5cqw}
 .story{flex:1;min-height:0;overflow:hidden;font-size:round(nearest, 4cqw, 1px);line-height:1.45;color:#737373;overflow-wrap:anywhere}
 .more{flex:none;align-self:flex-start;font-size:round(nearest, 4cqw, 1px);line-height:1.5;color:#0077a3}
-.gallery{display:flex;flex:none;gap:2cqw;height:32cqw;margin-top:3cqw;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
+.gallery{display:flex;flex:none;gap:2cqw;height:35cqw;margin-top:4cqw;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;cursor:grab}
+.gallery.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .gallery::-webkit-scrollbar{display:none}
-.gallery img{flex:0 0 35%;min-width:0;height:100%;object-fit:cover;border-radius:3cqw;scroll-snap-align:start}
-.gallery img:only-child{flex-basis:100%}
-.gallery img:first-child:nth-last-child(2),.gallery img:first-child:nth-last-child(2)+img{flex-basis:calc(50% - 1cqw)}
+.gallery img{flex:0 0 60cqw;min-width:0;height:100%;object-fit:cover;border-radius:4cqw;scroll-snap-align:start}
 .back.expanded>:is(.place-name,.address,.rating,.gallery,.type-label){display:none}
 .back.expanded{cursor:default}
 .back.expanded .story{overflow-y:auto;overscroll-behavior:contain;color:#404040}

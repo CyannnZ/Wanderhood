@@ -78,13 +78,18 @@ secrets in `wrangler.jsonc`, Git, or the browser frontend.
 
 ## Publish from GitHub main
 
-The Git remote is `CyannnZ/Wanderhood`. The existing Worker is connected to
-Cloudflare Workers Builds with production branch `main`, root directory `/cloudflare`,
-build command `npm ci`, and deploy command `npm run deploy`. Preview builds are disabled.
-Cloudflare holds the build token internally; no deployment credential is stored in Git.
+The Git remote is `CyannnZ/Wanderhood`. The GitHub Actions workflow
+`../.github/workflows/deploy-cloudflare.yml` deploys pushes to `main` when they change
+`frontend/`, `cloudflare/`, or the workflow. It can also be run manually from GitHub
+Actions. The repository has two encrypted Secrets:
 
-The deploy command regenerates `public/` from the same `frontend/` used by the local
-Python app. A commit on `main` updates the live Worker only after it is pushed to GitHub
-and the Cloudflare build succeeds; local uncommitted changes do not publish.
+- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID
+- `CLOUDFLARE_API_TOKEN`: an account token scoped to the existing `wanderhood` Worker
+  with Individual Workers Editor permission
+
+The workflow runs `npm ci` and `npm run deploy` from `cloudflare/`. The deploy command
+regenerates `public/` from the same `frontend/` used by the local Python app. A commit
+on `main` updates the live Worker only after it is pushed to GitHub and the Actions job
+succeeds; local uncommitted changes do not publish.
 The D1 database and R2 photos are persistent bindings and are not reimported on each
 code deployment. Do not commit `.env`, `.dev.vars`, exports, or credentials.

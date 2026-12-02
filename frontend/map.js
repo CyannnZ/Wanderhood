@@ -57,6 +57,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   }
   let dragged = false, lastTap = null, tapPlace=null;
   const hitPositions=new Map();
+  const nearbyHidden=new Map();
   let viewportWidth=surface.clientWidth,viewportHeight=surface.clientHeight;
   const fit = () => Math.min(viewportWidth/(right-left),viewportHeight/(bottom-top));
   const markerFit = () => Math.min(viewportWidth/width,viewportHeight/height);
@@ -353,6 +354,9 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     const baseDiameter=46+12*level;
     const visible=[],edgeSlots=new Map();
     const depth=Math.floor(level);
+    const mobileBrowse=!route && Math.min(viewportWidth,viewportHeight)<=600;
+    const placed=[];
+    nearbyHidden.clear();
     const cells=route ? route.map(place=>({place})) : nearbyCells(depth);
     for(const cell of cells){
       const p=cell.place;
@@ -366,6 +370,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
         const edgeX=clamp(sx,0,viewportWidth),edgeY=clamp(sy,0,viewportHeight);
         const gap=Math.hypot(sx-edgeX,sy-edgeY);
         if(!gap){visible.push(entry);continue;}
+        if(mobileBrowse)continue;
         if(gap>Math.min(viewportWidth,viewportHeight)*.6)continue;
         // Nearby places remain in sight at the edge they would enter from.
         // Only the closest one occupies a given section of that edge.
@@ -374,19 +379,37 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
           edgeSlots.set(slot,{...entry,sx:edgeX,sy:edgeY,gap});
       }
     }
+    // Keep existing pins first so a new grid level doesn't reshuffle the whole screen.
+    if(mobileBrowse)visible.sort((a,b)=>Number(b.p.id===inspectedId)-Number(a.p.id===inspectedId)
+      || Number(buttonCache.has(b.p.id))-Number(buttonCache.has(a.p.id)));
     for(const entry of [...visible,...edgeSlots.values()]){
       const {p,sticker,x,y,gap,sx,sy,count}=entry;
       const shrink=gap?Math.max(.48,1-gap/95):1;
       const distance=Math.hypot((sx-viewportWidth/2)/viewportWidth,(sy-viewportHeight/2)/viewportHeight);
       const focus=Math.exp(-10*distance*distance);
       const appearance=pinAppearance(p);
-      const size=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*shrink*stickerDensityScale(count)*appearance.size;
+      const naturalSize=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*shrink*stickerDensityScale(count)*appearance.size;
+      const size=mobileBrowse?Math.min(naturalSize,68):naturalSize;
       if(snapshot && !snapshot.img.hidden){
         const band=snapshot.noticeHeight,r=route?13:size*.58;
         const imageBottom=viewportHeight-snapshot.footer;
         const crossesLogo=sy+r>imageBottom-.85*band && sx-r<2.8*band;
         const crossesNotice=sy+r>imageBottom-.55*band && sx+r>viewportWidth-5.6*band;
         if(sy-r<imageBottom && (crossesLogo || crossesNotice))continue;
+      }
+      if(mobileBrowse){
+        // Include the curved label, touch target and breathing room around each photo.
+        const radius=Math.max(44,size*.58+14);
+        const neighbor=placed.find(pin=>Math.hypot(pin.sx-sx,pin.sy-sy)<pin.radius+radius);
+        if(neighbor){
+          if(depth===7){
+            const group=nearbyHidden.get(neighbor.id) || [];
+            group.push(p,...stickerGrid.companions(p,depth));
+            nearbyHidden.set(neighbor.id,group);
+          }
+          continue;
+        }
+        placed.push({sx,sy,radius,id:p.id});
       }
       needed.add(p.id);
       let button = buttonCache.get(p.id);
@@ -553,7 +576,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     buttonCache.get(inspectedId)?.classList.remove("inspected");inspectedId=null;inspectedPin=null;inspectionTip=null;
     glide(browseCamera,190,"restore");browseCamera=null;
   }
-  return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))),
+  return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))).concat(nearbyHidden.get(place.id) || []),
     reset,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,leaveRoute(){
     motion=null;
     activeRouteStop=null;

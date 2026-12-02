@@ -22,6 +22,15 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   let activeRouteStop = null;
   const buttonCache = new Map(), tiles = new Map(), pointers = new Map();
   const projected=new WeakMap();
+  const pinAppearances=new WeakMap();
+  function pinAppearance(place){
+    let appearance=pinAppearances.get(place);
+    if(!appearance){
+      appearance={size:.85+Math.random()*.4,tilt:-50+Math.random()*100};
+      pinAppearances.set(place,appearance);
+    }
+    return appearance;
+  }
   function placePoint(p){
     let entry=projected.get(p);
     if(!entry||entry.lon!==p.longitude||entry.lat!==p.latitude){
@@ -341,7 +350,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     const needed = new Set();
     const routeIds = route && new Map(route.map((p,i)=>[p.id,i+1]));
     const level=Math.log2(camera.z);
-    const baseDiameter=18+12*level;
+    const baseDiameter=46+12*level;
     const visible=[],edgeSlots=new Map();
     const depth=Math.floor(level);
     const cells=route ? route.map(place=>({place})) : nearbyCells(depth);
@@ -370,7 +379,8 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       const shrink=gap?Math.max(.48,1-gap/95):1;
       const distance=Math.hypot((sx-viewportWidth/2)/viewportWidth,(sy-viewportHeight/2)/viewportHeight);
       const focus=Math.exp(-10*distance*distance);
-      const size=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*shrink*stickerDensityScale(count);
+      const appearance=pinAppearance(p);
+      const size=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*shrink*stickerDensityScale(count)*appearance.size;
       if(snapshot && !snapshot.img.hidden){
         const band=snapshot.noticeHeight,r=route?13:size*.58;
         const imageBottom=viewportHeight-snapshot.footer;
@@ -398,7 +408,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
           const title=categoryLabel(p.category);
           const tip=document.createElement("img");tip.className="sticker-tip";tip.alt="";tip.src="assets/pin-"+(p.pin||1)+".svg";
           const art=document.createElement("span");art.className="sticker-art";
-          art.style.setProperty("--pin-tilt",(sticker?.[3] ?? -15)+"deg");
+          art.style.setProperty("--pin-tilt",(sticker?.[3] ?? appearance.tilt)+"deg");
           art.append(frame,tip,title);button.append(art);
           button.addEventListener("click",e=>{if(e.detail===0)onPlace(p.id);});
         }

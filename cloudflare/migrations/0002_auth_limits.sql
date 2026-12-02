@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS auth_attempts (
+  key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, count INTEGER NOT NULL
+);

@@ -39,14 +39,17 @@
 .sample-route{position:absolute;left:0;top:0;transform-origin:0 0}
 .sample-route img{left:0;top:0}
 .detail{position:absolute;inset:0;display:grid;place-items:center;perspective:900px}
-.postcard{position:relative;width:var(--card-width);aspect-ratio:5/6;container-type:inline-size;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.25,.7,.2,1)}
-.postcard.flipped{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:12cqw;background:white;color:#1c1c1c;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
+.postcard{position:relative;width:var(--card-width);aspect-ratio:5/6;container-type:inline-size;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:12cqw;background:white;color:#1c1c1c;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer;transition:transform .48s cubic-bezier(.25,.7,.2,1)}
+.face.front{transform:rotateY(0deg)}
+.postcard.flipped .face.front{transform:rotateY(-180deg)}
+.postcard.flipped .face.back{transform:rotateY(0deg)}
 .face.front,.face.back{display:flex;flex-direction:column}
 .face.back{transform:rotateY(180deg);padding:8cqw 7cqw 6cqw}
 .back>.place-name,.back>.address,.back>.rating{flex:none}
 .face[aria-hidden="true"]{pointer-events:none}
 .type-label{position:absolute;top:-5.5cqw;left:21%;width:58%;height:18cqw;pointer-events:none;overflow:visible;z-index:2;font-family:Candal,sans-serif}
+.postcard.flipped .front .type-label,.postcard:not(.flipped) .back .type-label{visibility:hidden}
 .type-label text{fill:#070707;stroke:white;stroke-width:.20em;stroke-linejoin:round;paint-order:stroke fill}
 .detail-tip{position:absolute;top:calc(100% - 0.5cqw);left:47cqw;width:6cqw;height:5cqw}
 .hero-photo{position:relative;flex:1;min-height:0;margin:2cqw 2cqw 0;border-radius:10.5cqw;overflow:hidden;background:#e7e2db}

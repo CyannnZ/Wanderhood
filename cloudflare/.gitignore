@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars*
+export/
+build-check/
+.r2-credentials
+public/
+.public-build/

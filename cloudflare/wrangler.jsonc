@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wanderhood",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-02",
+  "vars": {
+    "MAP_PROVIDER": "proxy_static",
+    "GMAPS_PROXY_URL": "https://gmapapi.jsonutil.online"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {"binding": "DB", "database_name": "wanderhood", "database_id": "9a0f7414-0679-4474-aac5-dc740c23f847", "migrations_dir": "migrations"}
+  ],
+  "r2_buckets": [
+    {"binding": "PHOTOS", "bucket_name": "wanderhood-photos"}
+  ]
+}

@@ -78,18 +78,13 @@ secrets in `wrangler.jsonc`, Git, or the browser frontend.
 
 ## Publish from GitHub main
 
-The Git remote is `CyannnZ/Wanderhood`. To enable automatic production deployments,
-connect the existing `wanderhood` Worker to this repository in Cloudflare **Workers &
-Pages → wanderhood → Settings → Builds → Connect**. Configure:
+The Git remote is `CyannnZ/Wanderhood`. The existing Worker is connected to
+Cloudflare Workers Builds with production branch `main`, root directory `/cloudflare`,
+build command `npm ci`, and deploy command `npm run deploy`. Preview builds are disabled.
+Cloudflare holds the build token internally; no deployment credential is stored in Git.
 
-- Production branch: `main`
-- Root directory: `cloudflare`
-- Build command: `npm ci`
-- Deploy command: `npm run deploy`
-- Preview builds: disabled unless separate preview resources are set up
-
-The deploy script regenerates `public/` from the same `frontend/` used by the local
-Python app. A commit on `main` updates the live Worker only after it is pushed to
-GitHub and the Cloudflare build succeeds; local uncommitted changes do not publish.
+The deploy command regenerates `public/` from the same `frontend/` used by the local
+Python app. A commit on `main` updates the live Worker only after it is pushed to GitHub
+and the Cloudflare build succeeds; local uncommitted changes do not publish.
 The D1 database and R2 photos are persistent bindings and are not reimported on each
 code deployment. Do not commit `.env`, `.dev.vars`, exports, or credentials.

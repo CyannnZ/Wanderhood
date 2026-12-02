@@ -133,6 +133,7 @@
     if(view==="planning" || view==="go"){
       const t=view==="planning"?draft:activeTrip;
       map.setRoute(t.stops.map(get).filter(Boolean));
+      map.setActiveRouteStop(view==="go"?walkingStop:null);
       map.setSketch(t.drawing?.coordinates || []);
       if(api && t.stops.length>1){
         routeState=config.routing==="google"?"Finding walking route…":"Stop connection · preview";
@@ -273,11 +274,11 @@
         ? `<div class="drawing-tools"><span>Tap map to add points · ${editPoints.length}</span><button data-act="undo-point" ${editPoints.length?"":"disabled"}>Undo</button><button data-act="cancel-draw">Cancel</button><button data-act="finish-draw" ${editPoints.length===1?"disabled":""}>Done</button></div>`
         : `<div class="drawing-tools"><button data-act="draw">${t.drawing?"Edit line":"Draw line"}</button></div>`
       : "";
-    return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small><section class="route-sheet glass"><header><h1>${h(t.name)}</h1><p class="summary">${summary(t)}</p><p class="route-state" aria-live="polite">${h(routeState)}</p></header><div class="stop-list">${t.stops.map((id,i)=>{
+    return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small><section class="route-sheet glass"><header><h1>${h(t.name)}</h1><p class="summary">${summary(t)}<span class="route-state" aria-live="polite">${h(routeState)}</span></p></header><div class="stop-list">${t.stops.map((id,i)=>{
       const text=`<span>${i+1}</span> ${h(get(id)?.name)}`;
       return planning?`<button class="stop sortable" ${editPoints?"disabled":""} data-act="sort" data-index="${i}" draggable="true" aria-label="Reorder ${h(get(id)?.name)}" aria-pressed="${sortIndex===i}">${text}</button>`:`<p class="stop">${text}</p>`;
     }).join("")}</div>${planning&&sortIndex!==null?`<div class="reorder"><button data-act="up" ${sortIndex===0?"disabled":""}>Move up</button><button data-act="down" ${sortIndex===t.stops.length-1?"disabled":""}>Move down</button></div>`:""}
-      ${drawControls}<button class="pill" data-act="${planning?"add-trip":"start"}" ${editPoints?"disabled":""}>${planning?"Add to trip":"Start"}</button></section>`;
+      <div class="route-actions">${drawControls}<button class="pill" data-act="${planning?"add-trip":"start"}" ${editPoints?"disabled":""}>${planning?"Add to trip":"Start"}</button></div></section>`;
   }
   function render(){
     if(authViews.includes(view))return auth();
@@ -314,7 +315,7 @@
   }
   const cardTextMeasure=document.createElement("canvas").getContext("2d");
   document.fonts.addEventListener("loadingdone",measureCard);
-  function rerender(){const scroll=screen.querySelector(".cards")?.scrollTop;screen.innerHTML=render();if(view==="detail")measureCard();if(scroll)screen.querySelector(".cards").scrollTop=scroll;}
+  function rerender(){const scroll=screen.querySelector(".cards")?.scrollTop;screen.innerHTML=render();map.setActiveRouteStop(view==="go"?walkingStop:null);if(view==="detail")measureCard();if(scroll)screen.querySelector(".cards").scrollTop=scroll;}
   new ResizeObserver(()=>{
     const card=screen.querySelector(".postcard");
     if(card && card.offsetWidth!==cardWidth(phone.clientWidth,phone.clientHeight))rerender();

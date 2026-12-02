@@ -18,6 +18,8 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const [right,bottom]=project({longitude:east,latitude:south});
   const city = () => ({x:(left+right)/2,y:(top+bottom)/2,z:1});
   let camera = city(), saved = null, route = null, request = 0;
+  let routeOverviewZoom = 1;
+  let activeRouteStop = null;
   const buttonCache = new Map(), tiles = new Map(), pointers = new Map();
   const projected=new WeakMap();
   function placePoint(p){
@@ -207,22 +209,26 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     snapshotTimer=setTimeout(loadView,300);
     return streetMode;
   }
-  const westRoute = {square:[250.4,397.2],island:[220.4,381.2],highline:[229.2,342.8]};
+  // Register the design fixture's line and stops in the same 402 × 874 frame.
+  const westFramePoint = (x,y) => [250.4+(x-width/2)/2.5,398.8+(y-height/2)/2.5];
+  const westRoute = {square:westFramePoint(205,435),island:westFramePoint(122,393),highline:westFramePoint(155,296)};
   let sampleRoute = false;
   const routeInk = document.createElement("div");
   routeInk.className="sample-route";routeInk.hidden=true;
-  routeInk.innerHTML='<img src="assets/west-segment-1.svg" alt=""><img src="assets/west-segment-2.svg" alt="">';
+  routeInk.innerHTML='<img src="assets/west-walk.svg" alt="">';
   geography.append(routeInk);
   // Paths live in projected map coordinates. Updating a single transform keeps
   // overlays and numbered pins aligned throughout a pan or pinch.
   const ns="http://www.w3.org/2000/svg";
   const overlay=document.createElementNS(ns,"svg"),world=document.createElementNS(ns,"g");
   const sharedLines=document.createElementNS(ns,"g"),itineraryLine=document.createElementNS(ns,"path");
+  const routeConnectors=document.createElementNS(ns,"path");
+  routeConnectors.classList.add("route-connectors");
   overlay.classList.add("map-lines");overlay.setAttribute("aria-hidden","true");
   const sketch=document.createElementNS(ns,"path"),vertices=document.createElementNS(ns,"path");
   sketch.classList.add("sketch-line");vertices.classList.add("sketch-vertices");
   let vertexListener=null;
-  world.append(sharedLines,itineraryLine,sketch,vertices);overlay.append(world);surface.insertBefore(overlay,markers);
+  world.append(sharedLines,routeConnectors,itineraryLine,sketch,vertices);overlay.append(world);surface.insertBefore(overlay,markers);
   function setSketch(coords=[],listener=null){
     vertexListener=listener;
     sketch.setAttribute("d",linePath({type:"LineString",coordinates:coords}));
@@ -250,6 +256,40 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   function setRouteGeometry(geometry,kind){
     itineraryLine.setAttribute("d",linePath(geometry));
     itineraryLine.setAttribute("class",kind==="walking"?"walking-line":"preview-line");
+    const connectors=[];
+    if(kind==="walking" && geometry?.type==="LineString" && geometry.coordinates.length>1 && route?.length){
+      const points=geometry.coordinates.map(([longitude,latitude])=>project({longitude,latitude}));
+      let previousPosition=0;
+      route.forEach((place,index)=>{
+        let anchor=points[0];
+        if(index===route.length-1)anchor=points[points.length-1];
+        else if(index>0){
+          const [px,py]=placePoint(place);
+          let nearestDistance=Infinity;
+          let nearestPosition=previousPosition;
+          for(let segment=Math.floor(previousPosition);segment<points.length-1;segment++){
+            const [ax,ay]=points[segment], [bx,by]=points[segment+1];
+            const dx=bx-ax,dy=by-ay,lengthSquared=dx*dx+dy*dy;
+            const minimum=Math.max(0,previousPosition-segment);
+            const fraction=clamp(lengthSquared?((px-ax)*dx+(py-ay)*dy)/lengthSquared:0,minimum,1);
+            const candidate=[ax+fraction*dx,ay+fraction*dy];
+            const distance=(px-candidate[0])**2+(py-candidate[1])**2;
+            if(distance<nearestDistance){
+              nearestDistance=distance;anchor=candidate;
+              // Preserve stop order when the route doubles back on itself.
+              nearestPosition=segment+fraction;
+            }
+          }
+          previousPosition=nearestPosition;
+        }
+        const original=placePoint(place);
+        if(Math.hypot(original[0]-anchor[0],original[1]-anchor[1])>1e-8){
+          connectors.push("M"+original.join(",")+" L"+anchor.join(","));
+        }
+      });
+    }
+    routeConnectors.setAttribute("d",connectors.join(" "));
+    schedule();
   }
   let viewportKey="",viewportTimer, tileFailure=false;
   function updateViewport(){
@@ -270,6 +310,9 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     camera.x = clamp(camera.x,left,right); camera.y = clamp(camera.y,top,bottom);
     const [originLeft,originTop]=point(0,0);
     world.setAttribute("transform",`translate(${originLeft} ${originTop}) scale(${scale()})`);
+    const routeWidth = clamp(2 * Math.sqrt(camera.z / routeOverviewZoom), 1, 6);
+    itineraryLine.style.setProperty("--route-width", routeWidth + "px");
+    routeConnectors.style.setProperty("--connector-width",clamp(routeWidth*.55,.8,2.5)+"px");
     const overview=!route && camera.z<=1.7;
     surface.parentElement.classList.toggle("citywide",overview);
     if(!overview)updateViewport();
@@ -292,7 +335,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     }
     routeInk.hidden=!sampleRoute;
     if(sampleRoute){
-      const [x,y]=point(170,224);
+      const [x,y]=point(...westFramePoint(121,295));
       routeInk.style.transform="translate("+x+"px,"+y+"px) scale("+scale()/2.5+")";
     }
     const needed = new Set();
@@ -364,6 +407,11 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       if(route){
         button.style.left=sx+"px";button.style.top=sy+"px";
         button.textContent=routeIds.get(p.id);
+        const active=routeIds.get(p.id)===activeRouteStop+1 && activeRouteStop!==null;
+        button.classList.toggle("active",active);
+        button.setAttribute("aria-label",p.name);
+        if(active)button.setAttribute("aria-current","step");
+        else button.removeAttribute("aria-current");
       }
       else {
         hitPositions.set(p.id,{x:sx,y:sy,worldX:x,worldY:y,size,radius:Math.max(22,size/2)});
@@ -377,19 +425,24 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     surface.dispatchEvent(new Event("wanderhood:mapdraw",{bubbles:true}));
   }
   function clearPins(){markers.replaceChildren();buttonCache.clear();hitPositions.clear();}
+  function setActiveRouteStop(index){
+    activeRouteStop=Number.isInteger(index) && index>=0 && index<route?.length?index:null;
+    schedule();
+  }
   function setRoute(stops) {
     motion=null;
     if(!saved) saved={...camera};
-    route=stops;clearPins();
+    route=stops;activeRouteStop=null;clearPins();
     sampleRoute=!!stickers && stops.map(p=>p.id).join(",")==="square,island,highline";
     setRouteGeometry(stops.length>1 && !sampleRoute?{type:"LineString",coordinates:stops.map(p=>[p.longitude,p.latitude])}:null,"preview");
     if(!stops.length){schedule();return;}
-    if(sampleRoute){camera={x:250.4,y:398.8,z:2.5};schedule();return;}
+    if(sampleRoute){camera={x:250.4,y:398.8,z:2.5};routeOverviewZoom=camera.z;schedule();return;}
     const coords=stops.map(project);
     const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1]);
     const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
     camera.z=clamp(Math.min(viewportWidth*.51/Math.max(1,right-left),viewportHeight*.35/Math.max(1,bottom-top))/fit(),1,18);
     camera.x=(left+right)/2;camera.y=(top+bottom)/2+viewportHeight*.075/scale();
+    routeOverviewZoom = camera.z;
     schedule();
   }
   function reset(){glide(city(),260,"reset");}
@@ -491,8 +544,9 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     glide(browseCamera,190,"restore");browseCamera=null;
   }
   return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))),
-    reset,inspect,finishInspection,setRoute,setLines,setRouteGeometry,setSketch,leaveRoute(){
+    reset,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,leaveRoute(){
     motion=null;
+    activeRouteStop=null;
     setRouteGeometry(null,"preview");
     setSketch();
     if(saved){camera=saved;saved=null;route=null;sampleRoute=false;clearPins();schedule();}

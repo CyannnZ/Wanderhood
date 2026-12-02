@@ -126,7 +126,8 @@ class Maps:
         points = [{"location":{"latLng":{"longitude":x,"latitude":y}}} for x,y in pairs]
         data = upstream("https://routes.googleapis.com/directions/v2:computeRoutes",
                         {"origin":points[0], "destination":points[-1], "intermediates":points[1:-1],
-                         "travelMode":"WALK","polylineEncoding":"GEO_JSON_LINESTRING"},
+                         "travelMode":"WALK","polylineEncoding":"GEO_JSON_LINESTRING",
+                         "polylineQuality":"HIGH_QUALITY"},
                         {"X-Goog-Api-Key":self.routes_key,
                          "X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.polyline.geoJsonLinestring"})
         if not data.get("routes"):

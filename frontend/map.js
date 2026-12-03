@@ -359,9 +359,11 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     const routeWidth = clamp(2 * Math.sqrt(camera.z / routeOverviewZoom), 1, 6);
     itineraryLine.style.setProperty("--route-width", routeWidth + "px");
     routeConnectors.style.setProperty("--connector-width",clamp(routeWidth*.55,.8,2.5)+"px");
-    const overview=!route && camera.z<=1.7;
-    if(surface.parentElement.classList.contains("citywide")!==overview){
-      surface.parentElement.classList.toggle("citywide",overview);
+    const overview=!route && camera.z<=1.7,zoomed=camera.z>1+1e-12;
+    const classes=surface.parentElement.classList;
+    if(classes.contains("citywide")!==overview || classes.contains("zoomed")!==zoomed){
+      classes.toggle("citywide",overview);
+      classes.toggle("zoomed",zoomed);
       measureControls();
     }
     if(!overview)updateViewport();

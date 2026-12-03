@@ -88,9 +88,14 @@ async function run(){
         return {x:r.x+r.width/2,y:r.y+r.height/2,size:a.offsetWidth*Math.hypot(m.a,m.b),hit:r.width};
       };
       window.samples=[];window.record=false;
-      const creditElement=document.querySelector('.credit'),phoneElement=document.querySelector('#phone');
+      const brand=document.querySelector('.credit span'),buttons=document.querySelector('.map-buttons');
+      const anchor=buttons.getBoundingClientRect(),brandAnchor=brand.getBoundingClientRect();
       requestAnimationFrame(function sample(t){
-        if(record)samples.push({t,...readPin(),creditGap:phoneElement.getBoundingClientRect().bottom-creditElement.getBoundingClientRect().bottom});
+        if(record){
+          const b=buttons.getBoundingClientRect(),w=brand.getBoundingClientRect();
+          samples.push({t,...readPin(),branded:w.width>0,buttonsFixed:b.x===anchor.x && b.y===anchor.y,
+            brandFixed:!w.width || (w.x===brandAnchor.x && w.y===brandAnchor.y)});
+        }
         requestAnimationFrame(sample);
       });`);
       const pin=()=>evaluate("readPin()");
@@ -98,7 +103,7 @@ async function run(){
       const finish=async label=>{
         const samples=await evaluate("record=false;samples");
         assert.ok(samples.length>8,"Not enough frames for "+label);
-        assert.ok(samples.every(s=>Math.abs(s.creditGap)<1),"Wanderhood moved above the screen edge during "+label);
+        assert.ok(samples.every(s=>s.buttonsFixed && s.brandFixed),"Map controls moved during "+label);
         const gaps=samples.slice(1).map((s,i)=>s.t-samples[i].t).sort((a,b)=>a-b);
         const p=q=>+gaps[Math.ceil(gaps.length*q)-1].toFixed(1);
         console.log(label,JSON.stringify({frames:samples.length,p50:p(.5),p95:p(.95),max:p(1),over50ms:gaps.filter(n=>n>50.5).length}));
@@ -127,6 +132,7 @@ async function run(){
         }
         await touch("touchEnd");await delay(65);
         const samples=await finish(label);
+        assert.equal(samples.at(-1).branded,to<from,"Show Wanderhood only at city scale");
         assert.ok((samples.at(-1).size-samples[0].size)*Math.sign(to-from)>0,"POI did not resize during "+label);
         const drift=Math.max(...samples.map(s=>Math.hypot(s.x-home.x,s.y-home.y)));
         assert.ok(drift<3,"Pinch anchor drifted "+drift.toFixed(1)+" px");
@@ -200,7 +206,7 @@ async function run(){
         await delay(420);
         const rest=await pin(),drag=release.x-before.x,coast=rest.x-release.x;
         const label=hold?"drag and hold":"pan and coast";
-        await finish(label);
+        assert.ok((await finish(label)).every(s=>s.branded),"Wanderhood disappeared during city pan");
         console.log(label+" displacement (CSS px)",{drag,coast});
         assert.ok(Math.abs(drag-66)<1,`Overview drag moved ${drag} px for 66 px of input`);
         if(hold)assert.ok(Math.abs(coast)<.5,`Map drifted ${coast} px after a held release`);

@@ -43,9 +43,8 @@ img{display:block}
 .round img{width:21px;height:21px}
 .menu{position:absolute;top:16px;left:16px}
 #home-controls{--tools-inset:calc(24px + env(safe-area-inset-bottom,0px))}
-/* Reserve the largest printed logo at this screen size across fractional zoom steps. */
-.proxy-map:not(.citywide) #home-controls{--tools-inset:max(calc(24px + env(safe-area-inset-bottom,0px)),calc(6.7vmax + 4px))}
-.proxy-map:not(.citywide) .credit{bottom:var(--tools-inset);padding-block:0}
+/* Keep the same anchor at every zoom. The right-hand notice uses up to .55 × 25 × 2 / 640 of the long edge. */
+.proxy-map #home-controls{--tools-inset:max(calc(24px + env(safe-area-inset-bottom,0px)),calc(4.3vmax + 4px))}
 .map-tools{position:absolute;right:16px;bottom:var(--tools-inset);display:flex;flex-direction:row-reverse;gap:8px;max-width:calc(100% - 32px)}
 .map-buttons{width:46px;height:94px;flex:none;grid-template-rows:44px 44px;gap:4px;border-radius:23px;--glass-fill:rgb(255 255 255 / .10);--rim:rgb(245 245 245 / .11)}
 .map-buttons button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
@@ -90,6 +89,8 @@ img{display:block}
 #phone[data-view="home"] #notice{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
 .credit{position:absolute;bottom:0;left:0;background:rgba(24,25,28,.73);padding:12px;border-radius:6px;pointer-events:none}
 .credit span{display:block;color:white;font-size:29px;line-height:43.5px;font-weight:300}
+/* Keep the separate map attribution on tile-based street maps. */
+.zoomed .credit span,.zoomed.citywide .credit,.zoomed.proxy-map .credit{display:none}
 .credit small,.route-credit{display:block;color:#d6d5d8;font-size:11px;line-height:16.5px}
 .sticker{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;user-select:none}
 .sticker-art{--size:96px;position:absolute;top:50%;left:50%;width:var(--size);height:var(--size);font-size:var(--size);transform-origin:center;will-change:transform}

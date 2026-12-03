@@ -334,6 +334,8 @@
     if(view==="detail")measureCard();
   }
   function show(next){
+    const leavingAuth=authViews.includes(view) && next!==view;
+    if(leavingAuth && document.activeElement?.matches("#auth-form input"))document.activeElement.blur();
     editingVersion++;pendingOrder=Promise.resolve();clearTimeout(routeTimer);routeRequest?.abort();routeState="";
     if(next!=="home")showFilters(false);
     if(!["like","like-map","planning"].includes(next))likeQuery="";
@@ -343,6 +345,7 @@
     document.querySelector("#map").inert=!["home","like-map","go","planning"].includes(view);
     document.querySelector("#home-controls").inert=view!=="home";
     renderScreen();
+    if(leavingAuth && (window.scrollX || window.scrollY))window.scrollTo(0,0);
     if(view==="planning" || view==="go"){
       const t=view==="planning"?draft:activeTrip;
       map.setRoute(t.stops.map(get).filter(Boolean));

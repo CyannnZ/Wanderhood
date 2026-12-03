@@ -128,6 +128,20 @@ async function run(){
         await until('!document.querySelector("dialog[open]")');
       };
       const visiblePin='(()=>{for(const el of document.querySelectorAll("#markers .sticker")){const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(document.elementFromPoint(x,y)?.closest(".sticker")===el)return [x,y]}return null})()';
+      await until(visiblePin);
+      await evaluate('window.zoomFrames=[];window.recordRings=()=>zoomFrames.push(document.querySelectorAll("#markers .sticker.located").length);document.addEventListener("wanderhood:mapdraw",recordRings)');
+      if(width===402){
+        const pair=d=>[[width/2-d,height/2],[width/2+d,height/2]];
+        await touch("touchStart",pair(40));
+        for(const d of [48,60,72,84,96]){await touch("touchMove",pair(d));await delay(25);}
+        await touch("touchEnd",[]);
+      }else{
+        await send("Input.dispatchMouseEvent",{type:"mouseWheel",x:width/2,y:height/2,deltaX:0,deltaY:-280});
+      }
+      await until('zoomFrames.length>=3');await delay(200);
+      const rings=await evaluate('document.removeEventListener("wanderhood:mapdraw",recordRings);zoomFrames');
+      assert.ok(rings.every(n=>n===0),"Unselected map pins showed a location ring while zooming: "+rings);
+      await click("reset-view");await delay(350);
       await until(visiblePin);await tap(...await evaluate(visiblePin));await view("detail");
       await delay(400);
       const mapPosition=()=>evaluate('document.querySelector(".city-overview").style.transform');

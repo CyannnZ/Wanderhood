@@ -507,7 +507,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
         else button.removeAttribute("aria-current");
       }
       else {
-        button.classList.toggle("located",likedFocus?.location && likedFocus.place.id===p.id);
+        button.classList.toggle("located",likedFocus?.location===true && likedFocus.place.id===p.id);
         hitPositions.set(p.id,{x:sx,y:sy,worldX:x,worldY:y,size,radius:Math.max(22,size/2)});
         button.style.transform="translate3d("+sx+"px,"+sy+"px,0)";
         const art=button.firstElementChild;

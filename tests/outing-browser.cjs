@@ -131,11 +131,14 @@ async function run(){
       }
       const pageBy=async n=>evaluate(`document.querySelector('[data-page="${n}"]').click()`);
       const realStart=()=>until('(()=>{const t=document.querySelector(".guide-track"),c=document.querySelector(".guide-card:not([inert])");return !!c && Math.abs((c.getBoundingClientRect().left+c.getBoundingClientRect().right-t.getBoundingClientRect().left-t.getBoundingClientRect().right)/2)<1.5})()');
+      const mobileCTA=()=>evaluate('(()=>{const b=document.querySelector(".guide-mobile-actions button"),r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()');
+      const fixedPosition=await mobileCTA();
+      assert.equal(fixedPosition[2]>0,width===402);
       const wrapStep=async n=>{
         if(width!==402){await pageBy(n);return;}
         const [x,y]=await evaluate('(()=>{const r=document.querySelector(".guide-card:not([inert]) .guide-photo").getBoundingClientRect();return [r.left+r.width/2,r.top+45]})()');
         await touch("touchStart",[[x,y]]);
-        for(let i=1;i<=8;i++){await touch("touchMove",[[x-n*20*i,y]]);await delay(16);}
+        for(let i=1;i<=8;i++){await touch("touchMove",[[x-n*20*i,y]]);await delay(16);if(i===4)assert.deepEqual(await mobileCTA(),fixedPosition);}
         await touch("touchEnd",[]);
       };
       // Reopening keeps the viewed area. Start this crossing test on the first real card.
@@ -153,6 +156,12 @@ async function run(){
       if(width!==402){await pageBy(-1);await until('document.querySelectorAll(".guide-card")[0].inert===false');}
       const activeSel=".guide-card:not([inert])";
       const activeClick=async child=>evaluate('document.querySelector('+JSON.stringify(activeSel+' '+child)+').click()');
+      const addActiveWalk=async()=>{
+        const activeId=await evaluate('document.querySelector(".guide-card:not([inert])").dataset.walk');
+        const sel=width===402?".guide-mobile-actions button":activeSel+" [data-act=save-area]";
+        assert.equal(await evaluate('document.querySelector('+JSON.stringify(sel)+').dataset.id'),activeId);
+        await evaluate('document.querySelector('+JSON.stringify(sel)+').click()');
+      };
       const activeName=await evaluate('document.querySelector(".guide-card:not([inert]) .guide-name").textContent');
       assert.equal(await evaluate('document.querySelectorAll(".guide-card [data-act=area]").length'),0);
       const captionY=()=>evaluate('document.querySelector(".guide-card:not([inert]) .guide-copy").getBoundingClientRect().top');
@@ -198,7 +207,7 @@ async function run(){
       assert.ok(blank);await tap(mapX,mapY);
       await until('!document.querySelector(".is-flipped")');
       assert.equal(await captionY(),beforeFlip);await activeClick(".guide-front");
-      await activeClick("[data-act=save-area]");
+      await addActiveWalk();
       if(width===402){
         await view("login");
         await evaluate(`document.querySelector('input[name=email]').value='test@example.org';document.querySelector('input[name=password]').value='example-password';document.querySelector('#auth-form').requestSubmit()`);
@@ -303,7 +312,7 @@ async function run(){
       }
       await click("back");await view("side");
       await evaluate('document.querySelector(".side-wrap").click()');await view("home");
-      await click("areas");await view("areas");await activeClick("[data-act=save-area]");await view("planning");
+      await click("areas");await view("areas");await addActiveWalk();await view("planning");
       await click("back");await view("go");await click("back");await view("trip");
       assert.equal(await evaluate('document.querySelectorAll(".trip-card").length'),count);
       await click("back");await view("side");await evaluate('document.querySelector(".side-wrap").click()');await view("home");

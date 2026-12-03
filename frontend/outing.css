@@ -29,12 +29,14 @@
 .guide-stops li:last-child{border:0}.guide-thumb{flex:0 0 48px;height:48px;border-radius:9px;overflow:hidden;background:#38393a}
 .guide-thumb img{width:100%;height:100%;object-fit:cover}
 .guide-stops strong,.guide-stops small{display:block}.guide-stops strong{font-size:14px;line-height:1.3;font-weight:500}.guide-stops small{color:var(--muted);font-size:12px;margin-top:3px}
-.guide-card footer{margin-top:8px}
+.guide-card footer,.guide-mobile-actions{margin-top:8px}
 @media(prefers-reduced-motion:reduce){.guide-front,.guide-back{transition:none}}
-.guide-card footer{display:flex;justify-content:center;align-items:center;gap:10px}
+.guide-card footer{display:none}
+.guide-mobile-actions{display:flex;justify-content:center}
 .guide-card[inert] :is(.guide-copy,footer){visibility:hidden}
 .guide-pager{display:none}.guide-card button:disabled,.guide-pager button:disabled{opacity:.35}
 @media(min-width:720px){
+  .guide-mobile-actions{display:none}.guide-card footer{display:flex;justify-content:center;align-items:center;gap:10px}
   .guide-stage{--walk-width:min(38dvh,345px);width:min(100%,630px);align-self:center}
   .guide-track{margin:auto;width:var(--walk-width)}
   .guide-track::before,.guide-track::after{display:none}

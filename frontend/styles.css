@@ -42,7 +42,11 @@ img{display:block}
 }
 .round img{width:21px;height:21px}
 .menu{position:absolute;top:16px;left:16px}
-.map-tools{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:row-reverse;gap:8px;max-width:calc(100% - 32px)}
+#home-controls{--tools-inset:calc(24px + env(safe-area-inset-bottom,0px))}
+/* Reserve the largest printed logo at this screen size across fractional zoom steps. */
+.proxy-map:not(.citywide) #home-controls{--tools-inset:max(calc(24px + env(safe-area-inset-bottom,0px)),calc(6.7vmax + 4px))}
+.proxy-map:not(.citywide) .credit{bottom:var(--tools-inset);padding-block:0}
+.map-tools{position:absolute;right:16px;bottom:var(--tools-inset);display:flex;flex-direction:row-reverse;gap:8px;max-width:calc(100% - 32px)}
 .map-buttons{width:46px;height:94px;flex:none;grid-template-rows:44px 44px;gap:4px;border-radius:23px;--glass-fill:rgb(255 255 255 / .10);--rim:rgb(245 245 245 / .11)}
 .map-buttons button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
 .map-buttons button[aria-expanded="true"]{background:rgb(255 255 255 / .14)}
@@ -65,13 +69,11 @@ img{display:block}
 #place-filters [data-category][aria-pressed="true"]::after{content:"×";font-size:15px;line-height:1;margin-left:7px}
 #place-filters button:focus-visible{outline-offset:-3px}
 #place-filters.vertical{
-  --panel-bottom:48px;position:absolute;right:54px;bottom:var(--panel-bottom);width:min(184px,calc(100vw - 86px));height:auto;
+  position:absolute;right:54px;bottom:48px;width:min(184px,calc(100vw - 86px));height:auto;
   flex-direction:column-reverse;align-items:stretch;gap:0;padding:6px;
 }
-/* Keep the expanded list above the credits printed on the zoomed map. */
-.proxy-map:not(.citywide) #place-filters.vertical{--panel-bottom:calc(98px + var(--provider-band,36px))}
 .vertical .category-list{
-  flex-direction:column;align-items:stretch;gap:0;height:auto;max-height:min(266px,calc(100dvh - 114px - var(--panel-bottom) - env(safe-area-inset-bottom,0px)));
+  flex-direction:column;align-items:stretch;gap:0;height:auto;max-height:min(266px,calc(100dvh - 138px - var(--tools-inset)));
   padding:0;overflow:visible;mask-image:none;touch-action:pan-y;
 }
 .vertical .selected-categories,.vertical .available-categories{

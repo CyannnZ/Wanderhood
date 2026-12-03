@@ -194,7 +194,9 @@
   // Native backdrop blur follows the gesture; resample the optical rim once it settles.
   phone.addEventListener("wanderhood:mapdraw",schedule);
   phone.addEventListener("load",schedule,true);
-  phone.addEventListener("scroll",schedule,true);
+  phone.addEventListener("scroll",event=>{
+    if(!event.target.closest?.("#place-filters"))schedule();
+  },true);
   phone.addEventListener("animationend",schedule);
   sync();
 })();

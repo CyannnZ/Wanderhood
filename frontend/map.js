@@ -4,13 +4,23 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const surface = document.querySelector("#map");
   const geography = document.querySelector("#geography");
   const markers = document.querySelector("#markers");
-  const credit = document.querySelector("#home-controls .credit");
-  const mapTools = document.querySelector(".map-tools");
-  let homeFooter;
-  function measureHomeFooter(){
-    homeFooter=Math.max(credit.offsetHeight,surface.clientHeight-mapTools.offsetTop);
+  const controls=document.querySelectorAll("#home-controls :is(.menu, .credit, .map-buttons, #place-filters)");
+  let controlBounds=[];
+  function measureControls(){
+    const origin=surface.getBoundingClientRect();
+    controlBounds=[];
+    for(const control of controls){
+      const rect=control.getBoundingClientRect();
+      if(rect.width && rect.height)controlBounds.push({
+        left:rect.left-origin.left,right:rect.right-origin.left,
+        top:rect.top-origin.top,bottom:rect.bottom-origin.top
+      });
+    }
   }
-  measureHomeFooter();
+  function refreshControls(){
+    measureControls();
+    schedule();
+  }
   let routeFooter=0;
   const sheetObserver=new ResizeObserver(([entry])=>measureRouteSheet(entry.target));
   function measureRouteSheet(sheet){
@@ -93,8 +103,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     schedule();
   }
   function nearbyCells(depth){
-    const margin=Math.min(viewportWidth,viewportHeight)*.6;
-    const dx=(viewportWidth/2+margin)/scale(),dy=(viewportHeight/2+margin)/scale();
+    const dx=viewportWidth/2/scale(),dy=viewportHeight/2/scale();
     return stickerGrid.visible(depth,camera.x-dx,camera.y-dy,camera.x+dx,camera.y+dy);
   }
   function point(x,y) {
@@ -184,9 +193,8 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     schedule();
   }
   function paintSnapshot(){
-    // Keep the full provider image (including its printed credits) above the
-    // fixed home controls. Local streets continue underneath to the screen edge.
-    const footer=Math.min(route?routeFooter:homeFooter,viewportHeight-1);
+    // The home controls clear the printed credits. Only the route sheet needs a footer.
+    const footer=route?Math.min(routeFooter,viewportHeight-1):0;
     const sw=viewportWidth,sh=viewportHeight-footer;
     if(!sw||!sh)return "hidden";
     let streetMode="base";
@@ -197,8 +205,10 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       const zoomChange=Math.abs(Math.log2(scale()/snapshot.cameraScale));
       // During camera movement the local streets follow the fingers. Show the
       // provider image only at its requested viewport so its footer never drifts.
-      const aligned=zoomChange<.015 && Math.abs(left)<1.5 && Math.abs(top)<1.5
-        && Math.abs(left+w-sw)<1.5 && Math.abs(top+h-sh)<1.5;
+      // Rounding the requested image to whole pixels is magnified on wide screens.
+      const tolerance=Math.max(1.5,ratio/4+.05);
+      const aligned=zoomChange<.015 && Math.abs(left)<tolerance && Math.abs(top)<tolerance
+        && Math.abs(left+w-sw)<tolerance && Math.abs(top+h-sh)<tolerance;
       snapshot.img.hidden=!aligned;
       surface.classList.toggle("has-provider-image",aligned);
       if(aligned){
@@ -350,7 +360,10 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     itineraryLine.style.setProperty("--route-width", routeWidth + "px");
     routeConnectors.style.setProperty("--connector-width",clamp(routeWidth*.55,.8,2.5)+"px");
     const overview=!route && camera.z<=1.7;
-    surface.parentElement.classList.toggle("citywide",overview);
+    if(surface.parentElement.classList.contains("citywide")!==overview){
+      surface.parentElement.classList.toggle("citywide",overview);
+      measureControls();
+    }
     if(!overview)updateViewport();
     if(tileUrl && !overview){
       photoMap.hidden=true;
@@ -378,9 +391,9 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     const routeIds = route && new Map(route.map((p,i)=>[p.id,i+1]));
     const level=Math.log2(camera.z);
     const baseDiameter=46+12*level;
-    const visible=[],edgeSlots=new Map();
+    const visible=[];
     const depth=Math.floor(level);
-    const mobileBrowse=!route && Math.min(viewportWidth,viewportHeight)<=600;
+    const maxDiameter=Math.min(viewportWidth,viewportHeight)<=600?68:84;
     const placed=[];
     nearbyHidden.clear();
     const cells=route ? route.map(place=>({place})) : nearbyCells(depth);
@@ -389,39 +402,26 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       let [x,y]=placePoint(p);
       if(sampleRoute)[x,y]=westRoute[p.id];
       const [sx,sy]=point(x,y);
-      const entry={p,sticker:stickers?.[p.id],sx,sy,x,y,count:cell.members?.length || 1};
-      if(route){
-        if(sx>=-30 && sy>=-30 && sx<=viewportWidth+30 && sy<=viewportHeight+30)visible.push(entry);
-      }else{
-        const edgeX=clamp(sx,0,viewportWidth),edgeY=clamp(sy,0,viewportHeight);
-        const gap=Math.hypot(sx-edgeX,sy-edgeY);
-        if(!gap){visible.push(entry);continue;}
-        if(mobileBrowse)continue;
-        if(gap>Math.min(viewportWidth,viewportHeight)*.6)continue;
-        // Nearby places remain in sight at the edge they would enter from.
-        // Only the closest one occupies a given section of that edge.
-        const slot=Math.round(edgeX/44)+","+Math.round(edgeY/44);
-        if(!edgeSlots.has(slot)||gap<edgeSlots.get(slot).gap)
-          edgeSlots.set(slot,{...entry,sx:edgeX,sy:edgeY,gap});
-      }
+      const margin=route?30:0;
+      if(sx < -margin || sy < -margin || sx>viewportWidth+margin || sy>viewportHeight+margin)continue;
+      visible.push({p,sticker:stickers?.[p.id],sx,sy,x,y,count:cell.members?.length || 1});
     }
     // Keep existing pins first so a new grid level doesn't reshuffle the whole screen.
-    if(mobileBrowse)visible.sort((a,b)=>Number(b.p.id===inspectedId)-Number(a.p.id===inspectedId)
+    if(!route)visible.sort((a,b)=>Number(b.p.id===inspectedId)-Number(a.p.id===inspectedId)
       || Number(buttonCache.has(b.p.id))-Number(buttonCache.has(a.p.id)));
     // Give the most recently selected category a spot before existing pins fill the screen.
-    if(mobileBrowse && preferredCategory){
+    if(!route && preferredCategory){
       const index=visible.findIndex(entry=>entry.p.category===preferredCategory);
       if(index>0)visible.unshift(...visible.splice(index,1));
     }
     preferredCategory=null;
-    for(const entry of [...visible,...edgeSlots.values()]){
-      const {p,sticker,x,y,gap,sx,sy,count}=entry;
-      const shrink=gap?Math.max(.48,1-gap/95):1;
+    for(const entry of visible){
+      const {p,sticker,x,y,sx,sy,count}=entry;
       const distance=Math.hypot((sx-viewportWidth/2)/viewportWidth,(sy-viewportHeight/2)/viewportHeight);
       const focus=Math.exp(-10*distance*distance);
       const appearance=pinAppearance(p);
-      const naturalSize=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*shrink*stickerDensityScale(count)*appearance.size;
-      const size=mobileBrowse?Math.min(naturalSize,68):naturalSize;
+      const naturalSize=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*stickerDensityScale(count)*appearance.size;
+      const size=Math.min(naturalSize,maxDiameter);
       if(snapshot && !snapshot.img.hidden){
         const band=snapshot.noticeHeight,r=route?13:size*.58;
         const imageBottom=viewportHeight-snapshot.footer;
@@ -429,10 +429,13 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
         const crossesNotice=sy+r>imageBottom-.55*band && sx+r>viewportWidth-5.6*band;
         if(sy-r<imageBottom && (crossesLogo || crossesNotice))continue;
       }
-      if(mobileBrowse){
+      if(!route){
         // Include the curved label, touch target and breathing room around each photo.
-        const radius=Math.max(44,size*.58+14);
-        const neighbor=placed.find(pin=>Math.hypot(pin.sx-sx,pin.sy-sy)<pin.radius+radius);
+        const extent=Math.max(22,size*.58);
+        if(p.id!==inspectedId && controlBounds.some(box=>sx+extent>box.left && sx-extent<box.right
+          && sy+extent>box.top && sy-extent<box.bottom))continue;
+        const radius=Math.max(44,extent+14);
+        const neighbor=placed.find(pin=>(pin.sx-sx)**2+(pin.sy-sy)**2<(pin.radius+radius)**2);
         if(neighbor){
           if(depth===7){
             const group=nearbyHidden.get(neighbor.id) || [];
@@ -583,11 +586,11 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     else return;
     e.preventDefault();
   });
-  new ResizeObserver(()=>{
-    measureHomeFooter();schedule();
-  }).observe(credit);
+  const controlObserver=new ResizeObserver(refreshControls);
+  for(const control of controls)controlObserver.observe(control);
   new ResizeObserver(()=>{
     viewportWidth=surface.clientWidth;viewportHeight=surface.clientHeight;
+    measureControls();
     gestureBounds=surface.getBoundingClientRect();schedule();
     if(inspectedPin)focusInspection();
   }).observe(surface);
@@ -611,7 +614,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     glide(browseCamera,190,"restore");browseCamera=null;
   }
   return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))).concat(nearbyHidden.get(place.id) || []),
-    reset,filterCategories,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
+    reset,filterCategories,refreshControls,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
     motion=null;
     activeRouteStop=null;
     setRouteGeometry(null,"preview");

@@ -97,8 +97,10 @@
   const tagButtons=[...availableTags.children];
   const allTags=filters.querySelector('[data-act="filter-category"]');
   function showFilters(open){
+    if(filters.hidden===!open)return;
     filters.hidden=!open;
     filterToggle.setAttribute("aria-expanded",String(open));
+    map.refreshControls();
     if(open){
       categoryList.scrollLeft=0;
       selectedTags.scrollTop=0;

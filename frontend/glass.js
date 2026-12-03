@@ -184,7 +184,7 @@
       const ink = canvas.getContext("2d");
       if (!ink) continue;
       const material = el.classList.contains("round") ? materials.control : materials.panel;
-      lenses.set(el,{canvas,ink,material:el.classList.contains("locate") ? {...material,tint:.1} : material});
+      lenses.set(el,{canvas,ink,material:el.classList.contains("map-buttons") ? {...material,tint:.1} : material});
       el.prepend(canvas);
       sizes.observe(el);
     }

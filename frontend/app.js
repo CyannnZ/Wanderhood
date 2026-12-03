@@ -80,6 +80,39 @@
   let companions=[],choosingPlace=false;
   const map=window.createCityMap({places,stickers:demo?preview.stickers:null,tileUrl:config.tileUrl,mapImageUrl:config.mapImageUrl,
     onViewport:viewportCredit,onTileError:()=>notify("Online map could not be loaded."),onPlace:id=>openPlace(id,true)});
+  const filterToggle=document.querySelector('[data-act="toggle-filter"]');
+  const filters=document.querySelector("#place-filters");
+  const categoryList=filters.querySelector(".category-list");
+  const activeCategories=new Set();
+  const categoryCounts=new Map();
+  for(const {category} of places)categoryCounts.set(category,(categoryCounts.get(category)||0)+1);
+  const categories=[...categoryCounts.keys()].sort((a,b)=>categoryCounts.get(b)-categoryCounts.get(a)||a.localeCompare(b));
+  categoryList.innerHTML=categories.map(category=>
+    `<button data-act="filter-category" data-category="${h(category)}" aria-pressed="false">${h(category)}</button>`
+  ).join("");
+  function showFilters(open){
+    filters.hidden=!open;
+    filterToggle.setAttribute("aria-expanded",String(open));
+  }
+  function toggleCategory(choice){
+    const category=choice.dataset.category;
+    if(!category)activeCategories.clear();
+    else if(activeCategories.has(category))activeCategories.delete(category);
+    else activeCategories.add(category);
+    for(const button of filters.querySelectorAll("button")){
+      const tag=button.dataset.category;
+      button.setAttribute("aria-pressed",String(tag?activeCategories.has(tag):!activeCategories.size));
+    }
+    filterToggle.classList.toggle("filtered",activeCategories.size>0);
+    if(category)choice.scrollIntoView({block:"nearest",inline:"nearest"});
+    else categoryList.scrollLeft=0;
+    map.filterCategories(activeCategories);
+  }
+  categoryList.addEventListener("wheel",event=>{
+    if(event.ctrlKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    event.preventDefault();
+    categoryList.scrollLeft+=event.deltaY*(event.deltaMode===1?16:1);
+  },{passive:false});
   function openPlace(id,fromMap){
     choosingPlace=false;
     if(fromMap){
@@ -128,6 +161,7 @@
   }
   function show(next){
     clearTimeout(routeTimer);routeRequest?.abort();routeState="";
+    if(next!=="home")showFilters(false);
     if(next!=="like" && next!=="planning")likeQuery="";
     if(["go","planning"].includes(view)&&!["go","planning"].includes(next))map.leaveRoute();
     if(inspection && next==="home"){map.finishInspection();inspection=null;}
@@ -429,6 +463,8 @@
   async function act(button,e){
     const action=button.dataset.act,id=button.dataset.id;
     switch(action){
+      case "toggle-filter":showFilters(filters.hidden);break;
+      case "filter-category":toggleCategory(button);break;
       case "reset-view":map.reset();break;
       case "menu":if(user)show("side");else gate("menu");break;
       case "dismiss":if(!e.target.closest(".postcard,.location-list"))back();break;
@@ -512,6 +548,9 @@
   });
   document.addEventListener("keydown",e=>{
     if(busy)return;
+    if(e.key==="Escape" && !filters.hidden){
+      e.preventDefault();showFilters(false);filterToggle.focus();return;
+    }
     if(e.target.matches?.(".like-search input")){
       if(e.isComposing)return;
       if(e.key==="Escape" && e.target.value){

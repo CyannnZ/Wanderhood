@@ -16,8 +16,17 @@
     </div>
     <div id="home-controls">
       <button class="round menu" data-act="menu" aria-label="Open menu"><img src="assets/menu.svg" alt=""></button>
-      <button class="round locate" data-act="reset-view" aria-label="Reset map to city view"><img src="assets/reset-view.svg" alt=""></button>
       <div class="credit"><span>Wanderhood</span><small>© OpenStreetMap</small><small class="city-source">New York City</small></div>
+      <div class="map-tools">
+        <div class="round map-buttons">
+          <button data-act="toggle-filter" aria-label="Filter places by category" aria-expanded="false" aria-controls="place-filters"><img src="assets/filter.svg" alt=""></button>
+          <button class="locate" data-act="reset-view" aria-label="Reset map to city view"><img src="assets/reset-view.svg" alt=""></button>
+        </div>
+        <div id="place-filters" role="group" aria-label="Place categories" hidden>
+          <button data-act="filter-category" aria-pressed="true">All</button>
+          <div class="category-list"></div>
+        </div>
+      </div>
     </div>
     <section id="screen" aria-label="Current view"></section>
     <div id="notice" role="status"></div>

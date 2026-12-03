@@ -18,7 +18,6 @@
 .credit{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 /* Static map images include provider credits; avoid a duplicate during loading too. */
 .proxy-map :is(.route-credit,.drawer-credit,.credit small:not(.city-source)){display:none}
-.locate{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 .citywide #geography>img:not(.city-overview){display:none}
 .credit .city-source,.citywide .credit small{display:none}
 .citywide .credit .city-source{display:block}

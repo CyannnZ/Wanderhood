@@ -5,7 +5,12 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const geography = document.querySelector("#geography");
   const markers = document.querySelector("#markers");
   const credit = document.querySelector("#home-controls .credit");
-  let creditHeight = credit.offsetHeight;
+  const mapTools = document.querySelector(".map-tools");
+  let homeFooter;
+  function measureHomeFooter(){
+    homeFooter=Math.max(credit.offsetHeight,surface.clientHeight-mapTools.offsetTop);
+  }
+  measureHomeFooter();
   let routeFooter=0;
   const sheetObserver=new ResizeObserver(([entry])=>measureRouteSheet(entry.target));
   function measureRouteSheet(sheet){
@@ -76,7 +81,17 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const fit = () => Math.min(viewportWidth/(right-left),viewportHeight/(bottom-top));
   const markerFit = () => Math.min(viewportWidth/width,viewportHeight/height);
   const scale = () => fit() * camera.z;
-  const stickerGrid=createStickerGrid(places,placePoint);
+  const allPlacesGrid=createStickerGrid(places,placePoint);
+  let stickerGrid=allPlacesGrid;
+  let preferredCategory=null;
+  function filterCategories(categories){
+    // Choose representatives from matching places even in crowded cells.
+    stickerGrid=categories.size
+      ? createStickerGrid(places.filter(place=>categories.has(place.category)),placePoint)
+      : allPlacesGrid;
+    preferredCategory=categories.size>1?[...categories].at(-1):null;
+    schedule();
+  }
   function nearbyCells(depth){
     const margin=Math.min(viewportWidth,viewportHeight)*.6;
     const dx=(viewportWidth/2+margin)/scale(),dy=(viewportHeight/2+margin)/scale();
@@ -171,7 +186,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   function paintSnapshot(){
     // Keep the full provider image (including its printed credits) above the
     // fixed home controls. Local streets continue underneath to the screen edge.
-    const footer=Math.min(route?routeFooter:creditHeight,viewportHeight-1);
+    const footer=Math.min(route?routeFooter:homeFooter,viewportHeight-1);
     const sw=viewportWidth,sh=viewportHeight-footer;
     if(!sw||!sh)return "hidden";
     let streetMode="base";
@@ -393,6 +408,12 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     // Keep existing pins first so a new grid level doesn't reshuffle the whole screen.
     if(mobileBrowse)visible.sort((a,b)=>Number(b.p.id===inspectedId)-Number(a.p.id===inspectedId)
       || Number(buttonCache.has(b.p.id))-Number(buttonCache.has(a.p.id)));
+    // Give the most recently selected category a spot before existing pins fill the screen.
+    if(mobileBrowse && preferredCategory){
+      const index=visible.findIndex(entry=>entry.p.category===preferredCategory);
+      if(index>0)visible.unshift(...visible.splice(index,1));
+    }
+    preferredCategory=null;
     for(const entry of [...visible,...edgeSlots.values()]){
       const {p,sticker,x,y,gap,sx,sy,count}=entry;
       const shrink=gap?Math.max(.48,1-gap/95):1;
@@ -563,7 +584,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     e.preventDefault();
   });
   new ResizeObserver(()=>{
-    creditHeight=credit.offsetHeight;schedule();
+    measureHomeFooter();schedule();
   }).observe(credit);
   new ResizeObserver(()=>{
     viewportWidth=surface.clientWidth;viewportHeight=surface.clientHeight;
@@ -590,7 +611,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     glide(browseCamera,190,"restore");browseCamera=null;
   }
   return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))).concat(nearbyHidden.get(place.id) || []),
-    reset,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
+    reset,filterCategories,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
     motion=null;
     activeRouteStop=null;
     setRouteGeometry(null,"preview");

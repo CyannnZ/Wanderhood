@@ -42,8 +42,21 @@ img{display:block}
 }
 .round img{width:21px;height:21px}
 .menu{position:absolute;top:16px;left:16px}
-.locate{position:absolute;right:16px;bottom:24px;width:46px;height:46px;--glass-fill:rgb(255 255 255 / .10);--rim:rgb(245 245 245 / .11)}
-.locate img{width:17.25px;height:17.25px}
+.map-tools{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:row-reverse;gap:8px;max-width:calc(100% - 32px)}
+.map-buttons{width:46px;height:94px;flex:none;grid-template-rows:44px 44px;gap:4px;border-radius:23px;--glass-fill:rgb(255 255 255 / .10);--rim:rgb(245 245 245 / .11)}
+.map-buttons button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.map-buttons button[aria-expanded="true"]{background:rgb(90 90 90 / .5)}
+.map-buttons button[aria-expanded="false"].filtered::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:#e6e0d6}
+.map-buttons img{width:20px;height:20px}
+.map-buttons .locate img{width:17.25px;height:17.25px}
+#place-filters{display:flex;align-items:center;gap:6px;align-self:flex-start;min-width:0;max-width:360px;margin-top:1px;height:44px;pointer-events:auto}
+.category-list{display:flex;align-items:center;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;height:100%;padding-right:16px;scroll-padding-right:16px;mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
+.category-list::-webkit-scrollbar{display:none}
+#place-filters button{flex:none;white-space:nowrap;position:relative;height:32px;padding:0 12px;border:1px solid #ffffff38;border-radius:18px;background:rgb(36 37 40 / .84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:12px;user-select:none}
+#place-filters button::before{content:"";position:absolute;inset:-6px 0}
+#place-filters button[aria-pressed="true"]{background:#e6e0d6;color:#202124}
+#place-filters button:focus-visible{outline-offset:-3px}
+#phone[data-view="home"] #notice{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
 .credit{position:absolute;bottom:0;left:0;background:rgba(24,25,28,.73);padding:12px;border-radius:6px;pointer-events:none}
 .credit span{display:block;color:white;font-size:29px;line-height:43.5px;font-weight:300}
 .credit small,.route-credit{display:block;color:#d6d5d8;font-size:11px;line-height:16.5px}

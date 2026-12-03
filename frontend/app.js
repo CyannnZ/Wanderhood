@@ -85,7 +85,7 @@
   const categoryList=filters.querySelector(".category-list");
   const selectedTags=filters.querySelector(".selected-categories");
   const availableTags=filters.querySelector(".available-categories");
-  const verticalFilters=new URLSearchParams(location.search).get("filters")==="vertical";
+  const verticalFilters=new URLSearchParams(location.search).get("filters")!=="horizontal";
   filters.classList.toggle("vertical",verticalFilters);
   const activeCategories=new Set();
   const categoryCounts=new Map();

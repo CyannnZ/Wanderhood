@@ -106,6 +106,10 @@ python places_proxy/crawl.py --sample-only --details-only --direct-limit 10000
 
 To fill a small batch of pending records from Nearby Search, run `python places_proxy/batch_nearby.py` with the proxy card configured. It writes only exact candidate ID matches that pass the rating, status and primary-type checks.
 
+### Reproducible third-source join
+
+The product catalog combines Google Places records with NYC Open Data borough boundaries. A separate [NYC Parks Properties collection and join](docs/parks-properties-join.md) fetches a third public source through its API and links official park property names and areas to matching catalog parks. It preserves the original place records and writes each accepted match with its source URL. The default merge is a review preview; applying it requires `--apply`.
+
 ```text
 frontend/
   index.html                 Mobile explorer entry point

@@ -6,3 +6,5 @@ __pycache__/
 *.sqlite*
 *.db
 *.duckdb
+data/parks-properties-snapshot.json
+data/parks-match-review.csv

@@ -116,6 +116,9 @@ img{display:block}
   position:absolute;top:6px;bottom:6px;left:0;width:84.83%;padding:24px 16px;
   display:flex;flex-direction:column;border-radius:0 28px 28px 0;animation:drawer-in .22s ease-out;
 }
+@media (min-width:600px) and (pointer:fine), (min-width:1024px){
+  .side{max-width:400px}
+}
 @keyframes drawer-in{from{transform:translateX(-100%)}}
 .side nav{display:grid;gap:10px}
 .side nav button{height:92px;text-align:left;padding:20px 24px;border-radius:18px;background:#ffffff0a;display:grid;align-content:center;gap:8px}

@@ -83,33 +83,52 @@
   const filterToggle=document.querySelector('[data-act="toggle-filter"]');
   const filters=document.querySelector("#place-filters");
   const categoryList=filters.querySelector(".category-list");
+  const selectedTags=filters.querySelector(".selected-categories");
+  const availableTags=filters.querySelector(".available-categories");
+  const verticalFilters=new URLSearchParams(location.search).get("filters")==="vertical";
+  filters.classList.toggle("vertical",verticalFilters);
   const activeCategories=new Set();
   const categoryCounts=new Map();
   for(const {category} of places)categoryCounts.set(category,(categoryCounts.get(category)||0)+1);
   const categories=[...categoryCounts.keys()].sort((a,b)=>categoryCounts.get(b)-categoryCounts.get(a)||a.localeCompare(b));
-  categoryList.innerHTML=categories.map(category=>
+  availableTags.innerHTML=categories.map(category=>
     `<button data-act="filter-category" data-category="${h(category)}" aria-pressed="false">${h(category)}</button>`
   ).join("");
+  const tagButtons=[...availableTags.children];
+  const allTags=filters.querySelector('[data-act="filter-category"]');
   function showFilters(open){
     filters.hidden=!open;
     filterToggle.setAttribute("aria-expanded",String(open));
+    if(open){
+      categoryList.scrollLeft=0;
+      selectedTags.scrollTop=0;
+    }
   }
   function toggleCategory(choice){
     const category=choice.dataset.category;
-    if(!category)activeCategories.clear();
-    else if(activeCategories.has(category))activeCategories.delete(category);
-    else activeCategories.add(category);
-    for(const button of filters.querySelectorAll("button")){
-      const tag=button.dataset.category;
-      button.setAttribute("aria-pressed",String(tag?activeCategories.has(tag):!activeCategories.size));
+    const keyboardFocus=choice.matches(":focus-visible");
+    if(category && !activeCategories.has(category)){
+      activeCategories.add(category);
+      choice.setAttribute("aria-pressed","true");
+      selectedTags.prepend(choice);
+    }else{
+      // Return deselected tags to their original popularity order.
+      if(category)activeCategories.delete(category);
+      else activeCategories.clear();
+      const available=tagButtons.filter(button=>!activeCategories.has(button.dataset.category));
+      for(const button of available)button.setAttribute("aria-pressed","false");
+      availableTags.replaceChildren(...available);
     }
+    allTags.setAttribute("aria-pressed",String(!activeCategories.size));
     filterToggle.classList.toggle("filtered",activeCategories.size>0);
-    if(category)choice.scrollIntoView({block:"nearest",inline:"nearest"});
-    else categoryList.scrollLeft=0;
+    categoryList.scrollLeft=0;
+    selectedTags.scrollTop=0;
+    if(!activeCategories.size)availableTags.scrollTop=0;
+    if(keyboardFocus)choice.focus();
     map.filterCategories(activeCategories);
   }
   categoryList.addEventListener("wheel",event=>{
-    if(event.ctrlKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    if(verticalFilters || event.ctrlKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
     event.preventDefault();
     categoryList.scrollLeft+=event.deltaY*(event.deltaMode===1?16:1);
   },{passive:false});
@@ -573,4 +592,5 @@
     }catch{notify("Your session could not be restored.");}finally{phone.inert=false;}
   }
   show("home");
+  if(verticalFilters)showFilters(true);
 })();

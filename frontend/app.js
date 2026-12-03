@@ -592,5 +592,4 @@
     }catch{notify("Your session could not be restored.");}finally{phone.inert=false;}
   }
   show("home");
-  if(verticalFilters)showFilters(true);
 })();

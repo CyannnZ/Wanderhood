@@ -93,8 +93,9 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const scale = () => fit() * camera.z;
   const allPlacesGrid=createStickerGrid(places,placePoint);
   let stickerGrid=allPlacesGrid;
-  let preferredCategory=null;
+  let preferredCategory=null,likedFocus=null;
   function filterCategories(categories){
+    likedFocus=null;
     // Choose representatives from matching places even in crowded cells.
     stickerGrid=categories.size
       ? createStickerGrid(places.filter(place=>categories.has(place.category)),placePoint)
@@ -399,6 +400,16 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     const placed=[];
     nearbyHidden.clear();
     const cells=route ? route.map(place=>({place})) : nearbyCells(depth);
+    // Keep the requested pin accessible even for shared coordinates or a filtered category.
+    if(!route && likedFocus){
+      if(!inspectedId && !motion && camera.z<likedFocus.z)likedFocus=null;
+      else if(camera.z>=likedFocus.z){
+        const place=likedFocus.place;
+        const index=cells.findIndex(cell=>cell.members.some(member=>member.place===place));
+        if(index<0)cells.push({place});
+        else cells[index]={...cells[index],place};
+      }
+    }
     for(const cell of cells){
       const p=cell.place;
       let [x,y]=placePoint(p);
@@ -409,7 +420,8 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       visible.push({p,sticker:stickers?.[p.id],sx,sy,x,y,count:cell.members?.length || 1});
     }
     // Keep existing pins first so a new grid level doesn't reshuffle the whole screen.
-    if(!route)visible.sort((a,b)=>Number(b.p.id===inspectedId)-Number(a.p.id===inspectedId)
+    const priorityId=inspectedId ?? likedFocus?.place.id;
+    if(!route)visible.sort((a,b)=>Number(b.p.id===priorityId)-Number(a.p.id===priorityId)
       || Number(buttonCache.has(b.p.id))-Number(buttonCache.has(a.p.id)));
     // Give the most recently selected category a spot before existing pins fill the screen.
     if(!route && preferredCategory){
@@ -519,7 +531,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     routeOverviewZoom = camera.z;
     schedule();
   }
-  function reset(){glide(city(),260,"reset");}
+  function reset(){likedFocus=null;glide(city(),260,"reset");}
   surface.addEventListener("pointerdown",e=>{
     if(e.button!==0 || pointers.size>=2)return;
     motion=null;tapPlace=null;
@@ -600,11 +612,12 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   let browseCamera=null,inspectedId=null,inspectedPin=null,inspectionTip=null;
   function focusInspection(){
     const [tipX,tipY]=inspectionTip(viewportWidth,viewportHeight);
-    const target={z:camera.z,x:inspectedPin.worldX-(tipX-viewportWidth/2)/scale(),
-      y:inspectedPin.worldY-(tipY-viewportHeight/2)/scale()};
+    const z=browseCamera.z,targetScale=fit()*z;
+    const target={z,x:inspectedPin.worldX-(tipX-viewportWidth/2)/targetScale,
+      y:inspectedPin.worldY-(tipY-viewportHeight/2)/targetScale};
     glide(target,310,"inspect");
   }
-  function inspect(place,tip){
+  function inspect(place,tip,fromLikes){
     const id=place.id,pin=hitPositions.get(id);
     // A liked place may be outside the viewport or hidden in a cluster.
     inspectedPin=pin;
@@ -613,16 +626,23 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       inspectedPin={worldX,worldY};
     }
     inspectedId=id;buttonCache.get(id)?.classList.add("inspected");
-    browseCamera={...camera};
+    if(fromLikes){
+      const z=allPlacesGrid.revealZoom(place);
+      likedFocus={place,z};
+      browseCamera={x:inspectedPin.worldX,y:inspectedPin.worldY,z};
+    }else browseCamera={...camera};
     inspectionTip=tip;focusInspection();
-    return pin?{origin:[pin.x,pin.y],size:pin.size}:{origin:null};
+    const grid=fromLikes?allPlacesGrid:stickerGrid;
+    const companions=grid.companions(place,Math.floor(Math.log2(browseCamera.z)));
+    if(!fromLikes)companions.push(...(nearbyHidden.get(id) || []));
+    return {origin:pin?[pin.x,pin.y]:null,size:pin?.size,companions};
   }
   function finishInspection(){
     if(!browseCamera)return;
     buttonCache.get(inspectedId)?.classList.remove("inspected");inspectedId=null;inspectedPin=null;inspectionTip=null;
     glide(browseCamera,190,"restore");browseCamera=null;
   }
-  return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))).concat(nearbyHidden.get(place.id) || []),
+  return {
     reset,filterCategories,refreshControls,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
     motion=null;
     activeRouteStop=null;

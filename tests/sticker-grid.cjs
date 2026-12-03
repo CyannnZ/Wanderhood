@@ -31,5 +31,15 @@ const twinIndex = build(twins);
 assert.equal(inside(twinIndex,0)[0].place.id, "b");
 assert.deepEqual(Array.from(twinIndex.companions(twins[1],0), p => p.id), ["a"]);
 assert.deepEqual(Array.from(twinIndex.companions(twins[1],7), p => p.id), ["a","c"]);
+assert.equal(twinIndex.revealZoom(twins[1]),16);
+assert.equal(twinIndex.revealZoom(twins[0]),128);
+const dense = [place("first",28,28,"Cafe",5),place("second",30,30)];
+const denseIndex = build(dense);
+for(const p of dense){
+  const depth = Math.log2(denseIndex.revealZoom(p));
+  assert.ok(inside(denseIndex,depth).some(cell => cell.place === p));
+  if(depth>4)assert.ok(!inside(denseIndex,depth-1).some(cell => cell.place === p));
+}
+assert.deepEqual(dense.map(p=>denseIndex.revealZoom(p)).sort((a,b)=>a-b),[16,32]);
 assert.deepEqual([1,2,4,5,9,10,140].map(grid.stickerDensityScale), [1,1.06,1.06,1.12,1.12,1.16,1.16]);
 console.log("Passed sticker selection, zoom inheritance, density and companion checks.");

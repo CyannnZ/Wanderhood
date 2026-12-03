@@ -63,6 +63,16 @@ function createStickerGrid(places, project) {
   }
 
   return {
+    revealZoom(place) {
+      const [x, y] = project(place);
+      // Start at neighborhood scale and zoom closer if another pin represents this cell.
+      for (let depth = 4; depth < maxDepth; depth++) {
+        const {width, cells} = level(depth);
+        const cell = cells.get(key(Math.floor(x / width), Math.floor(y / width)));
+        if (!cell || cell.place === place) return 2 ** depth;
+      }
+      return 2 ** maxDepth;
+    },
     visible(depth, left, top, right, bottom) {
       const {width, cells} = level(Math.min(maxDepth, depth));
       const visible = [];

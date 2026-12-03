@@ -79,7 +79,7 @@
   }
   let companions=[],choosingPlace=false;
   const map=window.createCityMap({places,stickers:demo?preview.stickers:null,tileUrl:config.tileUrl,mapImageUrl:config.mapImageUrl,
-    onViewport:viewportCredit,onTileError:()=>notify("Online map could not be loaded."),onPlace:id=>openPlace(id,true)});
+    onViewport:viewportCredit,onTileError:()=>notify("Online map could not be loaded."),onPlace:id=>openPlace(id,"map")});
   const filterToggle=document.querySelector('[data-act="toggle-filter"]');
   const filters=document.querySelector("#place-filters");
   const categoryList=filters.querySelector(".category-list");
@@ -134,14 +134,15 @@
     event.preventDefault();
     categoryList.scrollLeft+=event.deltaY*(event.deltaMode===1?16:1);
   },{passive:false});
-  function openPlace(id,fromMap){
+  function openPlace(id,source){
     choosingPlace=false;
-    if(fromMap){
-      companions=[get(id),...map.companions(get(id))];
-      inspection=map.inspect(get(id),cardTip);
+    if(source!=="neighbor"){
+      const place=get(id);
+      inspection=map.inspect(place,cardTip,source==="like");
+      companions=[place,...inspection.companions];
     }
     detail=id;flipped=false;show("detail");
-    const card=screen.querySelector(".postcard"),pin=fromMap && inspection?.origin;
+    const card=screen.querySelector(".postcard"),pin=source==="map" && inspection.origin;
     let opening;
     if(pin && !matchMedia("(prefers-reduced-motion: reduce)").matches){
       const dx=pin[0]-card.offsetLeft-card.offsetWidth/2,dy=pin[1]-card.offsetTop-card.offsetHeight/2;
@@ -497,8 +498,8 @@
       case "dismiss":if(!e.target.closest(".postcard,.location-list"))back();break;
       case "other-places":choosingPlace=true;rerender();screen.querySelector('[data-act="close-places"]').focus();break;
       case "close-places":back();break;
-      case "open-like":openPlace(id,true);screen.querySelector(".face.front").focus({preventScroll:true});break;
-      case "open-neighbor":openPlace(id,false);screen.querySelector(".face.front").focus();break;
+      case "open-like":openPlace(id,"like");screen.querySelector(".face.front").focus({preventScroll:true});break;
+      case "open-neighbor":openPlace(id,"neighbor");screen.querySelector(".face.front").focus();break;
       case "flip":if(!e.target.closest(".gallery,.back.expanded"))flip();break;
       case "more":{const expanded=button.closest(".back").classList.toggle("expanded");button.textContent=expanded?"See less":"See more";button.setAttribute("aria-expanded",String(expanded));if(!expanded)measureCard();break;}
       case "favorite":await favorite();break;

@@ -268,14 +268,16 @@ class Handler(BaseHTTPRequestHandler):
                             db.execute("INSERT OR IGNORE INTO likes VALUES(?,?)",(owner,pid))
                         else:
                             db.execute("DELETE FROM likes WHERE owner=? AND place=?",(owner,pid))
-                    elif parts==["me","trips"] and method=="POST":
+                    elif (parts==["me","trips"] and method=="POST") or (len(parts)==3 and parts[:2]==["me","trips"] and method=="PUT"):
                         body=self.body()
                         if body.get("drawing") is not None and not self.app.drawing:
                             raise ApiError(400,"Trip sketches are disabled.")
                         stops=stops_from(body)
                         for pid in stops:
                             self.app.place(pid)
-                        service.save_trip(db,owner,body,stops)
+                        if method=="PUT":
+                            body["id"]=identifier(parts[2])
+                        service.save_trip(db,owner,body,stops,replace=method=="PUT")
                     elif parts[:2]==["me","memories"] and len(parts)==3 and method=="PUT":
                         service.review(db,owner,identifier(parts[2]),self.body())
                     else:

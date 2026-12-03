@@ -27,7 +27,8 @@ window.createWanderhoodApi = function createWanderhoodApi(base) {
       logout:()=>request("/auth/logout","POST",{}),
       reset:({email,password})=>request("/auth/reset","POST",{email,password}),
       like:(id,saved)=>request("/me/likes/"+encodeURIComponent(id),saved?"PUT":"DELETE"),
-      trip:trip=>request("/me/trips","POST",{id:trip.id,name:trip.name,stops:trip.stops,drawing:trip.drawing || null}),
+      trip:trip=>request("/me/trips","POST",{id:trip.id,orderConfirmed:trip.orderConfirmed===true,name:trip.name,stops:trip.stops,drawing:trip.drawing || null}),
+      updateTrip:trip=>request("/me/trips/"+encodeURIComponent(trip.id),"PUT",{id:trip.id,orderConfirmed:trip.orderConfirmed===true,name:trip.name,stops:trip.stops,drawing:trip.drawing || null}),
       getTrip:id=>request("/me/trips/"+encodeURIComponent(id)),
       review:(id,rating,text)=>request("/me/memories/"+encodeURIComponent(id),"PUT",{rating,text})
     }

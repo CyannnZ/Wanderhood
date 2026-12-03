@@ -93,3 +93,5 @@ on `main` updates the live Worker only after it is pushed to GitHub and the Acti
 succeeds; local uncommitted changes do not publish.
 The D1 database and R2 photos are persistent bindings and are not reimported on each
 code deployment. Do not commit `.env`, `.dev.vars`, exports, or credentials.
+
+Apply D1 migration `0004_confirmed_trip_order.sql` before deploying the editable-trip API. Existing trips remain available and their walking order is checked when they are next opened in Plan.

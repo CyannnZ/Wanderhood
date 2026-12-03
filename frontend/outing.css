@@ -1,0 +1,76 @@
+/* Reuse the Like collection shell, panel and header. */
+.outing-guide{overflow-y:auto}
+/* Equal portrait covers. End spacers center even the first and last cards. */
+.guide-stage{--walk-width:min(69vw,35dvh,348px);--walk-gap:clamp(12px,4vw,28px);width:100%;position:relative;margin:auto 0;padding:10px 0 22px}
+.guide-track{display:flex;gap:var(--walk-gap);position:relative;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.guide-track::-webkit-scrollbar{display:none}
+.guide-track::before,.guide-track::after{content:"";flex:0 0 calc((100% - var(--walk-width)) / 2 - var(--walk-gap))}
+.guide-card,.guide-edge{flex:0 0 var(--walk-width);min-width:0;display:flex;flex-direction:column;text-align:center;scroll-snap-align:center;scroll-snap-stop:always}
+.guide-photo{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border:1px solid #ffffff26;border-radius:20px;background:#303133}
+.guide-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guide-copy{flex:1;padding:14px 0 10px}.guide-name{font-size:18px;font-weight:400;line-height:1.25}
+.guide-copy>span{margin:6px 0 8px;font-size:13px}.guide-copy small{color:var(--muted);font-size:11px}
+.guide-leaf{position:relative;flex:none;width:100%;aspect-ratio:3/4;perspective:950px}
+.guide-front{position:absolute;inset:0;height:100%}
+.guide-copy>*{display:block}
+.guide-front,.guide-back{backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .22s ease,visibility 0s .11s}
+.guide-front{transform:rotateY(0)}.guide-back{position:absolute;inset:0;visibility:hidden;transform:rotateY(180deg);border-radius:20px;overflow:hidden;background:#252628;border:1px solid #ffffff26;text-align:left}
+.is-flipped .guide-front{visibility:hidden;transform:rotateY(-180deg)}.is-flipped .guide-back{visibility:visible;transition-delay:0s;transform:rotateY(0)}
+.guide-scroll{height:100%;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
+.guide-map{position:relative;aspect-ratio:16/9;background:#353638}
+.guide-map-cover{position:absolute;inset:0;width:100%;height:100%}
+.guide-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:28px;height:28px;border-radius:50%}
+.guide-pin span{display:grid;place-items:center;border:1.5px solid #f1e9df;border-radius:50%;min-width:20px;height:20px;background:#262627;color:#fff;font-size:11px}
+.guide-map img,.guide-map svg{position:absolute;inset:0;width:100%;height:100%}
+.guide-map small{position:absolute;bottom:4px;left:7px;font-size:10px;color:#e5e1de}
+.guide-stops{list-style:none;margin:0;padding:2px 14px 10px}
+.guide-stops li{border-bottom:1px solid #ffffff18}
+.guide-stops li button{display:flex;width:100%;align-items:center;gap:10px;padding:11px 0;text-align:left}
+.guide-stops li:last-child{border:0}.guide-thumb{flex:0 0 48px;height:48px;border-radius:9px;overflow:hidden;background:#38393a}
+.guide-thumb img{width:100%;height:100%;object-fit:cover}
+.guide-stops strong,.guide-stops small{display:block}.guide-stops strong{font-size:14px;line-height:1.3;font-weight:500}.guide-stops small{color:var(--muted);font-size:12px;margin-top:3px}
+.guide-card footer{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.guide-front,.guide-back{transition:none}}
+.guide-card footer{display:flex;justify-content:center;align-items:center;gap:10px}
+.guide-card[inert] :is(.guide-copy,footer){visibility:hidden}
+.guide-pager{display:none}.guide-card button:disabled,.guide-pager button:disabled{opacity:.35}
+@media(min-width:720px){
+  .guide-stage{--walk-width:min(38dvh,345px);width:min(100%,630px);align-self:center}
+  .guide-track{margin:auto;width:var(--walk-width)}
+  .guide-track::before,.guide-track::after{display:none}
+  .guide-pager{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:0 24px}
+  .guide-pager button{pointer-events:auto;font-size:22px}
+}
+/* A stop can be swiped without interfering with vertical list scrolling. */
+.compact-plan .route-actions{justify-content:flex-end}
+.itinerary-stops{position:relative;height:min(32dvh,206px);grid-auto-rows:66px;align-content:start;gap:2px;overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.stop-sleeve{position:relative;overflow:hidden;border-radius:8px}
+.plan-row{position:relative;height:100%;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;transition:transform .14s ease-out}
+.itinerary-stops .itinerary-stop{width:100%;height:100%;padding:6px 8px;text-align:left;display:flex;align-items:center;gap:12px;min-width:0;border-bottom:1px solid #ffffff16}
+.plan-row .stop{touch-action:pan-y;cursor:grab}
+.stop-photo{position:relative;flex:0 0 48px;height:48px;border-radius:9px;overflow:hidden;background:#454548}
+.stop-photo img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.stop-number{position:absolute;bottom:0;left:0;min-width:17px;text-align:center;border-radius:0 5px 0 0;background:#1b1b1cda;color:white;font-weight:500;font-size:10px;line-height:16px}
+.stop-copy{min-width:0}.stop-copy strong,.stop-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop-copy strong{font-size:14px;font-weight:500;color:#f3f1f3}.stop-copy small{margin-top:3px;color:var(--muted);font-size:12px;font-weight:400}
+.stop-delete{position:absolute;inset:0 auto 0 0;width:72px;color:white;background:#963d42;font-size:13px;visibility:hidden}
+.stop-sleeve:is(.revealed,.sliding) .stop-delete{visibility:visible}
+.stop-sleeve:is(.revealed,.sliding) .plan-row{background:#38383a}
+.stop-sleeve.revealed .plan-row{transform:translateX(72px)}
+.stop-sleeve.sliding .plan-row{transition:none}
+.stop-sleeve.moving{z-index:2;background:#444447;box-shadow:0 2px 8px #0004}.stop-sleeve.drop-target{box-shadow:inset 0 -2px #e8decf;background:#ffffff12}
+@media(prefers-reduced-motion:reduce){.plan-row{transition:none}}
+button.route-dot,button.route-dot.active{height:30px;width:30px;background:#302f31;color:white;border:2px solid #f5eee2;box-shadow:0 1px 5px #0009;font-size:13px}
+button.route-dot.active{background:#e6d3b4;color:#171717}
+button.route-dot:before{content:"";position:absolute;inset:-5px}
+
+button.route-dot:after{content:"";position:absolute;pointer-events:none;height:1px;width:max(0px,calc(var(--leader,0px) - 15px));background:#dfd9ce;left:50%;top:50%;transform-origin:0 0;transform:rotate(var(--angle,0rad)) translateX(14px)}
+.map-lines .preview-line{stroke-dasharray:5 6;opacity:.75}
+/* Keep the itinerary in place while a stop opens in the top layer. */
+.outing-card-overlay{position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:hidden;color:inherit}
+.outing-card-overlay::backdrop{background:rgb(15 16 18 / 55%);backdrop-filter:blur(3px)}
+#phone:has(.outing-card-overlay[open]) .route-back{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  #phone{transition:scale 200ms ease-out}
+  #phone:has(.outing-card-overlay[open]){scale:.975}
+}

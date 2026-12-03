@@ -69,6 +69,8 @@ class Personal:
                 db.execute("ALTER TABLE resets ADD COLUMN session_digest TEXT REFERENCES sessions(digest) ON DELETE CASCADE")
                 # Earlier recovery tokens cannot be associated with a particular login.
                 db.execute("DELETE FROM resets WHERE session_digest IS NULL")
+            if "order_confirmed" not in {r["name"] for r in db.execute("PRAGMA table_info(trips)")}:
+                db.execute("ALTER TABLE trips ADD COLUMN order_confirmed INTEGER NOT NULL DEFAULT 0")
             if "drawing" not in {r["name"] for r in db.execute("PRAGMA table_info(trips)")}:
                 db.execute("ALTER TABLE trips ADD COLUMN drawing TEXT")
 
@@ -103,7 +105,7 @@ class Personal:
 
     @staticmethod
     def trip_record(row):
-        return {"id":row["id"],"name":row["name"],"stops":json.loads(row["stops"]),
+        return {"id":row["id"],"orderConfirmed":bool(row["order_confirmed"]),"name":row["name"],"stops":json.loads(row["stops"]),
                 "drawing":json.loads(row["drawing"]) if row["drawing"] else None}
 
     def login(self, db, body, signup):
@@ -150,7 +152,7 @@ class Personal:
         db.execute("DELETE FROM resets WHERE owner=?",(owner,))
         db.execute("DELETE FROM sessions WHERE owner=?",(owner,))
 
-    def save_trip(self, db, owner, body, stops):
+    def save_trip(self, db, owner, body, stops, *, replace=False):
         tid, name = identifier(body.get("id")), string(body.get("name"),"trip name",200)
         drawing = body.get("drawing")
         if drawing is not None:
@@ -160,11 +162,17 @@ class Personal:
             if not isinstance(pairs,list) or not 2 <= len(pairs) <= 512:
                 raise ApiError(400,"A sketch needs between 2 and 512 vertices.")
             drawing = json.dumps({"type":"LineString","coordinates":[coord(pair) for pair in pairs]})
-        values = (owner,tid,name,json.dumps(stops),drawing)
-        db.execute("INSERT OR IGNORE INTO trips(owner,id,name,stops,drawing) VALUES(?,?,?,?,?)",values)
-        existing = db.execute("SELECT name,stops,drawing FROM trips WHERE owner=? AND id=?",values[:2]).fetchone()
-        if tuple(existing) != values[2:]:
-            raise ApiError(409,"A different trip already uses this ID.")
+        values = (owner,tid,name,json.dumps(stops),drawing,int(body.get("orderConfirmed") is True))
+        if replace:
+            changed=db.execute("UPDATE trips SET name=?,stops=?,drawing=?,order_confirmed=? WHERE owner=? AND id=?",
+                               values[2:]+values[:2])
+            if not changed.rowcount:
+                raise ApiError(404,"Trip unavailable.")
+        else:
+            db.execute("INSERT OR IGNORE INTO trips(owner,id,name,stops,drawing,order_confirmed) VALUES(?,?,?,?,?,?)",values)
+            existing = db.execute("SELECT name,stops,drawing,order_confirmed FROM trips WHERE owner=? AND id=?",values[:2]).fetchone()
+            if tuple(existing) != values[2:]:
+                raise ApiError(409,"A different trip already uses this ID.")
         db.executemany("INSERT OR IGNORE INTO memories(owner,place,date) VALUES(?,?,?)",
                        [(owner,pid,date.today().isoformat()) for pid in stops])
 

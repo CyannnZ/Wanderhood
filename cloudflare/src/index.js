@@ -224,7 +224,7 @@ export default {
       }
       if (parts[0] === "auth" || parts[0] === "me") {
         const needsBody = (method === "POST" && ["auth/login","auth/signup","auth/reset","me/trips"].includes(parts.join("/"))) ||
-          (method === "PUT" && parts[0] === "me" && parts[1] === "memories");
+          (method === "PUT" && parts[0] === "me" && ["trips","memories"].includes(parts[1]) && parts.length === 3);
         const result = await handlePersonal(request,env,parts,needsBody ? await body(request) : null,
           async id => !!(await env.DB.prepare("SELECT 1 FROM places WHERE id=? AND approved=1").bind(id).first()));
         const headers = new Headers({"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});

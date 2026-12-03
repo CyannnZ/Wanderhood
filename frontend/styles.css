@@ -44,7 +44,7 @@ img{display:block}
 .menu{position:absolute;top:16px;left:16px}
 #home-controls{--tools-inset:24px}
 .map-tools{position:absolute;right:16px;bottom:var(--tools-inset);display:flex;flex-direction:row-reverse;gap:8px;max-width:calc(100% - 32px)}
-.map-buttons{width:46px;height:94px;flex:none;grid-template-rows:44px 44px;gap:4px;border-radius:23px;--glass-fill:rgb(255 255 255 / .10);--rim:rgb(245 245 245 / .11)}
+.map-buttons{width:46px;height:auto;flex:none;grid-template-rows:repeat(3,44px);gap:4px;border-radius:23px;--glass-fill:rgb(255 255 255 / .10);--rim:rgb(245 245 245 / .11)}
 .map-buttons button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
 .map-buttons button[aria-expanded="true"]{background:rgb(255 255 255 / .14)}
 .map-buttons button[aria-expanded="false"].filtered::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:white}
@@ -98,7 +98,7 @@ img{display:block}
 .sticker-title text{fill:#070707;stroke:white;stroke-width:5.83;stroke-linejoin:round;paint-order:stroke fill}
 .sticker:focus-visible{border-radius:50%}
 #phone[data-view="detail"] .sticker.inspected{visibility:hidden}
-#phone:not([data-view="home"]):not([data-view="detail"]):not([data-view="planning"]):not([data-view="go"]) #markers{visibility:hidden}
+#phone:not([data-view="home"]):not([data-view="detail"]):not([data-view="planning"]):not([data-view="go"]):not([data-view="area"]):not([data-view="areas"]):not([data-view="like-map"]) #markers{visibility:hidden}
 #phone:not([data-view="home"]):not([data-view="detail"]) #home-controls{visibility:hidden}
 #phone[data-view="detail"] #home-controls{pointer-events:none}
 #phone[data-view="detail"] #home-controls button{pointer-events:none}
@@ -164,3 +164,7 @@ img{display:block}
   .auth .terms{align-self:start}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.like-map-heading{display:flex;align-items:center;gap:10px;max-width:calc(100% - 48px)}
+.like-map-heading span{padding:6px 12px;border-radius:16px;background:#242426e8;color:#fff;font-size:14px}
+#markers .sticker.located .sticker-photo{outline:3px solid white;outline-offset:2px}

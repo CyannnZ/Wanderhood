@@ -893,6 +893,58 @@
             }
           }
         }
+      },
+      "put": {
+        "summary": "Update a saved trip",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Trip"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "API error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "updateTrip",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,256}$"
+            }
+          }
+        ]
       }
     },
     "/me/memories/{id}": {
@@ -1548,6 +1600,10 @@
                 "type": "null"
               }
             ]
+          },
+          "orderConfirmed": {
+            "type": "boolean",
+            "description": "The stop order was accepted in Plan or supplied by a reviewed walk."
           }
         },
         "required": [

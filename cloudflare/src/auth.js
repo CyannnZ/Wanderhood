@@ -92,12 +92,12 @@ export async function userFor(request, db) {
 async function notebook(db, owner) {
   const [likes, trips, memories] = await Promise.all([
     db.prepare("SELECT place FROM likes WHERE owner=? ORDER BY rowid").bind(owner).all(),
-    db.prepare("SELECT id,name,stops,drawing FROM trips WHERE owner=? ORDER BY rowid DESC").bind(owner).all(),
+    db.prepare("SELECT id,name,stops,drawing,order_confirmed AS orderConfirmed FROM trips WHERE owner=? ORDER BY rowid DESC").bind(owner).all(),
     db.prepare("SELECT place,date,rating,text FROM memories WHERE owner=? ORDER BY rowid DESC").bind(owner).all()
   ]);
   return {
     likes: likes.results.map(r => r.place),
-    trips: trips.results.map(r => ({ ...r, stops: JSON.parse(r.stops), drawing: r.drawing ? JSON.parse(r.drawing) : null })),
+    trips: trips.results.map(r => ({ ...r, orderConfirmed: !!r.orderConfirmed, stops: JSON.parse(r.stops), drawing: r.drawing ? JSON.parse(r.drawing) : null })),
     memories: memories.results
   };
 }
@@ -164,10 +164,10 @@ export async function handlePersonal(request, env, parts, json, placeExists) {
   if (parts.length === 2 && ["likes", "trips", "memories"].includes(parts[1]) && method === "GET")
     return { data: (await notebook(db, owner))[parts[1]] };
   if (parts.length === 3 && parts[1] === "trips" && method === "GET") {
-    const row = await db.prepare("SELECT id,name,stops,drawing FROM trips WHERE owner=? AND id=?")
+    const row = await db.prepare("SELECT id,name,stops,drawing,order_confirmed AS orderConfirmed FROM trips WHERE owner=? AND id=?")
       .bind(owner, identifier(parts[2])).first();
     if (!row) throw new ApiError(404, "Trip unavailable.");
-    return { data: { ...row, stops: JSON.parse(row.stops), drawing: row.drawing ? JSON.parse(row.drawing) : null } };
+    return { data: { ...row, orderConfirmed: !!row.orderConfirmed, stops: JSON.parse(row.stops), drawing: row.drawing ? JSON.parse(row.drawing) : null } };
   }
   if (parts.length === 3 && parts[1] === "likes" && ["PUT", "DELETE"].includes(method)) {
     const id = identifier(parts[2]);
@@ -175,8 +175,8 @@ export async function handlePersonal(request, env, parts, json, placeExists) {
       if (!await placeExists(id)) throw new ApiError(404, "Place unavailable in the current catalog.");
       await db.prepare("INSERT OR IGNORE INTO likes(owner,place) VALUES(?,?)").bind(owner, id).run();
     } else await db.prepare("DELETE FROM likes WHERE owner=? AND place=?").bind(owner, id).run();
-  } else if (parts.join("/") === "me/trips" && method === "POST") {
-    const stops = stopsFrom(json), id = identifier(json.id), name = field(json.name, "trip name", 200);
+  } else if ((parts.join("/") === "me/trips" && method === "POST") || (parts.length === 3 && parts[1] === "trips" && method === "PUT")) {
+    const stops = stopsFrom(json), id = identifier(method === "PUT" ? parts[2] : json.id), name = field(json.name, "trip name", 200);
     for (const place of stops) if (!await placeExists(place)) throw new ApiError(404, "Place unavailable in the current catalog.");
     let drawing = null;
     if (json.drawing !== null && json.drawing !== undefined) {
@@ -185,12 +185,14 @@ export async function handlePersonal(request, env, parts, json, placeExists) {
         throw new ApiError(400, "A sketch needs between 2 and 512 vertices.");
       drawing = JSON.stringify({ type: "LineString", coordinates: json.drawing.coordinates.map(coord) });
     }
-    const encoded = JSON.stringify(stops);
-    const existing = await db.prepare("SELECT name,stops,drawing FROM trips WHERE owner=? AND id=?").bind(owner,id).first();
-    if (existing && (existing.name !== name || existing.stops !== encoded || existing.drawing !== drawing))
+    const encoded = JSON.stringify(stops), confirmed = json.orderConfirmed === true ? 1 : 0;
+    const existing = await db.prepare("SELECT name,stops,drawing,order_confirmed FROM trips WHERE owner=? AND id=?").bind(owner,id).first();
+    if (method === "PUT" && !existing) throw new ApiError(404, "Trip unavailable.");
+    if (method === "POST" && existing && (existing.name !== name || existing.stops !== encoded || existing.drawing !== drawing || existing.order_confirmed !== confirmed))
       throw new ApiError(409, "A different trip already uses this ID.");
     await db.batch([
-      db.prepare("INSERT OR IGNORE INTO trips(owner,id,name,stops,drawing) VALUES(?,?,?,?,?)").bind(owner,id,name,encoded,drawing),
+      method === "PUT" ? db.prepare("UPDATE trips SET name=?,stops=?,drawing=?,order_confirmed=? WHERE owner=? AND id=?").bind(name,encoded,drawing,confirmed,owner,id) :
+      db.prepare("INSERT OR IGNORE INTO trips(owner,id,name,stops,drawing,order_confirmed) VALUES(?,?,?,?,?,?)").bind(owner,id,name,encoded,drawing,confirmed),
       ...stops.map(place => db.prepare("INSERT OR IGNORE INTO memories(owner,place,date) VALUES(?,?,?)")
         .bind(owner,place,new Date().toISOString().slice(0,10)))
     ]);

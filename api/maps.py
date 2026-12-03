@@ -117,7 +117,7 @@ class Maps:
         except (OSError, TypeError, KeyError, ValueError, ApiError):
             raise ApiError(500, "The configured map line file is invalid.") from None
 
-    def route(self, places):
+    def route(self, places, *, include_legs=False):
         pairs = [coord([p["longitude"],p["latitude"]]) for p in places]
         if len(pairs) == 1 or not self.routes_key:
             return {"kind":"single" if len(pairs)==1 else "preview",
@@ -129,7 +129,8 @@ class Maps:
                          "travelMode":"WALK","polylineEncoding":"GEO_JSON_LINESTRING",
                          "polylineQuality":"HIGH_QUALITY"},
                         {"X-Goog-Api-Key":self.routes_key,
-                         "X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.polyline.geoJsonLinestring"})
+                         "X-Goog-FieldMask":"routes.distanceMeters,routes.duration,routes.polyline.geoJsonLinestring" +
+                         (",routes.legs.distanceMeters" if include_legs else "")})
         if not data.get("routes"):
             raise ApiError(422,"No walking route was found for these stops.")
         route = data["routes"][0]
@@ -138,4 +139,5 @@ class Maps:
             raise ApiError(502,"The map provider did not return a route line.")
         seconds = float(route["duration"].removesuffix("s"))
         return {"kind":"walking","geometry":geometry,"distanceMeters":route.get("distanceMeters",0),
-                "durationSeconds":math.ceil(seconds)}
+                "durationSeconds":math.ceil(seconds),
+                **({"legMeters":[leg.get("distanceMeters",0) for leg in route["legs"]]} if include_legs else {})}

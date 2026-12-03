@@ -64,7 +64,7 @@ Paths below are relative to `/api/v1`. The server exposes the contract at `GET /
 | Account | POST `/auth/signup`, `/auth/login`, `/auth/logout`, GET `/me` | Sign-up and login issue an HttpOnly session cookie. Reloading the page restores the session. Sign-out revokes that login and its recovery access. |
 | Password change | POST `/auth/reset` | Send `email` and the new `password` with an active session or its recovery cookie. Success invalidates all existing sessions and recovery tokens for the account. |
 | Likes | GET `/me/likes`, PUT or DELETE `/me/likes/{id}` | Place IDs saved by the current account. |
-| Trips | GET or POST `/me/trips`, GET `/me/trips/{id}` | Saves ordered stops and an optional sketch. Retrying the same creation request reuses its trip ID. |
+| Trips | GET or POST `/me/trips`, GET or PUT `/me/trips/{id}` | Saves ordered stops and an optional sketch. PUT updates an existing trip owned by the signed-in user. Saving a reviewed or manually ordered walk sets `orderConfirmed` so reopening Plan preserves its order. Retrying the same creation request reuses its trip ID. |
 | Private memories | GET `/me/memories`, PUT `/me/memories/{id}` | Saving a trip creates entries for its places. A review can include a rating from 1 to 5 and text. |
 
 A two-stop route request:

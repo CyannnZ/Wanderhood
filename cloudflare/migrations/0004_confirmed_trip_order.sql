@@ -1,0 +1,1 @@
+ALTER TABLE trips ADD COLUMN order_confirmed INTEGER NOT NULL DEFAULT 0;

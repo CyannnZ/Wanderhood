@@ -25,13 +25,13 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const sheetObserver=new ResizeObserver(([entry])=>measureRouteSheet(entry.target));
   function measureRouteSheet(sheet){
     // End the provider image just above the panel so its printed credits stay visible.
-    routeFooter=surface.clientHeight-sheet.offsetTop+6;
+    routeFooter=sheet.classList.contains("plan-editor")?0:surface.clientHeight-sheet.offsetTop+6;
     schedule();
   }
   function watchRouteSheet(sheet){
     sheetObserver.disconnect();
     routeFooter=0;
-    if(!sheet || !mapImageUrl)return;
+    if(!sheet || (!mapImageUrl && !sheet.classList.contains("walk-sheet")))return;
     measureRouteSheet(sheet);
     sheetObserver.observe(sheet);
   }
@@ -437,7 +437,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       const naturalSize=markerFit()*(baseDiameter+(6+14*(1-Math.exp(-level)))*focus)*stickerDensityScale(count)*appearance.size;
       const size=Math.min(naturalSize,maxDiameter);
       if(snapshot && !snapshot.img.hidden){
-        const band=snapshot.noticeHeight,r=route?13:size*.58;
+        const band=snapshot.noticeHeight,r=route?18:size*.58;
         const imageBottom=viewportHeight-snapshot.footer;
         const crossesLogo=sy+r>imageBottom-.85*band && sx-r<2.8*band;
         const crossesNotice=sy+r>imageBottom-.55*band && sx+r>viewportWidth-5.6*band;
@@ -463,7 +463,8 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       needed.add(p.id);
       let button = buttonCache.get(p.id);
       if(!button) {
-        button=document.createElement(route?"span":"button");
+        button=document.createElement("button");
+        if(route){button.type="button";button.dataset.act="stop-card";button.dataset.id=p.id;}
         button.className=route?"route-dot":"sticker";
         if(!route){
           if(p.id===inspectedId)button.classList.add("inspected");
@@ -488,7 +489,16 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
         buttonCache.set(p.id,button);markers.append(button);
       }
       if(route){
-        button.style.left=sx+"px";button.style.top=sy+"px";
+        // Separate nearby labels, keeping a short leader anchored to the actual coordinate.
+        let dx=0,dy=0;
+        for(let k=1;k<=120 && placed.some(v=>Math.hypot(v.sx-sx-dx,v.sy-sy-dy)<37);k++){
+          const angle=k*2.39996,r=8*Math.sqrt(k);
+          dx=Math.cos(angle)*r;dy=Math.sin(angle)*r;
+        }
+        placed.push({sx:sx+dx,sy:sy+dy});
+        button.style.left=(sx+dx)+"px";button.style.top=(sy+dy)+"px";
+        button.style.setProperty("--leader",Math.hypot(dx,dy)+"px");
+        button.style.setProperty("--angle",Math.atan2(-dy,-dx)+"rad");
         button.textContent=routeIds.get(p.id);
         const active=routeIds.get(p.id)===activeRouteStop+1 && activeRouteStop!==null;
         button.classList.toggle("active",active);
@@ -497,6 +507,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
         else button.removeAttribute("aria-current");
       }
       else {
+        button.classList.toggle("located",likedFocus?.location && likedFocus.place.id===p.id);
         hitPositions.set(p.id,{x:sx,y:sy,worldX:x,worldY:y,size,radius:Math.max(22,size/2)});
         button.style.transform="translate3d("+sx+"px,"+sy+"px,0)";
         const art=button.firstElementChild;
@@ -512,12 +523,13 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     activeRouteStop=Number.isInteger(index) && index>=0 && index<route?.length?index:null;
     schedule();
   }
-  function setRoute(stops) {
+  function setRoute(stops, {areaPreview=false}={}) {
+    viewportWidth=surface.clientWidth;viewportHeight=surface.clientHeight;
     motion=null;
     if(!saved) saved={...camera};
     route=stops;activeRouteStop=null;clearPins();
     sampleRoute=!!stickers && stops.map(p=>p.id).join(",")==="square,island,highline";
-    setRouteGeometry(stops.length>1 && !sampleRoute?{type:"LineString",coordinates:stops.map(p=>[p.longitude,p.latitude])}:null,"preview");
+    setRouteGeometry(stops.length>1 && !sampleRoute && !areaPreview?{type:"LineString",coordinates:stops.map(p=>[p.longitude,p.latitude])}:null,"preview");
     if(!stops.length){schedule();return;}
     if(sampleRoute){camera={x:250.4,y:398.8,z:2.5};routeOverviewZoom=camera.z;schedule();return;}
     const coords=stops.map(project);
@@ -525,7 +537,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
     const availableHeight=viewportHeight-routeFooter;
     const span=Math.min(viewportHeight*.35,availableHeight*.5);
-    camera.z=clamp(Math.min(viewportWidth*.51/Math.max(1,right-left),span/Math.max(1,bottom-top))/fit(),1,18);
+    camera.z=clamp(Math.min(viewportWidth*.51/Math.max(1,right-left),span/Math.max(1,bottom-top))/fit(),1,128);
     camera.x=(left+right)/2;
     camera.y=(top+bottom)/2+Math.max(routeFooter/2,viewportHeight*.075)/scale();
     routeOverviewZoom = camera.z;
@@ -533,7 +545,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   }
   function reset(){likedFocus=null;glide(city(),260,"reset");}
   surface.addEventListener("pointerdown",e=>{
-    if(e.button!==0 || pointers.size>=2)return;
+    if(e.target.closest(".route-dot") || e.button!==0 || pointers.size>=2)return;
     motion=null;tapPlace=null;
     if(!pointers.size){dragged=false;gestureBounds=surface.getBoundingClientRect();}
     const xy=local(e);pointers.set(e.pointerId,{xy,origin:xy,target:e.target,time:e.timeStamp,vx:0,vy:0});
@@ -637,13 +649,18 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     if(!fromLikes)companions.push(...(nearbyHidden.get(id) || []));
     return {origin:pin?[pin.x,pin.y]:null,size:pin?.size,companions};
   }
+  function locateLikedPlace(place){
+    const [x,y]=placePoint(place),z=Math.max(16,allPlacesGrid.revealZoom(place));
+    likedFocus={place,z,location:true};glide({x,y,z},310,"locate");
+  }
+  function clearLikedLocation(){likedFocus=null;schedule();}
   function finishInspection(){
     if(!browseCamera)return;
     buttonCache.get(inspectedId)?.classList.remove("inspected");inspectedId=null;inspectedPin=null;inspectionTip=null;
     glide(browseCamera,190,"restore");browseCamera=null;
   }
   return {
-    reset,filterCategories,refreshControls,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
+    reset,filterCategories,refreshControls,inspect,finishInspection,locateLikedPlace,clearLikedLocation,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
     motion=null;
     activeRouteStop=null;
     setRouteGeometry(null,"preview");

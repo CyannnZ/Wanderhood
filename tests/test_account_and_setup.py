@@ -26,12 +26,12 @@ class ExplorerTests(unittest.TestCase):
         self.addCleanup(self.thread.join)
         self.addCleanup(self.server.shutdown)
 
-    def request(self, endpoint, body=None, cookies=None):
+    def request(self, endpoint, body=None, cookies=None, method=None):
         connection = HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         try:
             headers = {"Content-Type": "application/json", "Cookie": "; ".join(
                 f"{name}={value}" for name, value in (cookies or {}).items())}
-            connection.request("GET" if body is None else "POST", "/api/v1/" + endpoint,
+            connection.request(method or ("GET" if body is None else "POST"), "/api/v1/" + endpoint,
                                json.dumps(body) if body is not None else None, headers)
             response = connection.getresponse()
             jar = SimpleCookie()
@@ -64,3 +64,21 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(self.request("auth/reset", changed, {"wanderhood_recovery": second["wanderhood_recovery"]})[0], 200)
         self.assertEqual(self.request("me", cookies=second)[0], 401)
         self.assertEqual(self.request("auth/login", changed)[0], 200)
+
+    def test_edit_trip_in_place_and_keep_memories_private(self):
+        form = {"name": "Trip editor", "email": "owner@example.org", "password": "first"}
+        _, _, owner = self.request("auth/signup", form)
+        _, _, other = self.request("auth/signup", dict(form, email="other@example.org"))
+        ids = [p["id"] for p in self.request("map/markers")[1]]
+        trip = {"id": "weekend", "name": "Weekend", "stops": ids[:2]}
+        self.assertLess(self.request("me/trips", trip, owner)[0], 300)
+        revised = dict(trip, stops=[ids[2], ids[1]], orderConfirmed=True)
+        self.assertEqual(self.request("me/trips", revised, owner)[0], 409)
+        self.assertEqual(self.request("me/trips/weekend", revised, other, "PUT")[0], 404)
+        status, notebook, _ = self.request("me/trips/weekend", revised, owner, "PUT")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(notebook["trips"]), 1)
+        saved = self.request("me/trips/weekend", cookies=owner)[1]
+        self.assertTrue(saved["orderConfirmed"])
+        self.assertEqual((saved["id"], saved["stops"]), ("weekend", revised["stops"]))
+        self.assertEqual({m["place"] for m in notebook["memories"]}, set(ids[:3]))

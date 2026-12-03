@@ -83,7 +83,7 @@
   }
   let companions=[],choosingPlace=false;
   const map=window.createCityMap({places,stickers:demo?preview.stickers:null,tileUrl:config.tileUrl,mapImageUrl:config.mapImageUrl,
-    onViewport:viewportCredit,onTileError:()=>notify("Online map could not be loaded."),onPlace:id=>openPlace(id,"map")});
+    onViewport:viewportCredit,onTileError:()=>notify("Online map could not be loaded."),onPlace:id=>view==="like-map" ? openRouteCard(id,document.querySelector('#markers [data-place="'+CSS.escape(id)+'"]')) : openPlace(id,"map")});
   const filterToggle=document.querySelector('[data-act="toggle-filter"]');
   const filters=document.querySelector("#place-filters");
   const categoryList=filters.querySelector(".category-list");
@@ -171,8 +171,113 @@
   }
   if(config.attribution)document.querySelector(".credit small").textContent=config.attribution;
   let view="home",user=null,book=null,detail=null,flipped=false,reviewId=null,activeTrip=null;
-  let selected=[],draft=null,sortIndex=null,pending=null,formState={},busy=false;
-  let likeQuery="";
+  let selected=[],draft=null,pending=null,formState={},busy=false;
+  let likeQuery="",addingLikes=null,likeMapPlace=null,likeScroll=0;
+  let areas=null,currentArea=null,planSource="like",areaLoadFailed=false;
+  async function openAreas(){
+    if(!areas){
+      try{
+        const res=await fetch("walk-areas.json");
+        if(!res.ok)throw Error();
+        areas=(await res.json()).map(a=>({...a,placeIds:a.placeIds.filter(id=>byId.has(id))})).filter(a=>a.placeIds.length>=2);
+        areaLoadFailed=false;
+      }catch{areaLoadFailed=true;}
+    }
+    show("areas");
+  }
+  function straightDistance(first,second){
+    const rad=Math.PI/180;
+    const a=Math.sin((second.latitude-first.latitude)*rad/2)**2+
+      Math.cos(first.latitude*rad)*Math.cos(second.latitude*rad)*Math.sin((second.longitude-first.longitude)*rad/2)**2;
+    return Math.round(12742018*Math.asin(Math.min(1,Math.sqrt(a)))/10)*10;
+  }
+  const outing=window.createOutingEditor({get,h,safeImage,straightDistance,mapImageUrl:config.mapImageUrl,loadRoute:ids=>api?walking(ids):null});
+  let cardReturn=null,cardTrigger=null,cardDialog=null,closingCard=false,editingVersion=0;
+  function fillRouteCard(){
+    cardDialog.innerHTML=detailCard();
+    measureCard();
+    cardDialog.querySelector(flipped?".face.back":".face.front").focus({preventScroll:true});
+  }
+  function openRouteCard(id,trigger){
+    if(cardDialog || !get(id))return;
+    editingVersion++;cardReturn=view;cardTrigger=trigger;detail=id;flipped=false;choosingPlace=false;companions=[get(id)];
+    const rect=trigger?.getBoundingClientRect();
+    const dialog=document.createElement("dialog");
+    cardDialog=dialog;dialog.className="outing-card-overlay";dialog.setAttribute("aria-label",get(id).name);
+    screen.append(dialog);dialog.showModal();fillRouteCard();
+    let opening;
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const card=dialog.querySelector(".postcard"),end=card.getBoundingClientRect();
+      const dx=rect?rect.left+rect.width/2-end.left-end.width/2:0;
+      const dy=rect?rect.top+rect.height/2-end.top-end.height/2:12;
+      opening=card.animate([{translate:dx+"px "+dy+"px",scale:.22,opacity:.25},{translate:"0 0",scale:1,opacity:1}],{duration:270,easing:"cubic-bezier(.2,.75,.25,1)"});
+    }
+    dialog.addEventListener("cancel",e=>{e.preventDefault();closeRouteCard();});
+    detailRequest?.abort();
+    if(api){
+      const controller=new AbortController();detailRequest=controller;
+      Promise.all([api.place(id,controller.signal),opening?.finished.catch(()=>{})]).then(([row])=>{
+        if(cardDialog!==dialog || closingCard || controller.signal.aborted)return;
+        Object.assign(get(id),normalize(row));fillRouteCard();
+      }).catch(err=>{if(err.name!=="AbortError" && cardDialog===dialog)dialog.setAttribute("aria-description","Full details unavailable.");});
+    }
+  }
+  async function closeRouteCard(){
+    if(closingCard || !cardDialog)return;
+    closingCard=true;detailRequest?.abort();
+    const dialog=cardDialog,card=dialog.querySelector(".postcard");
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      await card.animate([{scale:1,opacity:1},{scale:.86,opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"}).finished.catch(()=>{});
+    dialog.close();dialog.remove();cardDialog=null;cardReturn=null;closingCard=false;
+    if(cardTrigger?.isConnected)cardTrigger.focus({preventScroll:true});
+    cardTrigger=null;
+  }
+  function resumeFavoriteCard(){
+    if(!cardReturn){show("detail");return;}
+    const target=cardReturn,id=detail;show(target);
+    openRouteCard(id,phone.querySelector('[data-act="stop-card"][data-id="'+CSS.escape(id)+'"]'));
+  }
+  const routes=new Map();
+  async function walking(ids,signal){
+    const key=JSON.stringify(ids);
+    if(routes.has(key))return routes.get(key);
+    const result=await api.route(ids,signal);
+    if(result.kind==="walking"){if(routes.size>=64)routes.delete(routes.keys().next().value);routes.set(key,result);}
+    return result;
+  }
+  let pendingOrder=Promise.resolve();
+  function checkOrder(){
+    pendingOrder=optimize().catch(()=>{}); // Keep the current draft if routing is unavailable.
+  }
+  async function optimize(){
+    if(!api || config.routing!=="google" || draft.stops.length<3)return;
+    const version=editingVersion,ids=draft.stops.slice(),candidate=outing.candidate(ids);
+    const trials=[ids,candidate,[...candidate].reverse()];
+    if(ids.length===3)for(const first of ids)for(const last of ids)if(first!==last)
+      trials.push([first,ids.find(id=>id!==first && id!==last),last]);
+    const orders=new Map(trials.map(o=>[JSON.stringify(o),o]));
+    let best=ids,shortest=Infinity;
+    for(const order of orders.values()){
+      if(editingVersion!==version || view!=="planning")return;
+      const route=await walking(order,AbortSignal.timeout(6000));
+      if(route.kind!=="walking" || !Number.isFinite(route.distanceMeters))return;
+      if(route.distanceMeters<shortest){shortest=route.distanceMeters;best=order;}
+    }
+    if(version===editingVersion && view==="planning" && best.some((id,i)=>id!==ids[i])){
+      draft.stops=best.slice();show("planning");
+    }
+  }
+  function makeDraft(ids,name){
+    const stops=[...new Set(ids)].filter(get);
+    if(!stops.length){notify("Select at least one place to plan a trip.");return;}
+    if(api && stops.length>27){notify("Choose up to 27 stops for this route.");return;}
+    const id=crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
+    return {id,name:name || get(stops[0]).name+(stops.length>1?" walk":""),stops};
+  }
+  function beginPlan(ids,source,name){
+    draft=makeDraft(ids,name);if(!draft)return;
+    planSource=source;show("planning");if(source==="like")checkOrder();
+  }
   let routeRequest,routeTimer,routeState="";
   let walkingStop=null;
   const titles={like:"Like",trip:"Trip",memory:"Memory"};
@@ -181,18 +286,20 @@
   const msg=err=>err?.message || "Something went wrong. Please try again.";
   function renderScreen(){
     screen.innerHTML=render();
+    if(view==="areas")outing.mountGuide(screen);
+    if(view==="planning")outing.mountStops(screen,moveStop,()=>{editingVersion++;});
     if(view==="like" && likeQuery)filterLikes(likeQuery);
     map.watchRouteSheet(screen.querySelector(".route-sheet"));
     if(view==="detail")measureCard();
   }
   function show(next){
-    clearTimeout(routeTimer);routeRequest?.abort();routeState="";
+    editingVersion++;pendingOrder=Promise.resolve();clearTimeout(routeTimer);routeRequest?.abort();routeState="";
     if(next!=="home")showFilters(false);
-    if(next!=="like" && next!=="planning")likeQuery="";
+    if(!["like","like-map","planning"].includes(next))likeQuery="";
     if(["go","planning"].includes(view)&&!["go","planning"].includes(next))map.leaveRoute();
     if(inspection && next==="home"){map.finishInspection();inspection=null;}
     view=next;phone.dataset.view=view;
-    document.querySelector("#map").inert=!["home","go","planning"].includes(view);
+    document.querySelector("#map").inert=!["home","like-map","go","planning"].includes(view);
     document.querySelector("#home-controls").inert=view!=="home";
     renderScreen();
     if(view==="planning" || view==="go"){
@@ -202,11 +309,11 @@
       map.setSketch(t.drawing?.coordinates || []);
       if(api && t.stops.length>1){
         routeState=config.routing==="google"?"Finding walking route…":"Stop connection · preview";
-        screen.querySelector(".route-state").textContent=routeState;
+        const status=screen.querySelector(".route-state");if(status)status.textContent=routeState;
         const controller=new AbortController();routeRequest=controller;
         routeTimer=setTimeout(async()=>{
           try{
-            const result=await api.route(t.stops,controller.signal);
+            const result=await walking(t.stops,controller.signal);
             if(controller.signal.aborted)return;
             map.setRouteGeometry(result.geometry,result.kind);
             routeState=result.kind==="walking"
@@ -216,7 +323,7 @@
             if(controller.signal.aborted)return;
             routeState="Walking route unavailable · showing stop connection";
           }
-          screen.querySelector(".route-state").textContent=routeState;
+          const status=screen.querySelector(".route-state");if(status)status.textContent=routeState;
         },220);
       }
     }
@@ -273,12 +380,19 @@
       <div class="face back" tabindex="${flipped?0:-1}" data-act="flip" role="group" aria-label="Show cover" aria-hidden="${!flipped}"><h2 class="place-name">${h(p.name)}</h2><p class="address">${h(p.address)}</p>${rating(p)}<p class="story">${h(p.description || "Waiting to explore")}${p.credits.length?`<br>Photo · ${h(p.credits.join(", "))}`:""}${p.licensedPhoto?` · <a href="${safeLink(p.licensedPhoto.sourceUrl)}" target="_blank" rel="noopener noreferrer">source</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>${p.licensedPhoto.license.includes("resized")?" · resized":""}`:""}</p><button class="more" data-act="more" aria-expanded="false" hidden>See more</button>${photos.length?`<div class="gallery" role="region" aria-label="Place photos" tabindex="0">${photos.map((src,i)=>`<img draggable="false" alt="${h(p.name)}, photo ${i+1}" src="${safeImage(src)}">`).join("")}</div>`:""}${title("back")}</div></article></div>`;
   }
   function likedCards(){
-    return book.likes.map(get).filter(Boolean).map(p=>`<div class="like-card" data-id="${h(p.id)}">
+    const inTrip=new Set(addingLikes ? draft.stops : []);
+    let ids=book.likes;
+    if(addingLikes){
+      const liked=new Set(ids);
+      ids=[...draft.stops.filter(id=>liked.has(id)),...ids.filter(id=>!inTrip.has(id))];
+    }
+    const checked=new Set(addingLikes ? [...inTrip,...addingLikes] : selected);
+    return ids.map(get).filter(Boolean).map(p=>`<div class="like-card" data-id="${h(p.id)}">
       <button type="button" class="panel like-open" data-act="open-like" data-id="${h(p.id)}">
         ${p.photo?`<img class="thumb" alt="" src="${safeImage(p.photo)}">`:'<span class="thumb"></span>'}
         <span class="like-body"><span>${h(p.name)}</span><small>${h(p.address)}</small><span class="note">${h(p.tagline)}</span></span>
       </button>
-      <button type="button" class="check" data-act="select" data-id="${h(p.id)}" aria-label="Select ${h(p.name)} for trip" aria-pressed="${selected.includes(p.id)}"></button>
+      <button type="button" class="check" data-act="select" data-id="${h(p.id)}" aria-label="${inTrip.has(p.id)?h(p.name)+" is already in this trip":"Select "+h(p.name)+" for trip"}" ${inTrip.has(p.id)?"disabled":""} aria-pressed="${checked.has(p.id)}"></button>
     </div>`).join("")||'<p class="empty">Tap the heart on a place to save it here.</p>';
   }
   function summary(t){return `${t.stops.length} ${t.stops.length===1?"stop":"stops"} &nbsp;·&nbsp; Walking${t.distance?" &nbsp;·&nbsp; "+h(t.distance):""}`;}
@@ -329,7 +443,7 @@
         ${likes?likedCards():view==="trip"?tripCards():memoryCards()}
         ${likes?'<p class="empty no-matches" role="status" hidden>No matching places.</p>':""}
       </div>
-      ${likes?'<button class="pill plan-button" data-act="plan">Plan</button>':""}
+      ${likes?`<button class="pill plan-button" data-act="${addingLikes?"add-liked":"plan"}" ${addingLikes&&!addingLikes.length?"disabled":""}>${addingLikes?"Add":"Plan"}</button>`:""}
     </div>`;
   }
   function walkingMapLink(stops,current){
@@ -363,6 +477,7 @@
   }
   function itinerary(){
     const planning=view==="planning",t=planning?draft:activeTrip;
+    if(planning)return outing.editor(t,backButton,routeState)+`<small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small>`;
     if(!planning && walkingStop!==null){
       const place=get(t.stops[walkingStop]);
       const link=walkingMapLink(t.stops,walkingStop);
@@ -372,13 +487,11 @@
         <a class="walking-link" href="${h(link.href)}" target="_blank" rel="noopener noreferrer">${h(link.label)} ↗</a>
         <div class="walk-controls">${walkingStop?'<button data-act="previous-stop">Previous stop</button>':""}<button data-act="arrived">${last?"Finish walk":"Arrived · Next stop"}</button></div></section>`;
     }
-    return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small><section class="route-sheet glass"><header><h1>${h(t.name)}</h1><p class="summary">${summary(t)}<span class="route-state" aria-live="polite">${h(routeState)}</span></p></header><div class="stop-list">${t.stops.map((id,i)=>{
-      const text=`<span>${i+1}</span> ${h(get(id)?.name)}`;
-      return planning?`<button class="stop sortable" data-act="sort" data-index="${i}" draggable="true" aria-label="Reorder ${h(get(id)?.name)}" aria-pressed="${sortIndex===i}">${text}</button>`:`<p class="stop">${text}</p>`;
-    }).join("")}</div>${planning&&sortIndex!==null?`<div class="reorder"><button data-act="up" ${sortIndex===0?"disabled":""}>Move up</button><button data-act="down" ${sortIndex===t.stops.length-1?"disabled":""}>Move down</button></div>`:""}
-      <div class="route-actions"><button class="pill" data-act="${planning?"add-trip":"start"}">${planning?"Add to trip":"Start"}</button></div></section>`;
+    return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small><section class="route-sheet glass"><header><h1>${h(t.name)}</h1><p class="summary">${summary(t)}<span class="route-state" aria-live="polite">${h(routeState)}</span></p></header>${outing.stopList(t.stops)}<div class="route-actions"><button class="link" data-act="edit-trip">Plan</button><button class="pill" data-act="start">Start</button></div></section>`;
   }
   function render(){
+    if(view==="like-map")return `<div class="route-back like-map-heading">${backButton}<span>${h(get(likeMapPlace).name)}</span></div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small>`;
+    if(view==="areas")return outing.guide(areas,areaLoadFailed,backButton);
     if(authViews.includes(view))return auth();
     if(view==="detail")return detailCard();
     if(view==="side")return side();
@@ -414,6 +527,7 @@
   const cardTextMeasure=document.createElement("canvas").getContext("2d");
   document.fonts.addEventListener("loadingdone",measureCard);
   function rerender(){
+    if(cardDialog){fillRouteCard();return;}
     const scroll=screen.querySelector(".cards")?.scrollTop;
     renderScreen();
     map.setActiveRouteStop(view==="go"?walkingStop:null);
@@ -423,14 +537,14 @@
     const card=screen.querySelector(".postcard");
     if(card && card.offsetWidth!==cardWidth(phone.clientWidth,phone.clientHeight))rerender();
   }).observe(phone);
-  function gate(action){pending=action;formState={};show("login");}
+  function gate(action){if(cardDialog){detailRequest?.abort();cardDialog.close();cardDialog.remove();cardDialog=null;}pending=action;formState={};show("login");}
   async function update(change,remote){
     if(api){
       try{book=await remote();}
       catch(err){
         if(err.status===401){
           user=null;book=null;
-          gate(view==="detail"?"favorite":"menu");
+          gate(cardDialog||view==="detail"?"favorite":view==="planning"?"save-plan":view==="areas"?"save-area":"menu");
         }
         throw err;
       }
@@ -438,29 +552,66 @@
     }
     const next=structuredClone(book);change(next);await account.save(next);book=next;
   }
+  function savedArea(a){
+    return book?.trips.find(t=>t.id==="walk-"+a.id) || book?.trips.find(t=>
+      t.name===a.name && t.stops.length===a.placeIds.length && a.placeIds.every(id=>t.stops.includes(id)));
+  }
+  function editSavedTrip(trip){
+    activeTrip=trip;walkingStop=null;draft=structuredClone(trip);planSource="trip";show("planning");
+    if(!draft.orderConfirmed)checkOrder();
+  }
+  async function storeTrip(trip,replace=false){
+        trip={...trip,orderConfirmed:true};
+        await update(b=>{
+          if(replace){
+            const index=b.trips.findIndex(t=>t.id===trip.id);
+            if(index<0)throw Error("Trip unavailable.");
+            b.trips[index]=structuredClone(trip);
+          }else b.trips.unshift(structuredClone(trip));
+          const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+          for(const place of trip.stops)if(!b.memories.some(m=>m.place===place))b.memories.push({place,date});
+        },()=>replace?account.updateTrip(trip):account.trip(trip));
+  }
+  async function saveArea(a){
+    if(!a)return;
+    currentArea=a;
+    if(!user){gate("save-area");return;}
+    let trip=savedArea(a);
+    if(!trip){
+      trip=makeDraft(a.placeIds,a.name);if(!trip)return;
+      trip.id="walk-"+a.id;
+      await storeTrip(trip);trip=savedArea(a);
+    }
+    editSavedTrip(trip);
+  }
   async function favorite(){
     if(!user){gate("favorite");return;}
     await update(b=>{if(b.likes.includes(detail))b.likes=b.likes.filter(id=>id!==detail);else b.likes.push(detail);},()=>account.like(detail,!book.likes.includes(detail)));
-    show("detail");
+    if(cardDialog)fillRouteCard();else show("detail");
   }
   function back(){
+    if(cardDialog){void closeRouteCard();return;}
     if(view==="home")return;
+    if(view==="like-map"){
+      map.clearLikedLocation();show("like");
+      screen.querySelector(".cards").scrollTop=likeScroll;
+      screen.querySelector('[data-act="open-like"][data-id="'+CSS.escape(likeMapPlace)+'"]')?.focus({preventScroll:true});
+      return;
+    }
     if(view==="detail"&&choosingPlace){choosingPlace=false;rerender();screen.querySelector(".other-places")?.focus();return;}
-    if(view==="planning"){sortIndex=null;show("like");}
+    if(view==="like" && addingLikes){addingLikes=null;likeQuery="";show("planning");return;}
+    if(view==="planning"){show(planSource==="area"?"areas":planSource==="trip"?"go":"like");}
+    else if(view==="area")show("areas");
     else if(view==="go" && walkingStop!==null){walkingStop=null;show("go");}
     else if(view==="go")show("trip");
     else if(titles[view]){reviewId=null;show("side");}
-    else if(authViews.includes(view)){const target=user?"side":pending==="favorite"?"detail":"home";pending=null;formState={};show(target);}
+    else if(authViews.includes(view)){const target=user?"side":pending==="favorite"?"detail":["save-plan","pick-liked"].includes(pending)?"planning":pending==="save-area"?"areas":"home";pending=null;formState={};if(target==="detail" && cardReturn)resumeFavoriteCard();else show(target);}
     else show("home");
   }
   function moveStop(from,to){
     if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=draft.stops.length||to>=draft.stops.length)return;
-    const [id]=draft.stops.splice(from,1);draft.stops.splice(to,0,id);sortIndex=null;show("planning");
+    const [id]=draft.stops.splice(from,1);draft.stops.splice(to,0,id);show("planning");
   }
-  let draggingStop=null;
-  screen.addEventListener("dragstart",e=>{const row=e.target.closest(".sortable");if(row){draggingStop=Number(row.dataset.index);e.dataTransfer.setData("text/plain",String(draggingStop));}});
-  screen.addEventListener("dragover",e=>{if(e.target.closest(".sortable"))e.preventDefault();});
-  screen.addEventListener("drop",e=>{const row=e.target.closest(".sortable");if(row&&draggingStop!=null){e.preventDefault();moveStop(draggingStop,Number(row.dataset.index));}draggingStop=null;});
   let galleryDrag=null;
   screen.addEventListener("pointerdown",e=>{
     const gallery=e.target.closest(".gallery");
@@ -495,6 +646,19 @@
   async function act(button,e){
     const action=button.dataset.act,id=button.dataset.id;
     switch(action){
+      case "areas":await openAreas();break;
+      case "save-area":await saveArea(areas.find(a=>a.id===id));break;
+      case "stop-card":openRouteCard(id,button);break;
+      case "pick-stop":
+        if(!user){gate("pick-liked");break;}
+        addingLikes=[];likeQuery="";show("like");break;
+      case "add-liked":{
+        if(!addingLikes?.length)break;
+        const stops=[...new Set([...draft.stops,...addingLikes])];
+        if(stops.length>27){notify("Choose up to 27 stops.");break;}
+        draft.stops=stops;addingLikes=null;likeQuery="";show("planning");checkOrder();break;
+      }
+      case "remove-stop":if(draft.stops.length>1){draft.stops=draft.stops.filter(v=>v!==id);show("planning");}break;
       case "toggle-filter":showFilters(filters.hidden);break;
       case "filter-category":toggleCategory(button);break;
       case "reset-view":map.reset();break;
@@ -502,7 +666,10 @@
       case "dismiss":if(!e.target.closest(".postcard,.location-list"))back();break;
       case "other-places":choosingPlace=true;rerender();screen.querySelector('[data-act="close-places"]').focus();break;
       case "close-places":back();break;
-      case "open-like":openPlace(id,"like");screen.querySelector(".face.front").focus({preventScroll:true});break;
+      case "open-like":
+        likeScroll=screen.querySelector(".cards").scrollTop;likeMapPlace=id;
+        show("like-map");map.locateLikedPlace(get(id));
+        document.querySelector("#map").focus({preventScroll:true});break;
       case "open-neighbor":openPlace(id,"neighbor");screen.querySelector(".face.front").focus();break;
       case "flip":if(!e.target.closest(".gallery,.back.expanded,a[href]"))flip();break;
       case "more":{const expanded=button.closest(".back").classList.toggle("expanded");button.textContent=expanded?"See less":"See more";button.setAttribute("aria-expanded",String(expanded));if(!expanded)measureCard();break;}
@@ -517,21 +684,29 @@
       case "profile":{const open=button.getAttribute("aria-expanded")!=="true";for(const item of screen.querySelectorAll(".signout"))item.hidden=!open;button.setAttribute("aria-expanded",String(open));break;}
       case "change-password":formState={email:user.email};show("reset");break;
       case "logout":await account.logout();user=null;book=null;selected=[];detail=null;draft=null;activeTrip=null;show("home");break;
-      case "select":selected=selected.includes(id)?selected.filter(v=>v!==id):[...selected,id];button.setAttribute("aria-pressed",String(selected.includes(id)));break;
-      case "plan":
-        if(!selected.length){notify("Select at least one place to plan a trip.");break;}
-        if(api && selected.length>27){notify("Choose up to 27 stops for this route.");break;}
-        const tripId=crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
-        draft={id:tripId,name:selected.length===1?get(selected[0]).name:get(selected[0]).name+" walk",stops:[...selected]};sortIndex=null;show("planning");break;
-      case "sort":{const i=Number(button.dataset.index);if(sortIndex!=null&&sortIndex!==i)moveStop(sortIndex,i);else{sortIndex=sortIndex===i?null:i;rerender();}break;}
-      case "up":case "down":moveStop(sortIndex,sortIndex+(action==="up"?-1:1));break;
+      case "select":
+        if(addingLikes){
+          if(draft.stops.includes(id))break;
+          addingLikes=addingLikes.includes(id)?addingLikes.filter(v=>v!==id):[...addingLikes,id];
+          button.setAttribute("aria-pressed",String(addingLikes.includes(id)));
+          screen.querySelector('[data-act="add-liked"]').disabled=!addingLikes.length;break;
+        }
+        selected=selected.includes(id)?selected.filter(v=>v!==id):[...selected,id];button.setAttribute("aria-pressed",String(selected.includes(id)));break;
+      case "plan":beginPlan(selected,"like");break;
+      case "edit-trip":
+        editSavedTrip(activeTrip);
+        break;
       case "add-trip":{
-        await update(b=>{
-          b.trips.unshift(structuredClone(draft));
-          const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
-          for(const place of draft.stops)if(!b.memories.some(m=>m.place===place))b.memories.push({place,date});
-        },()=>account.trip(draft));
-        selected=[];sortIndex=null;show("trip");break;
+        const current=draft;
+        await pendingOrder;
+        if(view!=="planning"||current!==draft)break;
+        if(!user){gate("save-plan");break;}
+        const replace=planSource==="trip";
+        await storeTrip(draft,replace);
+        selected=[];
+        if(replace){activeTrip=book.trips.find(t=>t.id===draft.id);walkingStop=null;show("go");}
+        else show("trip");
+        break;
       }
       case "open-trip":activeTrip=api?await account.getTrip(id):book.trips.find(t=>t.id===id);if(activeTrip?.stops.every(get))show("go");else notify("Some stops are unavailable in the current catalog.");break;
       case "start":walkingStop=0;clearTimeout(routeTimer);routeRequest?.abort();rerender();break;
@@ -571,9 +746,12 @@
       await restoreNotebookPlaces(book);
       const intent=pending;pending=null;formState={};
       if(intent==="favorite"){
-        show("detail");
+        resumeFavoriteCard();
         if(!book.likes.includes(detail))await favorite();
-      }else show("side");
+      }else if(intent==="save-area"){await saveArea(currentArea);
+      }else if(intent==="pick-liked"){addingLikes=[];likeQuery="";show("like");
+      }else if(intent==="save-plan"){show("planning");await act({dataset:{act:"add-trip"}});}
+      else show("side");
     }catch(err){
       const error=form.querySelector(".form-error");
       if(error&&form.isConnected){error.textContent=msg(err);error.hidden=false;}else notify(msg(err));
@@ -606,4 +784,5 @@
     }catch{notify("Your session could not be restored.");}finally{phone.inert=false;}
   }
   show("home");
+  if(new URLSearchParams(location.search).get("view")==="walks")await openAreas();
 })();

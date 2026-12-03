@@ -1,0 +1,146 @@
+[
+  {
+    "candidate": "380adf29495b",
+    "id": "harlem-125th",
+    "name": "Harlem around 125th Street",
+    "summary": "Visit the Studio Museum, neighborhood galleries and a monument around 125th Street.",
+    "placeIds": [
+      "ChIJ_ShwXw32wokRQJpaKAIcCOo",
+      "ChIJG5B4qRL2wokRfgxAthsmL9E",
+      "ChIJF0IREQD3wokRc3OTXmCXxpc",
+      "ChIJ61wwlxL2wokRqW--JKXsvyQ",
+      "ChIJPabWkBL2wokR2NKd-7a6W4o"
+    ]
+  },
+  {
+    "candidate": "9b06b9e3c75c",
+    "id": "industry-city",
+    "name": "Industry City courtyards",
+    "summary": "Step between shared courtyards and galleries around 35th and 36th Streets.",
+    "placeIds": [
+      "ChIJB_6dADhbwokRDIm40nE4MRg",
+      "ChIJFbrmcb9awokRpoKfm3nH8wU",
+      "ChIJNwg-C-dYwokR7pFow7mu9cc",
+      "ChIJSze-tllawokRjBm8RCQ-kZs",
+      "ChIJc7D4gb9awokR4JYIgyeldrc"
+    ]
+  },
+  {
+    "candidate": "cb2f049ebdbf",
+    "id": "hunters-point",
+    "name": "Hunters Point gardens",
+    "summary": "Explore a neighborhood park and community garden, then follow Vernon Boulevard toward a gallery.",
+    "placeIds": [
+      "ChIJVVWVmyNZwokR4LhQpY99AVU",
+      "ChIJkezZCiNZwokRGLpM9FKw6wc",
+      "ChIJH3a6eyNZwokRyo7fxa42Cjs",
+      "ChIJq5GcXSNZwokR5A8B31Voc7A",
+      "ChIJqbe2DglZwokRMUwdcLNz6jM"
+    ]
+  },
+  {
+    "candidate": "25655daa8821",
+    "id": "city-island",
+    "name": "City Island Avenue",
+    "summary": "Browse galleries along City Island Avenue, with a pause at Hawkins Park.",
+    "placeIds": [
+      "ChIJBeRPj-ONwokRzAT7tiwOXEY",
+      "ChIJST6y5HiMwokRahMD8kynUmw",
+      "ChIJKb1L83iMwokR4FavDK6viMg",
+      "ChIJzfoHYHiMwokR0FMjAhfk8fM"
+    ]
+  },
+  {
+    "candidate": "b8ad963562de",
+    "id": "alice-austen",
+    "name": "Alice Austen waterfront",
+    "summary": "Explore the house, park and beach around the foot of Hylan Boulevard.",
+    "placeIds": [
+      "ChIJ-7kQDaVPwokROIH316_NDog",
+      "ChIJ59hppaVPwokRTb19z0TfIuY",
+      "ChIJ0Wp-qKVPwokROxaG4TRWKS0"
+    ]
+  },
+  {
+    "candidate": "3303e05ac3e2",
+    "id": "tudor-city",
+    "name": "Tudor City gardens",
+    "summary": "Explore the Ford Foundation atrium, Tudor City Greens and the East River overlook.",
+    "placeIds": [
+      "ChIJ3XCUlRxZwokRYbPuE3K9QlM",
+      "ChIJ68T3fABZwokRijJzBaUD-Fg",
+      "ChIJD8jZuRxZwokRGfLCZzEpjOk",
+      "ChIJgznbJABZwokRYQQuN-5igdM"
+    ]
+  },
+  {
+    "candidate": "3259e64096e8",
+    "id": "roosevelt-island",
+    "name": "Roosevelt Island Main Street",
+    "summary": "Pair the island gallery with Good Shepherd Plaza, Wildflower Hill and the Meditation Steps.",
+    "placeIds": [
+      "ChIJE_84XQBZwokRjWuBz6-Y2Xs",
+      "ChIJZ3bCKrVZwokRAFdBR4k33FU",
+      "ChIJddj0IsVYwokRYbMdIR1x__A",
+      "ChIJH2NghwhZwokRbsvJQimPHhc"
+    ]
+  },
+  {
+    "candidate": "dce107fba65c",
+    "id": "williamsburg",
+    "name": "Williamsburg around Metropolitan",
+    "summary": "Explore the City Reliquary, the Corn Patch and Brooklyn Art Haus around Metropolitan Avenue.",
+    "placeIds": [
+      "ChIJOas2UX5ZwokR-hvRWL32iO8",
+      "ChIJpXOgVF5ZwokRFR0sMBcAwXk",
+      "ChIJi_gUG19ZwokRVOVHajV6iTI",
+      "ChIJtUvuHk5ZwokR7UIwVtyV54g"
+    ]
+  },
+  {
+    "candidate": "a4971a7fd460",
+    "id": "albee-square",
+    "name": "Albee Square & Duffield Street",
+    "summary": "Visit Abolitionist Place and the Duffield Street Houses, then stop by Albee Square and its cinema.",
+    "placeIds": [
+      "ChIJNS_5bFlbwokRJS0bgITFTJg",
+      "ChIJMYuSfg5bwokRUIFM9Ns9VPI",
+      "ChIJ-zUUqkxawokRCGahpM8G8n4",
+      "ChIJowF5tExawokRl8hYYP9lzFI"
+    ]
+  },
+  {
+    "candidate": "1412ea1b696d",
+    "id": "queens-college",
+    "name": "Queens College arts walk",
+    "summary": "Explore the campus quad, the Godwin-Ternbach Museum and the performing arts venues.",
+    "placeIds": [
+      "ChIJc9_quQthwokRtSc_BGobkPs",
+      "ChIJhapqCl5gwokRdwBrLXFwAlQ",
+      "ChIJ7xOXkV1gwokRFPKVaJ-E2YQ",
+      "ChIJe87-TFxgwokRGUEyHZd8_c4"
+    ]
+  },
+  {
+    "candidate": "809b26b52948",
+    "id": "nybg",
+    "name": "Bronx botanical collections",
+    "summary": "Explore the rose garden, maples and ornamental conifers inside the New York Botanical Garden.",
+    "placeIds": [
+      "ChIJFwd1aGLzwokRKTxiwXI1Xa8",
+      "ChIJ____gGLzwokRwNf5Sy1qbAE",
+      "ChIJvaDXaZ30wokRJefokbTVSmg"
+    ]
+  },
+  {
+    "candidate": "28cb255909fe",
+    "id": "fort-wadsworth",
+    "name": "Fort Wadsworth overlooks",
+    "summary": "Visit the lookout and the grounds around Battery Weed and Fort Tompkins.",
+    "placeIds": [
+      "ChIJ51TsyQpPwokRBtMas67mQTY",
+      "ChIJl5dlVApPwokRA-YhBmx9VuM",
+      "ChIJw5xkFwBPwokRmZj6rY-81N4"
+    ]
+  }
+]

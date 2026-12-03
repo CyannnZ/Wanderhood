@@ -32,3 +32,7 @@ npx wrangler d1 execute wanderhood --remote --file .wrangler/park-staging/parks.
 Photo rows are inserted before approved place rows, so a partial SQL execution cannot publish a place without its cover. The site shows the photographer, original source link, CC BY-SA 4.0 license link, and the fact that images were resized. Do not re-run the SQL against an already populated D1 database; its inserts deliberately fail on duplicate IDs.
 
 The broader product uses Google Places API data, NYC Open Data borough boundaries, and the NYC Parks Properties Socrata API. These are three independent data sources joined in the data pipeline. This publication also uses Wikimedia Commons photo metadata and image files through an API, so there are four documented sources in the product. The third-source join for existing parks remains in the local catalog and is documented in [`parks-properties-join.md`](parks-properties-join.md); its 790 supporting-source records have not been copied to D1.
+
+## Verified publication · 2026-12-03
+
+The live Worker serves [Greenwood Playground](https://wanderhood.chenyan-zhao03.workers.dev/api/v1/places/parks-B130) and [Judge Moses Weinstein Playground](https://wanderhood.chenyan-zhao03.workers.dev/api/v1/places/parks-Q336). Each place returned HTTP 200, one photo with the author, source URL and license, and a null rating. Both cover and marker image endpoints returned HTTP 200 and JPEG content. The map marker endpoint returned one marker for each ID. D1 confirmed one photo row for each new place.

@@ -203,13 +203,26 @@
   async function openAreas(){
     if(!areas){
       try{
-        const res=await fetch("walk-areas.json");
+        const res=await fetch("walk-areas.json",{cache:"no-cache"});
         if(!res.ok)throw Error();
-        areas=(await res.json()).map(a=>({...a,placeIds:a.placeIds.filter(id=>byId.has(id))})).filter(a=>a.placeIds.length>=2);
+        const published=await res.json();
+        if(api && ["sqlite","d1"].includes(config.placeSource)){
+          // A partial map index must not silently shorten verified routes or drop cards.
+          if(!byId.size)throw Error("Place catalog unavailable");
+          const missing=[...new Set(published.flatMap(a=>a.placeIds))].filter(id=>!byId.has(id));
+          for(let i=0;i<missing.length;i+=8){
+            await Promise.all(missing.slice(i,i+8).map(async id=>{
+              const place=normalize(await api.place(id));
+              if(place.id!==id || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude))throw Error("Missing stop");
+              byId.set(id,place);
+            }));
+          }
+          areas=published;
+        }else areas=published.filter(a=>a.placeIds.every(id=>byId.has(id)));
         areaLoadFailed=false;
       }catch{areaLoadFailed=true;}
     }
-    show("areas");
+    outing.enterGuide(areas);show("areas");
   }
   function straightDistance(first,second){
     const rad=Math.PI/180;
@@ -829,5 +842,5 @@
     }catch{notify("Your session could not be restored.");}finally{phone.inert=false;}
   }
   show("home");
-  if(new URLSearchParams(location.search).get("view")==="walks")await openAreas();
+  if(["recommendations","walks"].includes(new URLSearchParams(location.search).get("view")))await openAreas();
 })();

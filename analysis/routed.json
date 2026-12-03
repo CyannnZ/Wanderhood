@@ -1,0 +1,3449 @@
+{
+  "cards": [
+    {
+      "candidate": "2174e8570a4a",
+      "id": "area-2174e8570a4a",
+      "name": "Around Brown Bears",
+      "summary": "Nearby stops include Astor Court and Tiger Mountain at Bronx Zoo.",
+      "placeIds": [
+        "ChIJVVWV6oT0wokR-NMso6qQJ_8",
+        "ChIJI2agK5v0wokRFxx3Kc1aCQk",
+        "ChIJi9JqUYP0wokRLhCVlxy0bgU",
+        "ChIJ68IjVIX0wokRi7HDpIOUrzA",
+        "ChIJXcW15YX0wokRFEvwb_S6Zac"
+      ],
+      "walkMeters": 815,
+      "legMeters": [
+        270,
+        157,
+        148,
+        239
+      ]
+    },
+    {
+      "candidate": "b3a75d305283",
+      "id": "area-b3a75d305283",
+      "name": "Around Bronx River Trail",
+      "summary": "Nearby stops include Los Heroicos Club Deportivo e Cultura and NYW&B Westchester Avenue Station.",
+      "placeIds": [
+        "ChIJe9hmFCH1wokRVwWMImulebs",
+        "ChIJU509pfn0wokR0XI1WHRtzMw",
+        "ChIJ7bPTCvn0wokROPKMzgI5kYg",
+        "ChIJ6Qg0N_n0wokRctu0TLzFcHw",
+        "ChIJAzpHHuL1wokR6lXq9QOlKZ8"
+      ],
+      "walkMeters": 450,
+      "legMeters": [
+        109,
+        172,
+        114,
+        56
+      ]
+    },
+    {
+      "candidate": "f1244f89a53a",
+      "id": "area-f1244f89a53a",
+      "name": "Around Home Gardening Center",
+      "summary": "Nearby stops include Rolex ET Clock and Reflecting Pool.",
+      "placeIds": [
+        "ChIJpWB7k8DzwokRuNgC83LVeCo",
+        "ChIJF-B6hnzzwokRmGhPTs02yA0",
+        "ChIJbyhV5nvzwokRrdt12tU6MOw",
+        "ChIJi6HCUUbzwokRxn1ZCQGzTlc",
+        "ChIJo0PzfW_zwokRtrQaDkHzcjg"
+      ],
+      "walkMeters": 1189,
+      "legMeters": [
+        5,
+        569,
+        266,
+        339
+      ]
+    },
+    {
+      "candidate": "d7161c82499a",
+      "id": "area-d7161c82499a",
+      "name": "Around Van Cortlandt Park Golf Course Parking Lot",
+      "summary": "Nearby stops include Algernon Sydney Sullivan Fountain and remains of Van Cortlandt Station (Putnam Railroad).",
+      "placeIds": [
+        "ChIJETF_JsDzwokR3vjHbOCGQAk",
+        "ChIJi4VRR6bzwokRjlerUo-zB3E",
+        "ChIJHdME2eXzwokRPOWk81PDmTg",
+        "ChIJ7-6rl4rzwokRtcRPpy86rQA",
+        "ChIJ4bIMCe7zwokRizffGD0qqIA"
+      ],
+      "walkMeters": 660,
+      "legMeters": [
+        180,
+        120,
+        137,
+        224
+      ]
+    },
+    {
+      "candidate": "10fe30dd4562",
+      "id": "area-10fe30dd4562",
+      "name": "Around The Bronx Rock Garden",
+      "summary": "Nearby stops include Bronx Music Hall and \"Fort Apache\" commissary (film).",
+      "placeIds": [
+        "ChIJnSaUflf0wokR0tx1CgSYv5M",
+        "ChIJjVaOMQD1wokRah-KDcqnCBg",
+        "ChIJtyZfn8r1wokRLdnHBqsAdnU",
+        "ChIJgfMUdyD1wokRtpLE1GfK7ec",
+        "ChIJF_7uMAD1wokRMuHAt4l2YVg"
+      ],
+      "walkMeters": 1057,
+      "legMeters": [
+        253,
+        150,
+        9,
+        646
+      ]
+    },
+    {
+      "candidate": "0c9831cf4f4e",
+      "id": "area-0c9831cf4f4e",
+      "name": "Around Van Cortlandt Park Parade Ground",
+      "summary": "Nearby stops include Memorial Grove and Van Cortlandt House Museum.",
+      "placeIds": [
+        "ChIJfTyEXQDzwokR9MJFmYzVK5I",
+        "ChIJH61K8pbzwokRrxXl5Wqc5IE",
+        "ChIJA6A1Da_zwokRDfZVDZogISM",
+        "ChIJLSpDaqvzwokRnFMtdiMp0QI"
+      ],
+      "walkMeters": 184,
+      "legMeters": [
+        28,
+        144,
+        12
+      ]
+    },
+    {
+      "candidate": "25655daa8821",
+      "id": "city-island",
+      "name": "City Island Avenue",
+      "summary": "Browse galleries along City Island Avenue, with a pause at Hawkins Park.",
+      "placeIds": [
+        "ChIJBeRPj-ONwokRzAT7tiwOXEY",
+        "ChIJST6y5HiMwokRahMD8kynUmw",
+        "ChIJKb1L83iMwokR4FavDK6viMg",
+        "ChIJzfoHYHiMwokR0FMjAhfk8fM"
+      ],
+      "walkMeters": 346,
+      "legMeters": [
+        147,
+        124,
+        76
+      ]
+    },
+    {
+      "candidate": "f085f2630f5d",
+      "id": "area-f085f2630f5d",
+      "name": "Around Oval Foundation Parkchester",
+      "summary": "Nearby stops include The Fountain at Metropolitan Oval and Bronx Unionport Parkchester Park.",
+      "placeIds": [
+        "ChIJM9ZCHvX1wokRkjbjO2VmFJA",
+        "ChIJDRme1rj0wokReqIvbJxnUtY",
+        "ChIJBwg6LL_0wokRafoEGX_Tkh4",
+        "ChIJjWZqlC71wokRjCchDnACPMs"
+      ],
+      "walkMeters": 120,
+      "legMeters": [
+        103,
+        10,
+        7
+      ]
+    },
+    {
+      "candidate": "3340b97f9674",
+      "id": "area-3340b97f9674",
+      "name": "Around Las Casitas Community Garden",
+      "summary": "Nearby stops include Nelson Avenue Graffiti Art Wall and Guason Stairs.",
+      "placeIds": [
+        "ChIJudyBhy_0wokRTKAFjJvSOdk",
+        "ChIJEVy09S_0wokRDK8PaOVI-0o",
+        "ChIJayR_Xr71wokRqArnoJNFcFc",
+        "ChIJHe-3eH_1wokRck3QcChjOtY"
+      ],
+      "walkMeters": 449,
+      "legMeters": [
+        235,
+        199,
+        15
+      ]
+    },
+    {
+      "candidate": "088aa88737ca",
+      "id": "area-088aa88737ca",
+      "name": "Around Ciccarone Park",
+      "summary": "Nearby stops include Bronx Little Italy and A Bronx Tale Street.",
+      "placeIds": [
+        "ChIJ45Y73YD0wokR6x0q6cvzpEI",
+        "ChIJ7c01Q4f0wokRbfvyxJSi1Ac",
+        "ChIJE_sg1YD0wokRtSkNmgX-3Gc",
+        "ChIJmd4oepP1wokRxYn3fa4b2Jw"
+      ],
+      "walkMeters": 406,
+      "legMeters": [
+        144,
+        169,
+        94
+      ]
+    },
+    {
+      "candidate": "90032ce9425c",
+      "id": "area-90032ce9425c",
+      "name": "Around Taqwa Community Farm",
+      "summary": "Nearby stops include Woodycrest Community Garden and La Isla Garden.",
+      "placeIds": [
+        "ChIJVVUVHSz0wokRtA1Qgpd97do",
+        "ChIJIzE6pS70wokRAJZ5XKlongs",
+        "ChIJEeRHxy70wokRZRKD9DUhqis",
+        "ChIJLbq-hOv1wokRqLiH1qHJNgU"
+      ],
+      "walkMeters": 511,
+      "legMeters": [
+        149,
+        166,
+        197
+      ]
+    },
+    {
+      "candidate": "f5332c48b4f1",
+      "id": "area-f5332c48b4f1",
+      "name": "Around Chesfrui Hill",
+      "summary": "Nearby stops include Edible Academy, NYBG and Lucy G. Moses Scenic Overlook.",
+      "placeIds": [
+        "ChIJm57JNRzzwokRwYv8zNrdv7I",
+        "ChIJ_yoOn2PzwokRdubqgqgN6Cw",
+        "ChIJLQc5cmPzwokRjqMVFdxKdSU",
+        "ChIJcVFcBz3zwokR0J1YPiDaHAw"
+      ],
+      "walkMeters": 170,
+      "legMeters": [
+        51,
+        113,
+        7
+      ]
+    },
+    {
+      "candidate": "b8a313c9a280",
+      "id": "area-b8a313c9a280",
+      "name": "Around Bronx River Greenway",
+      "summary": "Nearby stops include West Farms Square and Bronx zoo.",
+      "placeIds": [
+        "ChIJC6ooli31wokRqY_5iErs3vI",
+        "ChIJq6_WOwD1wokRefLSbPFJHl4",
+        "ChIJcY8rIAD1wokRvtt9P9u465Q",
+        "ChIJdVnwcZL0wokRCca8bFZnhKI",
+        "ChIJTwK-M4T1wokRZJ4NDUZ9R1M"
+      ],
+      "walkMeters": 830,
+      "legMeters": [
+        206,
+        206,
+        149,
+        270
+      ]
+    },
+    {
+      "candidate": "14858efd9b61",
+      "id": "area-14858efd9b61",
+      "name": "Around Joyce Kilmer Park",
+      "summary": "Nearby stops include Heinrich Heine Fountain and Grand Concourse Historic District.",
+      "placeIds": [
+        "ChIJh8E3XTL0wokRooNttlAWr5s",
+        "ChIJZe1tjjL0wokRYVDbWIMNnFY",
+        "ChIJleqFtVH1wokReuQLD4EeFmM",
+        "ChIJsWdDwDL0wokRGSObMb5I__4"
+      ],
+      "walkMeters": 692,
+      "legMeters": [
+        172,
+        154,
+        367
+      ]
+    },
+    {
+      "candidate": "809b26b52948",
+      "id": "nybg",
+      "name": "Bronx botanical collections",
+      "summary": "Explore the rose garden, maples and ornamental conifers inside the New York Botanical Garden.",
+      "placeIds": [
+        "ChIJFwd1aGLzwokRKTxiwXI1Xa8",
+        "ChIJ____gGLzwokRwNf5Sy1qbAE",
+        "ChIJvaDXaZ30wokRJefokbTVSmg"
+      ],
+      "walkMeters": 550,
+      "legMeters": [
+        181,
+        369
+      ]
+    },
+    {
+      "candidate": "5a192679aa0f",
+      "id": "area-5a192679aa0f",
+      "name": "Around Orchard Beach, Pelham Bay",
+      "summary": "Nearby stops include Orchard Beach and Promenade and Orchard Beach Park.",
+      "placeIds": [
+        "ChIJnUqyEgCNwokROJO2q1ey0GU",
+        "ChIJc5ypB2CMwokRy4gB54tRgo0",
+        "ChIJqV_WfmSNwokR00GlVRSAKq4",
+        "ChIJ32wlSwCNwokRkO1F21OwvhY"
+      ],
+      "walkMeters": 407,
+      "legMeters": [
+        151,
+        72,
+        184
+      ]
+    },
+    {
+      "candidate": "ee7ae580d25e",
+      "id": "area-ee7ae580d25e",
+      "name": "Around Fordham Plaza",
+      "summary": "Nearby stops include Fordham Museum of Greek, Etruscan, and Roman Art and Sky Zone Trampoline Park.",
+      "placeIds": [
+        "ChIJ875sTBfzwokR66MXTIDG-RM",
+        "ChIJFelkImn1wokRgWm8kQGI-wU",
+        "ChIJqc_9bYDzwokRxPDPNL2HTVA",
+        "ChIJueLtN4DzwokRJWO2gJPSH2I"
+      ],
+      "walkMeters": 815,
+      "legMeters": [
+        357,
+        229,
+        230
+      ]
+    },
+    {
+      "candidate": "3884ed3f7310",
+      "id": "area-3884ed3f7310",
+      "name": "Around EIDIA House / Plato's Cave",
+      "summary": "Nearby stops include Abstrakt Studio & Gallery and Mona Lisa de Williamsburg.",
+      "placeIds": [
+        "ChIJVa6s5thbwokRJuf9Q3ZYb5E",
+        "ChIJ4ySpKnRbwokRUVS8h0--aCU",
+        "ChIJp4YF7QBbwokR5tsT3KATUpE",
+        "ChIJlXlB_d5bwokRr0cw-DKwuSc",
+        "ChIJ_6IOIN9bwokRGHGpgHnerU4"
+      ],
+      "walkMeters": 433,
+      "legMeters": [
+        141,
+        179,
+        68,
+        46
+      ]
+    },
+    {
+      "candidate": "19fb0e6374a9",
+      "id": "area-19fb0e6374a9",
+      "name": "Around Global Vision Gallery",
+      "summary": "Nearby stops include Greg Tate Mural and Betty Carter Park.",
+      "placeIds": [
+        "ChIJW6wLDgBbwokRncUK6t9sh9M",
+        "ChIJaWjVJABbwokRycvWFbd2oTk",
+        "ChIJX_wwgbFbwokRhxEJt1cwFiw",
+        "ChIJ2cATAQBbwokRMtogQ61-UhQ",
+        "ChIJy0DzIrJbwokRbN4V8qlvlF0"
+      ],
+      "walkMeters": 202,
+      "legMeters": [
+        76,
+        15,
+        46,
+        55
+      ]
+    },
+    {
+      "candidate": "9a289a178c9d",
+      "id": "area-9a289a178c9d",
+      "name": "Around AMR Art DUMBO",
+      "summary": "Nearby stops include Space Club Dumbo and Beat The Bomb Brooklyn.",
+      "placeIds": [
+        "ChIJJ9lHcABbwokRdlTMF-yBvqI",
+        "ChIJeQK8JjNawokRHe4x0TextbU",
+        "ChIJNZiYx1VbwokRME3au8XEjdc",
+        "ChIJWYTJoEBbwokReEKTzX72er0",
+        "ChIJCW5XYzpbwokRfRGAftyKtuU"
+      ],
+      "walkMeters": 509,
+      "legMeters": [
+        188,
+        97,
+        0,
+        224
+      ]
+    },
+    {
+      "candidate": "b3cd0ea4a0aa",
+      "id": "area-b3cd0ea4a0aa",
+      "name": "Around Moffat Street Community Garden",
+      "summary": "Nearby stops include Snoop Dogg Mural and The Tiny Cupboard Comedy Club & Game Bar.",
+      "placeIds": [
+        "ChIJ-4MILCZdwokRm7EQZeD8HC4",
+        "ChIJcS8eZJddwokRKbYlrSzMPTs",
+        "ChIJY19kab1dwokR_taiciqbppA",
+        "ChIJ-7gMQkBcwokRzlimnUFxQeI"
+      ],
+      "walkMeters": 284,
+      "legMeters": [
+        67,
+        136,
+        81
+      ]
+    },
+    {
+      "candidate": "431d1d594158",
+      "id": "area-431d1d594158",
+      "name": "Around Pirate's Cove Garden",
+      "summary": "Nearby stops include Jalopy Theatre and School of Music and The Jalopy Tree.",
+      "placeIds": [
+        "ChIJ7x8Vsl9awokR8Xzl8yMS6-I",
+        "ChIJ-aK4TwBbwokROEaLc_Nr8JI",
+        "ChIJoW6bsl9awokR8r-oTE-Cl5Q",
+        "ChIJqRwCMxlbwokRBhSSYTRCxcA",
+        "ChIJ829aiF5awokRt7AG2uxtQ6Y"
+      ],
+      "walkMeters": 248,
+      "legMeters": [
+        4,
+        3,
+        129,
+        112
+      ]
+    },
+    {
+      "candidate": "e30017d35fef",
+      "id": "area-e30017d35fef",
+      "name": "Around Seaside Park",
+      "summary": "Nearby stops include The Grassy Knoll and Coney Island Amphitheater.",
+      "placeIds": [
+        "ChIJDXY4AcxFwokRPko0ef5BsGc",
+        "ChIJ72u0P3NFwokR3zoPZf6SGVE",
+        "ChIJk2L39stFwokRxfL8e6zi7tI",
+        "ChIJ-ag-vjZFwokR32yy-mVp6bQ"
+      ],
+      "walkMeters": 332,
+      "legMeters": [
+        143,
+        107,
+        82
+      ]
+    },
+    {
+      "candidate": "73d8b2161858",
+      "id": "area-73d8b2161858",
+      "name": "Around Seeley Park",
+      "summary": "Nearby stops include Prospect Farm and Thomas J. Cuite Park.",
+      "placeIds": [
+        "ChIJubM-GCJbwokRWfViecsOj74",
+        "ChIJzZufvyFbwokR5-Dh-tRULmU",
+        "ChIJ-cczgiFbwokRlZySY8pQOZs",
+        "ChIJewhRsdNbwokR6bMCZ875Dsg"
+      ],
+      "walkMeters": 642,
+      "legMeters": [
+        293,
+        234,
+        116
+      ]
+    },
+    {
+      "candidate": "6ecaf8280171",
+      "id": "area-6ecaf8280171",
+      "name": "Around Shore Road Park",
+      "summary": "Nearby stops include Froghenge and Old Glory Lookout.",
+      "placeIds": [
+        "ChIJ-zB2c41PwokRyuy4QKg9mZ8",
+        "ChIJKxqBfQBPwokRszS0i9fuJOM",
+        "ChIJGflW8_FPwokRMPgK63c6aZM",
+        "ChIJmcQy7vFPwokRE2C65jSp8K4",
+        "ChIJdyhLVgBPwokR_UfZKbj8yRU"
+      ],
+      "walkMeters": 558,
+      "legMeters": [
+        98,
+        119,
+        150,
+        191
+      ]
+    },
+    {
+      "candidate": "a4971a7fd460",
+      "id": "albee-square",
+      "name": "Albee Square & Duffield Street",
+      "summary": "Visit Abolitionist Place and the Duffield Street Houses, then stop by Albee Square and its cinema.",
+      "placeIds": [
+        "ChIJNS_5bFlbwokRJS0bgITFTJg",
+        "ChIJMYuSfg5bwokRUIFM9Ns9VPI",
+        "ChIJ-zUUqkxawokRCGahpM8G8n4",
+        "ChIJowF5tExawokRl8hYYP9lzFI"
+      ],
+      "walkMeters": 410,
+      "legMeters": [
+        206,
+        59,
+        145
+      ]
+    },
+    {
+      "candidate": "dce107fba65c",
+      "id": "williamsburg",
+      "name": "Williamsburg around Metropolitan",
+      "summary": "Explore the City Reliquary, the Corn Patch and Brooklyn Art Haus around Metropolitan Avenue.",
+      "placeIds": [
+        "ChIJOas2UX5ZwokR-hvRWL32iO8",
+        "ChIJpXOgVF5ZwokRFR0sMBcAwXk",
+        "ChIJi_gUG19ZwokRVOVHajV6iTI",
+        "ChIJtUvuHk5ZwokR7UIwVtyV54g"
+      ],
+      "walkMeters": 495,
+      "legMeters": [
+        189,
+        95,
+        211
+      ]
+    },
+    {
+      "candidate": "1840f87b6cfb",
+      "id": "area-1840f87b6cfb",
+      "name": "Around Wall of Remembrance",
+      "summary": "Nearby stops include Thunderbolt and Coney Island.",
+      "placeIds": [
+        "ChIJ09RjuDREwokRlbWx0xx1PuA",
+        "ChIJk3CzP8VFwokRs3H8382p31U",
+        "ChIJc0MeGQBFwokRt7kpqZnAoHM",
+        "ChIJpaHR951FwokRS4CMi8uqd4k",
+        "ChIJn5ceF2xFwokRcrMw7QMe4_U"
+      ],
+      "walkMeters": 998,
+      "legMeters": [
+        176,
+        249,
+        454,
+        119
+      ]
+    },
+    {
+      "candidate": "41fbd0f1d0fc",
+      "id": "area-41fbd0f1d0fc",
+      "name": "Around Blackworknyc. Private tattoo gallery",
+      "summary": "Nearby stops include Triskelion Arts and 61 Franklin Street.",
+      "placeIds": [
+        "ChIJS2KDJV1ZwokRk2OtQSoTUjk",
+        "ChIJWwEAkUFZwokR-EASTGw2CAA",
+        "ChIJuXhEvkFZwokRJoO-6hDRfN4",
+        "ChIJY-5nVTZZwokRBI8QkiUvGEU",
+        "ChIJO_u6bolZwokRgxrbaMZJNeM"
+      ],
+      "walkMeters": 730,
+      "legMeters": [
+        111,
+        145,
+        128,
+        347
+      ]
+    },
+    {
+      "candidate": "f448e000b3c2",
+      "id": "area-f448e000b3c2",
+      "name": "Around Jmzwalls",
+      "summary": "Nearby stops include The Living Gallery and Triggering DJ (Driving Prius Towards Me) Gallery.",
+      "placeIds": [
+        "ChIJJYb5RLpdwokRAIMS833ow5s",
+        "ChIJt0keTwlcwokRA2SMySknCTs",
+        "ChIJ4aae6ltdwokRXBJRnionWuQ",
+        "ChIJL8l1SrhdwokRIL-AMCYyw-I",
+        "ChIJ0R7-K4ZfwokRzDCAS8-Fajw"
+      ],
+      "walkMeters": 269,
+      "legMeters": [
+        100,
+        20,
+        144,
+        5
+      ]
+    },
+    {
+      "candidate": "f26abb5c549e",
+      "id": "area-f26abb5c549e",
+      "name": "Around Awita New York Studio",
+      "summary": "Nearby stops include Marcy Green North and Marcy Green Center.",
+      "placeIds": [
+        "ChIJ-d_r6vlbwokRMqIZZLP0n8M",
+        "ChIJ77R5TeBbwokRcHrek10f7tI",
+        "ChIJfwRk-OBbwokRRqr7TGfHn3I",
+        "ChIJw4XMHOFbwokRb33Axaz7klE",
+        "ChIJ___vdeFbwokRq9_ZoYtdxYw"
+      ],
+      "walkMeters": 703,
+      "legMeters": [
+        200,
+        111,
+        207,
+        185
+      ]
+    },
+    {
+      "candidate": "ca8de62e9af2",
+      "id": "area-ca8de62e9af2",
+      "name": "Around North Pacific Playground",
+      "summary": "Nearby stops include The Good Samaritan and 490 Atlantic Gallery.",
+      "placeIds": [
+        "ChIJh3v5Wq1bwokRyKSRU8Jkeiw",
+        "ChIJg5ti2rVbwokR1vRW4r50vdg",
+        "ChIJpY2vWa1bwokRiSu5WFKJyOY",
+        "ChIJ2Z5grYpZwokR-rZEEjdzvZw",
+        "ChIJMbtTs4RZwokRceow1w0ue_8"
+      ],
+      "walkMeters": 629,
+      "legMeters": [
+        237,
+        123,
+        145,
+        124
+      ]
+    },
+    {
+      "candidate": "11d143e155f2",
+      "id": "area-11d143e155f2",
+      "name": "Around Art in Brackets™",
+      "summary": "Nearby stops include Cloud City and Nitehawk Cinema Williamsburg.",
+      "placeIds": [
+        "ChIJ8e4sF2FZwokR5IhJcIeoOrM",
+        "ChIJMza4HWFZwokREyXlhbnRf5E",
+        "ChIJ0aCcfh5ZwokRBdQ8fA1Sldc",
+        "ChIJv1k7uq5ZwokR5tGL3hSAUjA",
+        "ChIJb6CQRABZwokRNGqEjHPBHrQ"
+      ],
+      "walkMeters": 601,
+      "legMeters": [
+        51,
+        93,
+        120,
+        337
+      ]
+    },
+    {
+      "candidate": "d538b2293437",
+      "id": "area-d538b2293437",
+      "name": "Around The Boiler",
+      "summary": "Nearby stops include Shalom Park and Charli xcx wall.",
+      "placeIds": [
+        "ChIJSyye4FtZwokRypjq_5HN2Lo",
+        "ChIJ5d6oGQBZwokRerc_goDsXeE",
+        "ChIJ8RSLQN1ZwokR7zPp6r54d3s",
+        "ChIJi50TJLBZwokRgQsAYJl3eAU",
+        "ChIJ0bhWy0JZwokRxxk-A6fJH1Q"
+      ],
+      "walkMeters": 578,
+      "legMeters": [
+        64,
+        152,
+        216,
+        147
+      ]
+    },
+    {
+      "candidate": "87d97ab0d7ed",
+      "id": "area-87d97ab0d7ed",
+      "name": "Around International Waters",
+      "summary": "Nearby stops include Ten Eyck Playground and 3 Dollar Bill.",
+      "placeIds": [
+        "ChIJ9zUGXFVZwokR_1OXQY9sdgs",
+        "ChIJ7zm6H3JbwokR3ui1wTNr6Xc",
+        "ChIJ534-xQtbwokRrcAijjvQZEA",
+        "ChIJ0eBqJwlbwokRWgWLQq32Gq0",
+        "ChIJvzFTytFbwokRvY0Uwlms6lE"
+      ],
+      "walkMeters": 187,
+      "legMeters": [
+        60,
+        23,
+        14,
+        90
+      ]
+    },
+    {
+      "candidate": "4f23ca0f5f63",
+      "id": "area-4f23ca0f5f63",
+      "name": "Around El Hase gallery",
+      "summary": "Nearby stops include The Sultan Room and Start Brooklyn Graffiti Tour.",
+      "placeIds": [
+        "ChIJA8spEXRdwokRCEKqSASypjU",
+        "ChIJ79fM28ddwokRSJmWqwfiClw",
+        "ChIJ1SnJriZdwokRVa2WFl_w3dE",
+        "ChIJ80dHRh1cwokRb637g4k9hhk",
+        "ChIJUayX2G5fwokR_CNrpXGY1jw"
+      ],
+      "walkMeters": 714,
+      "legMeters": [
+        4,
+        85,
+        121,
+        503
+      ]
+    },
+    {
+      "candidate": "37e0811679f6",
+      "id": "area-37e0811679f6",
+      "name": "Around Johnson Park kayak launch",
+      "summary": "Nearby stops include FDNY Engine 212 Landmark and The Second City New York.",
+      "placeIds": [
+        "ChIJdbSmUQBZwokRuCkkRIWSOtI",
+        "ChIJv4cccglZwokRwENgJq6qkXs",
+        "ChIJV9MNjBJZwokRGSHoc_55r_A",
+        "ChIJ_7OuzmdZwokRAybuocyN8Is",
+        "ChIJDR2zZQBZwokRCqK0mI_YP1A"
+      ],
+      "walkMeters": 342,
+      "legMeters": [
+        94,
+        113,
+        6,
+        129
+      ]
+    },
+    {
+      "candidate": "c91b06a5f34f",
+      "id": "area-c91b06a5f34f",
+      "name": "Around FORMAT",
+      "summary": "Nearby stops include Etika Mural and The Wood Shop.",
+      "placeIds": [
+        "ChIJ1__WR8xfwokRhhbP4W1CxK4",
+        "ChIJ1ZtWbABZwokRulPSyiVBRM8",
+        "ChIJeSeQ1KpewokR6asqVaK0vM8",
+        "ChIJeSszyEBfwokRH44ZYi6jEf4",
+        "ChIJURilMQBfwokRlexObys3Ztc"
+      ],
+      "walkMeters": 574,
+      "legMeters": [
+        255,
+        94,
+        100,
+        125
+      ]
+    },
+    {
+      "candidate": "10104e294075",
+      "id": "area-10104e294075",
+      "name": "Around Old Stone House of Brooklyn",
+      "summary": "Nearby stops include Game Tables and Farm Garden at J.J. Byrne Playground.",
+      "placeIds": [
+        "ChIJg6tNQC5bwokR4XtsaeCxNMU",
+        "ChIJ6c10MP5awokROsI8b5eGCEw",
+        "ChIJd4BE001bwokRD-lT5vnhCLE",
+        "ChIJ1au58AlbwokRQqiDAOXYSEg"
+      ],
+      "walkMeters": 101,
+      "legMeters": [
+        22,
+        2,
+        78
+      ]
+    },
+    {
+      "candidate": "7a8b1cdd2735",
+      "id": "area-7a8b1cdd2735",
+      "name": "Around Concert Grove Pavilion",
+      "summary": "Nearby stops include Jenkins Johnson Projects and Harry’s Wall.",
+      "placeIds": [
+        "ChIJDw3lqLdZwokRPKM3-4Nm2tU",
+        "ChIJHS_cCsJbwokRPBgEk77dlU4",
+        "ChIJWZ4X0uxbwokRvDmjbML-hhs",
+        "ChIJ1zV_mZBbwokRzEFxHiZefrY",
+        "ChIJDXwKp8FbwokRD9QUdPZp_m4"
+      ],
+      "walkMeters": 483,
+      "legMeters": [
+        248,
+        63,
+        88,
+        85
+      ]
+    },
+    {
+      "candidate": "9b06b9e3c75c",
+      "id": "industry-city",
+      "name": "Industry City courtyards",
+      "summary": "Step between shared courtyards and galleries around 35th and 36th Streets.",
+      "placeIds": [
+        "ChIJB_6dADhbwokRDIm40nE4MRg",
+        "ChIJFbrmcb9awokRpoKfm3nH8wU",
+        "ChIJNwg-C-dYwokR7pFow7mu9cc",
+        "ChIJSze-tllawokRjBm8RCQ-kZs",
+        "ChIJc7D4gb9awokR4JYIgyeldrc"
+      ],
+      "walkMeters": 260,
+      "legMeters": [
+        68,
+        79,
+        52,
+        61
+      ]
+    },
+    {
+      "candidate": "b53b5d877c62",
+      "id": "area-b53b5d877c62",
+      "name": "Around Father Giorgio Triangle",
+      "summary": "Nearby stops include The Brick and Play Parlor.",
+      "placeIds": [
+        "ChIJaRL9ullZwokRfl9R45i48Is",
+        "ChIJ23ZHAvNZwokRZ2ntVWpGwBg",
+        "ChIJa0OEL1pZwokR6NOtLRmaxTg",
+        "ChIJgbF8eGJZwokR8uXAKeEbQyU",
+        "ChIJQW56Y1lZwokRCMRg1zE2pTs"
+      ],
+      "walkMeters": 630,
+      "legMeters": [
+        211,
+        75,
+        176,
+        168
+      ]
+    },
+    {
+      "candidate": "4773698c78a2",
+      "id": "area-4773698c78a2",
+      "name": "Around Desert Pavilion",
+      "summary": "Nearby stops include Steinhardt Conservatory and Willink Plaza.",
+      "placeIds": [
+        "ChIJv7LX-wxbwokRgrjQg1FSL-8",
+        "ChIJZVnJBgBbwokRF3rzy8cUATQ",
+        "ChIJ8QRVhw1bwokRYqVow0goFT0",
+        "ChIJnWjS-wRbwokRpCq5RGEIH3E",
+        "ChIJ5S-ZYQ5bwokR6Oz7lr9atxg"
+      ],
+      "walkMeters": 1207,
+      "legMeters": [
+        11,
+        435,
+        304,
+        457
+      ]
+    },
+    {
+      "candidate": "36087a2ce4ee",
+      "id": "area-36087a2ce4ee",
+      "name": "Around Pine Cone Tree",
+      "summary": "Nearby stops include John Livingstone’s Bench and Tranquility Garden.",
+      "placeIds": [
+        "ChIJG2_cRwBbwokRuRoI0r9rMxM",
+        "ChIJ75OsnmxbwokRQ204Q4-L_PQ",
+        "ChIJAelEhvJbwokR56H4otXCb-0",
+        "ChIJJWsnNvFbwokROFg-3hCJjms",
+        "ChIJVV5v3_pbwokRyl0hutsc5SA"
+      ],
+      "walkMeters": 782,
+      "legMeters": [
+        199,
+        528,
+        32,
+        24
+      ]
+    },
+    {
+      "candidate": "04bf8d2b4615",
+      "id": "area-04bf8d2b4615",
+      "name": "Around Actors' Fund of America Gravesite-Memorial",
+      "summary": "Nearby stops include Aberdeen Street Community Garden and John T. Raymond's Gravesite.",
+      "placeIds": [
+        "ChIJmbGXakdcwokRmjUPCmnomhU",
+        "ChIJOzxVcABdwokRfmHyRhYl0fs",
+        "ChIJ56vRPABdwokR8D_RFPY0gXs",
+        "ChIJDeGvUABdwokRRxlbZr1Q8OQ",
+        "ChIJ_UrpRQBdwokR5llQFUQormg"
+      ],
+      "walkMeters": 1011,
+      "legMeters": [
+        827,
+        34,
+        150,
+        0
+      ]
+    },
+    {
+      "candidate": "b69dd4fa8a60",
+      "id": "area-b69dd4fa8a60",
+      "name": "Around Alfred G. Benson's (1806-1878) Grave",
+      "summary": "Nearby stops include Grave of Samuel Morse and Niblo Mausoleum.",
+      "placeIds": [
+        "ChIJ3UzLQtxbwokREe5E84c6oP0",
+        "ChIJDWJRzNtbwokR-0rWPGQQRMU",
+        "ChIJfTp0cCtbwokRmhwA21FLQKE",
+        "ChIJcVuNBWdbwokR3VMs0p2UymI",
+        "ChIJeWyB3N5bwokRrMHBJWAvU2k"
+      ],
+      "walkMeters": 262,
+      "legMeters": [
+        141,
+        32,
+        25,
+        65
+      ]
+    },
+    {
+      "candidate": "659c00d0b965",
+      "id": "area-659c00d0b965",
+      "name": "Around Magnolia Plaza",
+      "summary": "Nearby stops include Laboratory Administrative Building and Fragrance Garden Alice Recknagel Ireys.",
+      "placeIds": [
+        "ChIJV6Le13JbwokRCUnM5grEkwY",
+        "ChIJufPp-ddbwokRJ6CezOEtWCk",
+        "ChIJZePVfwtbwokRokyTzfzVQL4",
+        "ChIJC86a31pbwokRNeJ5F_kLR4Y",
+        "ChIJ3Z1YdwxbwokRRo1g1JxuUHY"
+      ],
+      "walkMeters": 327,
+      "legMeters": [
+        26,
+        114,
+        135,
+        52
+      ]
+    },
+    {
+      "candidate": "1fae1094aa50",
+      "id": "area-1fae1094aa50",
+      "name": "Around Herbert Von King Park",
+      "summary": "Nearby stops include Hattie Carthan Community Garden and SummerStage, Herbert Von King Park.",
+      "placeIds": [
+        "ChIJ5_nRvJJbwokRd1yuz-amfHk",
+        "ChIJgypUQY1bwokRQ2r4QJ0d1so",
+        "ChIJsyduOnJbwokRzkdqn8j7vFE",
+        "ChIJF5IMOI1bwokRgvpp7PzGXK0",
+        "ChIJrZ7-5FlbwokROgrYnwpy-0g"
+      ],
+      "walkMeters": 513,
+      "legMeters": [
+        150,
+        4,
+        106,
+        254
+      ]
+    },
+    {
+      "candidate": "e3c4aa10d67b",
+      "id": "area-e3c4aa10d67b",
+      "name": "Around Brooklyn Children's Museum",
+      "summary": "Nearby stops include Monarch Butterfly Garden and Brower Park.",
+      "placeIds": [
+        "ChIJ99JOl4NbwokRSoTA_j2J22I",
+        "ChIJga4WFRpbwokR06TTcexeOQQ",
+        "ChIJ6c4gBAVbwokRgqNWoqw6hqg",
+        "ChIJmTvWM_pbwokRIAAb7aUHanU",
+        "ChIJXUqXX0NbwokRO7tajo0vJJo"
+      ],
+      "walkMeters": 534,
+      "legMeters": [
+        180,
+        45,
+        120,
+        190
+      ]
+    },
+    {
+      "candidate": "9b6c545ab0c0",
+      "id": "area-9b6c545ab0c0",
+      "name": "Around Colonel Donald Cook Square",
+      "summary": "Nearby stops include Grave of William H. 'Billy' West and Charles Feltman's Mausoleum.",
+      "placeIds": [
+        "ChIJFao4UT9bwokRwQEhYXnIsS8",
+        "ChIJYSQJ1HZbwokRy7S2R6AOSxI",
+        "ChIJ71clK1pbwokROx1xjc5Ke9Y",
+        "ChIJs-IdMSNbwokRXiRVIjLRunA"
+      ],
+      "walkMeters": 836,
+      "legMeters": [
+        385,
+        82,
+        370
+      ]
+    },
+    {
+      "candidate": "e06eaa7cdfd4",
+      "id": "area-e06eaa7cdfd4",
+      "name": "Around Williamsburg Biannual",
+      "summary": "Nearby stops include Domino Park Dog Run and Domino Sugar Refinery Shell.",
+      "placeIds": [
+        "ChIJy94RFABbwokR-AysrEgvRTA",
+        "ChIJpw9jb8xbwokRCgVIK3jcaSE",
+        "ChIJ79s_TpZZwokRZjLIldECxRs",
+        "ChIJxdCMVABZwokRH_43z3SmQQw",
+        "ChIJDcr22WNZwokR7mFIJGhIi-0"
+      ],
+      "walkMeters": 604,
+      "legMeters": [
+        133,
+        128,
+        14,
+        330
+      ]
+    },
+    {
+      "candidate": "559ad7d64432",
+      "id": "area-559ad7d64432",
+      "name": "Around Eleventh Hour Art",
+      "summary": "Nearby stops include 69 Atlantic and Adam Yauch Park.",
+      "placeIds": [
+        "ChIJ_dZoIX1bwokRJiX5om6gpYE",
+        "ChIJCU7whYVbwokRI4v16-8PKws",
+        "ChIJr0G2OERawokRBE3j0_6WbQw",
+        "ChIJBWYarRxbwokRH2UFnJhMK0A",
+        "ChIJB8cMrjBawokRbra8txwbBXg"
+      ],
+      "walkMeters": 742,
+      "legMeters": [
+        22,
+        72,
+        69,
+        578
+      ]
+    },
+    {
+      "candidate": "b7ab575598d5",
+      "id": "area-b7ab575598d5",
+      "name": "Around Don’t Quit Your Day Job Productions",
+      "summary": "Nearby stops include Grant Gore and The Union League Club of Brooklyn (former site).",
+      "placeIds": [
+        "ChIJ1X8PCJxbwokRbjUXYnGT1BE",
+        "ChIJQYwu9JtbwokR9sDX16juP2k",
+        "ChIJ8Z4XWJlbwokRjz3uiboOQR8",
+        "ChIJXU4k2cpbwokRm3TTJGa0_So",
+        "ChIJOdrOWRBbwokRBGNr-EJonS4"
+      ],
+      "walkMeters": 469,
+      "legMeters": [
+        88,
+        125,
+        75,
+        181
+      ]
+    },
+    {
+      "candidate": "08b5396b7ba8",
+      "id": "area-08b5396b7ba8",
+      "name": "Around Do-Hum-Me's Grave",
+      "summary": "Nearby stops include John Matthews \"The Soda Fountain King\" monument designed by Karl Müller. and Sculpture of \"The Greeter” by John Coleman, to honor George Catlin.",
+      "placeIds": [
+        "ChIJ3-OGEwBbwokRRmzoyAiOtqI",
+        "ChIJ8ZD9fABbwokR57ghYm5IULg",
+        "ChIJySyHK1lbwokRivEiMKwU9pc",
+        "ChIJuXZHoFtbwokRtCu30n0DR-c"
+      ],
+      "walkMeters": 261,
+      "legMeters": [
+        25,
+        98,
+        138
+      ]
+    },
+    {
+      "candidate": "28f30b1e75e1",
+      "id": "area-28f30b1e75e1",
+      "name": "Around Andrew Logan Projects",
+      "summary": "Nearby stops include Kentler International Drawing Space and Compére Collective.",
+      "placeIds": [
+        "ChIJew3rCVJbwokROw0kBWbmA-w",
+        "ChIJE6mPb4lawokRfJ84r4U5oX4",
+        "ChIJ8_9-KNRbwokREgBldVMlTAs",
+        "ChIJAVo4UABbwokRB-BkVasrhkM",
+        "ChIJM_p_pDBbwokRDyNXSu2fP-c"
+      ],
+      "walkMeters": 230,
+      "legMeters": [
+        65,
+        6,
+        67,
+        94
+      ]
+    },
+    {
+      "candidate": "1909c0050b8b",
+      "id": "area-1909c0050b8b",
+      "name": "Around House of Squeak",
+      "summary": "Nearby stops include MJ23 Moments Museum and Prospect Heights Historic District.",
+      "placeIds": [
+        "ChIJGUGNiqZbwokR41ESfNACE2A",
+        "ChIJ8eZ3ZaNbwokR_TfulhjvlQg",
+        "ChIJIRpEhaZbwokRsy4Mr6icMNw",
+        "ChIJyRGDS8xbwokRTBfYmkXQlCI",
+        "ChIJmwJyx6VbwokRNZY-AoIMri0"
+      ],
+      "walkMeters": 837,
+      "legMeters": [
+        90,
+        228,
+        255,
+        266
+      ]
+    },
+    {
+      "candidate": "a106fc4f59dc",
+      "id": "area-a106fc4f59dc",
+      "name": "Around Cleveland Street Vegetable Garden",
+      "summary": "Nearby stops include Ashford Learning Garden and Ashford Street Abundant Garden.",
+      "placeIds": [
+        "ChIJH4XX3LNdwokR6I9eN1tVTso",
+        "ChIJu8lITrJdwokR_2oVBT_QEAs",
+        "ChIJ9SwJU7JdwokRJfKOgQWk5tk",
+        "ChIJ82JkOKddwokRMC4pI1J1LYc"
+      ],
+      "walkMeters": 523,
+      "legMeters": [
+        182,
+        123,
+        218
+      ]
+    },
+    {
+      "candidate": "8a6b63e85d33",
+      "id": "area-8a6b63e85d33",
+      "name": "Around Emma Stebbins Resting Place",
+      "summary": "Nearby stops include Grave of Associate Justice Samuel Blatchford and Gilbert Mausoleum.",
+      "placeIds": [
+        "ChIJhXuPbAVbwokRurcJyjassag",
+        "ChIJ8yHvRABbwokRI9kiZxLdfJQ",
+        "ChIJEacYMgBbwokRNkWx6TtA7X0",
+        "ChIJs3BPQbxbwokRlR5WJLJc1Wo"
+      ],
+      "walkMeters": 222,
+      "legMeters": [
+        0,
+        132,
+        91
+      ]
+    },
+    {
+      "candidate": "2e48055c5744",
+      "id": "area-2e48055c5744",
+      "name": "Around Ocean Wonders: Sharks!",
+      "summary": "Nearby stops include New York Aquarium and 4D Theater at NY Aquarium.",
+      "placeIds": [
+        "ChIJswVOTzZEwokRQZuf2G5pl3k",
+        "ChIJcRMeDzZEwokR3NsXUDpO9UU",
+        "ChIJC0toxmFFwokRYEoy4UmSJTI",
+        "ChIJh3DcBgBFwokRofRGSww8Bs0"
+      ],
+      "walkMeters": 840,
+      "legMeters": [
+        168,
+        492,
+        180
+      ]
+    },
+    {
+      "candidate": "7e68ad44d75a",
+      "id": "area-7e68ad44d75a",
+      "name": "Around Ivy’s Projects",
+      "summary": "Nearby stops include 24k mirror and Welancora Gallery.",
+      "placeIds": [
+        "ChIJi669PABbwokRUYL-zyRkUqA",
+        "ChIJp6y4ks9bwokRLwci0p_EQ4w",
+        "ChIJRacKTolbwokRCjzrnSB0iwY",
+        "ChIJR5ca85pbwokRNqUFeRBhzRs",
+        "ChIJFR6Ecy1bwokREA7CUqeYz3E"
+      ],
+      "walkMeters": 536,
+      "legMeters": [
+        128,
+        0,
+        154,
+        254
+      ]
+    },
+    {
+      "candidate": "7a2ac233ae1e",
+      "id": "area-7a2ac233ae1e",
+      "name": "Around Walt Whitman Park",
+      "summary": "Nearby stops include Start Brooklyn Bridge Promenade and Juneteenth Grove.",
+      "placeIds": [
+        "ChIJASfov9BbwokRWZQslK8DO-Y",
+        "ChIJw1d8MKJbwokRC26tiY-itVY",
+        "ChIJ79hTSzZawokR4G2M9RlVqLY",
+        "ChIJVXMEQzZawokRsbjWS6ekTwc",
+        "ChIJkYdgcTZawokR2nfbDnJkehA"
+      ],
+      "walkMeters": 790,
+      "legMeters": [
+        223,
+        263,
+        117,
+        187
+      ]
+    },
+    {
+      "candidate": "912b1bfe9cd8",
+      "id": "area-912b1bfe9cd8",
+      "name": "Around Sunset Park",
+      "summary": "Nearby stops include Sunset Park North Historic District and Great Tree - American Elm Sunset Park.",
+      "placeIds": [
+        "ChIJaXbNX8hawokRr7hHgliVAzs",
+        "ChIJYRZLlYdbwokRsOfuwDqn2mI",
+        "ChIJIyD4TwBbwokRZ-0QKv6f0Pk",
+        "ChIJb8byPwBbwokRz6zA9nlYggc"
+      ],
+      "walkMeters": 341,
+      "legMeters": [
+        132,
+        172,
+        38
+      ]
+    },
+    {
+      "candidate": "d94b1f390362",
+      "id": "area-d94b1f390362",
+      "name": "Around Chassidic Art Institute (Chai Art Gallery)",
+      "summary": "Nearby stops include איור אדמור הזקן and Simchas Beis Hashoevah.",
+      "placeIds": [
+        "ChIJm-60ZwBbwokR3fzY16GxLsY",
+        "ChIJxUM8T3lbwokR5BHaaLQRf4s",
+        "ChIJTdO4dQBbwokR8UCKZ9OpOA0",
+        "ChIJKWBgnY9bwokRFqAhltwqNwY"
+      ],
+      "walkMeters": 61,
+      "legMeters": [
+        20,
+        37,
+        5
+      ]
+    },
+    {
+      "candidate": "70860ec03948",
+      "id": "area-70860ec03948",
+      "name": "Around SMS Gallery",
+      "summary": "Nearby stops include Three Pillars Park and Sitting Area.",
+      "placeIds": [
+        "ChIJQSG_RwBbwokRGjDL7dfVaCw",
+        "ChIJyZn27CNbwokReAvtbT1nlag",
+        "ChIJOQkF7DVbwokRUdajRa9dXWw",
+        "ChIJHTXE4npbwokRhvmAj-Sabx4"
+      ],
+      "walkMeters": 430,
+      "legMeters": [
+        80,
+        136,
+        214
+      ]
+    },
+    {
+      "candidate": "82572f65b99b",
+      "id": "area-82572f65b99b",
+      "name": "Around Bay Ridge Park",
+      "summary": "Nearby stops include John Paul Jones Park and Fort Hamilton Cannon.",
+      "placeIds": [
+        "ChIJkyFa9EZPwokRrSRxZ-gtQ_o",
+        "ChIJNeN18YZPwokREIx2z6hFJuM",
+        "ChIJP0lvYIZPwokRGv1RNBeiZIs",
+        "ChIJGbrKPIRPwokRqjwRt3FB2bU",
+        "ChIJJTVd7kZPwokRwLLk-za7Cd0"
+      ],
+      "walkMeters": 525,
+      "legMeters": [
+        0,
+        135,
+        292,
+        98
+      ]
+    },
+    {
+      "candidate": "951196f1cb8c",
+      "id": "area-951196f1cb8c",
+      "name": "Around DAVID&SCHWEITZER Contemporary",
+      "summary": "Nearby stops include The Rose Lounge and Justice Gilbert Ramirez Park.",
+      "placeIds": [
+        "ChIJX2LewAFcwokRe2BrdceDKf4",
+        "ChIJSRFx_gBcwokRGKqi_zLAYdk",
+        "ChIJgbLR9ABcwokR4EVBhqcq31I",
+        "ChIJa6HKfABdwokRuD9gSwmicx8",
+        "ChIJJ82xoYFZwokRtrwFUMARS_8"
+      ],
+      "walkMeters": 732,
+      "legMeters": [
+        291,
+        184,
+        165,
+        93
+      ]
+    },
+    {
+      "candidate": "67407760803d",
+      "id": "area-67407760803d",
+      "name": "Around Studio Gruss",
+      "summary": "Nearby stops include Cedar Tree Garden and Jane Bailey Memorial Garden.",
+      "placeIds": [
+        "ChIJgVJ39L1bwokRntIhJ8wY7FE",
+        "ChIJQ_x4l09bwokRxCW_uMqZ0MI",
+        "ChIJyY447gFbwokRbeCfWRknt64",
+        "ChIJcwUsSBJbwokR8QkWuykVD_Y"
+      ],
+      "walkMeters": 309,
+      "legMeters": [
+        154,
+        73,
+        82
+      ]
+    },
+    {
+      "candidate": "89cfa7fa4a8a",
+      "id": "area-89cfa7fa4a8a",
+      "name": "Around Pier 41 Waterfront Garden",
+      "summary": "Nearby stops include Pier 44 Waterfront Garden.",
+      "placeIds": [
+        "ChIJQdBJ-EFbwokR0aZznzCSmN0",
+        "ChIJTQvTVY9awokRKW3K86pP7sM"
+      ],
+      "walkMeters": 56,
+      "legMeters": [
+        57
+      ]
+    },
+    {
+      "candidate": "95c0c54c8025",
+      "id": "area-95c0c54c8025",
+      "name": "Around Mother Cabrini Park",
+      "summary": "Nearby stops include Urban Meadow and The Backyard.",
+      "placeIds": [
+        "ChIJ4QRK511awokRbFfJdlu6PBI",
+        "ChIJ6S7P411awokReeU6Do_gyeI",
+        "ChIJT3YvF15awokR96ENvCrYfhU",
+        "ChIJH3f6QwC15YkR3oUtgWdaNZc"
+      ],
+      "walkMeters": 346,
+      "legMeters": [
+        4,
+        192,
+        151
+      ]
+    },
+    {
+      "candidate": "22d5eeaaa9df",
+      "id": "area-22d5eeaaa9df",
+      "name": "Around Charlotte Beach",
+      "summary": "Nearby stops include The Edge Park and North 5th Street Pier and Park.",
+      "placeIds": [
+        "ChIJ7wjktpJZwokRf-M7dDPelEE",
+        "ChIJz7QcYWZZwokRGVIvA0DWMoU",
+        "ChIJV3TfJ2RZwokRMnWR2T94bmE"
+      ],
+      "walkMeters": 279,
+      "legMeters": [
+        235,
+        44
+      ]
+    },
+    {
+      "candidate": "3cc729cccc17",
+      "id": "area-3cc729cccc17",
+      "name": "Around East Quad",
+      "summary": "Nearby stops include The Art Gallery at Brooklyn College and Lily Pond.",
+      "placeIds": [
+        "ChIJM0U0miJFwokRxwiiF0cM2wo",
+        "ChIJr18rJQBFwokRhcy2Nl6m3RY",
+        "ChIJg4yObu9FwokRc6JgJrZqh3M",
+        "ChIJWQTEhutFwokRXXFejHnK9Mk",
+        "ChIJgcDYTk1bwokR_STC2joBWSk"
+      ],
+      "walkMeters": 343,
+      "legMeters": [
+        32,
+        188,
+        108,
+        16
+      ]
+    },
+    {
+      "candidate": "858d64ff44ff",
+      "id": "area-858d64ff44ff",
+      "name": "Around Dino Store",
+      "summary": "Nearby stops include Ethan Pettit Gallery and Gaynor Plaza.",
+      "placeIds": [
+        "ChIJpYMIEqhbwokR9VaAE_Qsc3w",
+        "ChIJHZGAawBbwokRLtFaIJ35d8c",
+        "ChIJeYDrUABbwokRL6Tqeq1fk7w",
+        "ChIJgxTdX75bwokR8hjWvk7jvOY",
+        "ChIJo75uZQBbwokRY24_H3gEAhs"
+      ],
+      "walkMeters": 1145,
+      "legMeters": [
+        41,
+        32,
+        546,
+        525
+      ]
+    },
+    {
+      "candidate": "70d0dfa3d72a",
+      "id": "area-70d0dfa3d72a",
+      "name": "Around Sorrentino Square",
+      "summary": "Nearby stops include Senator Street Historic District and Steadman Square.",
+      "placeIds": [
+        "ChIJa3GislZFwokRRxbbWN1fo0w",
+        "ChIJwRI7oFZFwokRKY-c1L5__wA",
+        "ChIJZ31XFpdFwokRvIKV2aXphYY",
+        "ChIJT1oa2VFFwokRzoDpjoDlWho"
+      ],
+      "walkMeters": 436,
+      "legMeters": [
+        142,
+        200,
+        94
+      ]
+    },
+    {
+      "candidate": "70ef81db58d5",
+      "id": "area-70ef81db58d5",
+      "name": "Around HumorVille",
+      "summary": "Nearby stops include Lions Roar Karaoke House and Brooklyn Comedy Collective.",
+      "placeIds": [
+        "ChIJccTaDP5bwokRp2KZHC6nNjY",
+        "ChIJc6TSfhtbwokRDgekPrNF1b8",
+        "ChIJVVWIvFlZwokRCb91vYtPZjA",
+        "ChIJGXZupP1bwokRgckKS9aREv4"
+      ],
+      "walkMeters": 401,
+      "legMeters": [
+        125,
+        83,
+        194
+      ]
+    },
+    {
+      "candidate": "c71b0d25d229",
+      "id": "area-c71b0d25d229",
+      "name": "Around Brooklyn Museum",
+      "summary": "Nearby stops include Osborne Garden and Mount Prospect Park.",
+      "placeIds": [
+        "ChIJyTmcRApbwokR-oXJRqpVI8Y",
+        "ChIJhdzqfQlbwokRBHL1aS9VpcQ",
+        "ChIJAYbjmwlbwokReniI6h1d49E"
+      ],
+      "walkMeters": 725,
+      "legMeters": [
+        306,
+        419
+      ]
+    },
+    {
+      "candidate": "0024a7f98e1e",
+      "id": "area-0024a7f98e1e",
+      "name": "Around Carrie Able Gallery",
+      "summary": "Nearby stops include Rose Garden.",
+      "placeIds": [
+        "ChIJmU-fAeJbwokRVkBa6dgDGG8",
+        "ChIJZWpPH-JbwokRR6YDsMt5cZ4"
+      ],
+      "walkMeters": 149,
+      "legMeters": [
+        149
+      ]
+    },
+    {
+      "candidate": "583895943265",
+      "id": "area-583895943265",
+      "name": "Around 1325 Sixth Public Atrium",
+      "summary": "Nearby stops include Barrow Street Theatricals and Gallery Chang.",
+      "placeIds": [
+        "ChIJtwYanJNZwokRPcp57grUmYo",
+        "ChIJPadulExZwokR7RYXrY1hASA",
+        "ChIJf_HOTwBZwokRpipPIjHrySA",
+        "ChIJB2zYQJdZwokRZO0_oJUIP6w",
+        "ChIJWd_du6JZwokRpRRAssF2twQ"
+      ],
+      "walkMeters": 528,
+      "legMeters": [
+        47,
+        139,
+        184,
+        159
+      ]
+    },
+    {
+      "candidate": "7b8321536abc",
+      "id": "area-7b8321536abc",
+      "name": "Around 14th Street Square",
+      "summary": "Nearby stops include Enrique Cabrera Fine Art and West 14th Street Promenade.",
+      "placeIds": [
+        "ChIJHab-JgBZwokRnhDKQK0j5vI",
+        "ChIJ9QbnSQBZwokRQKfQ87D2-Mk",
+        "ChIJMY-oJwBZwokRoc4a5_6VxGw",
+        "ChIJVdeFgMBZwokR6O7aBJFn0g4",
+        "ChIJPRYg-8dZwokRl3nTMvMYJEE"
+      ],
+      "walkMeters": 386,
+      "legMeters": [
+        144,
+        92,
+        27,
+        124
+      ]
+    },
+    {
+      "candidate": "9a05268b3883",
+      "id": "area-9a05268b3883",
+      "name": "Around Ellis Island Immigrant Building",
+      "summary": "Nearby stops include Ellis Island and Ellis Island National Museum of Immigration.",
+      "placeIds": [
+        "ChIJNX_GfHtRwokR_XSS9Qefsss",
+        "ChIJ3-0FiytRwokR7opvak3pfI8",
+        "ChIJV1NmVpdQwokRcVLFkMhlOSw",
+        "ChIJP1DVu4RRwokRa_zT_hMMJLo",
+        "ChIJ-3SeIlZRwokRAZGS4a7PSLI"
+      ],
+      "walkMeters": 421,
+      "legMeters": [
+        7,
+        63,
+        55,
+        298
+      ]
+    },
+    {
+      "candidate": "1e3c9c9a6220",
+      "id": "area-1e3c9c9a6220",
+      "name": "Around BELVEDERE",
+      "summary": "Nearby stops include Water fountain and Tribeca Dog Run.",
+      "placeIds": [
+        "ChIJd8odEwBbwokRjPYWgm1T9GQ",
+        "ChIJO-_wE2dbwokRHVdWN6mpx8A",
+        "ChIJEVH3d_ZZwokRNk1pk5HHtbA"
+      ],
+      "walkMeters": 302,
+      "legMeters": [
+        14,
+        289
+      ]
+    },
+    {
+      "candidate": "8c9eb95a1aed",
+      "id": "area-8c9eb95a1aed",
+      "name": "Around Riverside Park",
+      "summary": "Nearby stops include Banksy \"Hammer Boy\" Mural and New York Comedy Club - Upper West Side.",
+      "placeIds": [
+        "ChIJI-RWhohYwokRfUvx5wR9aXo",
+        "ChIJK4RHLEZZwokRayCAvnr0ImA",
+        "ChIJESAv-hVZwokRwPoWEdLLf6c",
+        "ChIJ6d7ysolYwokRpPKYo-fD9RQ",
+        "ChIJEdN5k4lYwokRuNPGGOZUwOQ"
+      ],
+      "walkMeters": 489,
+      "legMeters": [
+        34,
+        119,
+        177,
+        160
+      ]
+    },
+    {
+      "candidate": "573a7b75cd1c",
+      "id": "area-573a7b75cd1c",
+      "name": "Around Theodore Roosevelt Memorial Hall",
+      "summary": "Nearby stops include Hayden Planetarium and Theodore Roosevelt Park.",
+      "placeIds": [
+        "ChIJC033VABZwokR0IpPqPwv50Q",
+        "ChIJ88ubVY5YwokR49M3a3PUQd8",
+        "ChIJv8mWqY9YwokRIzh7-8yBA14",
+        "ChIJ3ejXEZNZwokRwic5YuUakAI",
+        "ChIJCXoPsPRYwokRTBUcmpbwf5s"
+      ],
+      "walkMeters": 659,
+      "legMeters": [
+        145,
+        154,
+        66,
+        275
+      ]
+    },
+    {
+      "candidate": "5dcae3bd79b3",
+      "id": "area-5dcae3bd79b3",
+      "name": "Around Adler Beatty",
+      "summary": "Nearby stops include Lang Recital Hall and Assembly Hall (Hunter College).",
+      "placeIds": [
+        "ChIJx_QDZuxYwokR8-n2gg6lkUs",
+        "ChIJ7x6FEQBZwokR8O9bPclVlfU",
+        "ChIJ47la--tYwokRgaMn--zYnjg",
+        "ChIJqfTbc-xYwokRWHvueaWFvZA",
+        "ChIJ1eYq8etYwokRd-KvCCjd6cg"
+      ],
+      "walkMeters": 361,
+      "legMeters": [
+        153,
+        29,
+        126,
+        54
+      ]
+    },
+    {
+      "candidate": "b249119cee1a",
+      "id": "area-b249119cee1a",
+      "name": "Around Arthur Ross Architecture Gallery, Columbia GSAPP",
+      "summary": "Nearby stops include Curl and Kent Lawn.",
+      "placeIds": [
+        "ChIJSbiuTT72wokRd5s0Cj_4q8s",
+        "ChIJc7x7Qj72wokR9Fn1IFw4siY",
+        "ChIJ-XStYPf3wokRma9AQRrXdOQ",
+        "ChIJwVBMH3_3wokRkJNn5oHWhQ4",
+        "ChIJZbT0IT72wokRWItIVEd6_cY"
+      ],
+      "walkMeters": 377,
+      "legMeters": [
+        146,
+        15,
+        79,
+        137
+      ]
+    },
+    {
+      "candidate": "bb9665251252",
+      "id": "area-bb9665251252",
+      "name": "Around Battery City Park Esplanade",
+      "summary": "Nearby stops include Rockefeller Park Picnic Area and Pavillion (by Demetri Porphyrios).",
+      "placeIds": [
+        "ChIJRdZDZgBbwokR6jcKDIdy700",
+        "ChIJo75k_RxawokRmAFcw_Zvwr0",
+        "ChIJgyNm-PVbwokRuqIsy6tPzWE",
+        "ChIJq6pqvhxawokRzdgkIsf1y-w",
+        "ChIJ4ex3fRtawokRbJjmIA_H0mo"
+      ],
+      "walkMeters": 657,
+      "legMeters": [
+        9,
+        213,
+        10,
+        426
+      ]
+    },
+    {
+      "candidate": "ee00dc7900f0",
+      "id": "area-ee00dc7900f0",
+      "name": "Around Riverside Park",
+      "summary": "Nearby stops include Little Red Lighthouse Trailhead and Plaza Lafayette & Riverside Lookout.",
+      "placeIds": [
+        "ChIJSR_SBAD3wokRbw73_hZ7B-Q",
+        "ChIJx-CqMvH3wokRdzZQ5nO0EYI",
+        "ChIJuT3RcwD3wokRUA4QXVajpxM",
+        "ChIJu36GYKH2wokRJK0o1o04vzs",
+        "ChIJ01qo8KH2wokRNQnIYnNVWd4"
+      ],
+      "walkMeters": 343,
+      "legMeters": [
+        78,
+        16,
+        27,
+        222
+      ]
+    },
+    {
+      "candidate": "a9f544201ac0",
+      "id": "area-a9f544201ac0",
+      "name": "Around Sutton Park",
+      "summary": "Nearby stops include Mirador Queensboro Bridge and Sutton Place Park North.",
+      "placeIds": [
+        "ChIJJWbHCwBZwokRJsdt3UQ65AA",
+        "ChIJ03aH9d1YwokRvQR05CLrHUQ",
+        "ChIJrUs3nEdZwokRc-ZM8vYS1uc",
+        "ChIJE92wXI9ZwokRJrsnFlu6w74",
+        "ChIJncHQRjRZwokRifsX5Nd6dA0"
+      ],
+      "walkMeters": 686,
+      "legMeters": [
+        0,
+        212,
+        196,
+        277
+      ]
+    },
+    {
+      "candidate": "38dd35debc05",
+      "id": "area-38dd35debc05",
+      "name": "Around Gallery M",
+      "summary": "Nearby stops include Harlem Walk of Fame and Harlem Valley Garden.",
+      "placeIds": [
+        "ChIJG9tpNHH2wokRhXzT16BuqQQ",
+        "ChIJyXurfXz3wokRuqyB-WQ7Vrk",
+        "ChIJh9rWa3H2wokRuuqFnk4JOI0",
+        "ChIJmU3ycHH2wokR6A8gMLe9sNY",
+        "ChIJXwU26XP2wokRnHIyPcUVYZw"
+      ],
+      "walkMeters": 900,
+      "legMeters": [
+        264,
+        246,
+        65,
+        325
+      ]
+    },
+    {
+      "candidate": "e2d509c5bace",
+      "id": "area-e2d509c5bace",
+      "name": "Around Minerva Bernardino Greenstreet",
+      "summary": "Nearby stops include On Broadway Performing Arts Training Program and Amsterdam Garden.",
+      "placeIds": [
+        "ChIJ90C8h3P3wokRqljd5X78N5c",
+        "ChIJp9dJfKH3wokRf8docfKEGF0",
+        "ChIJR1Gq9jz2wokRu_DCMP8RR_w",
+        "ChIJ0TcB9Dz2wokRaKB6K88Lkx0",
+        "ChIJcSPbKoD3wokRFmTKdrJ-gA4"
+      ],
+      "walkMeters": 492,
+      "legMeters": [
+        189,
+        123,
+        0,
+        181
+      ]
+    },
+    {
+      "candidate": "78d13488ba05",
+      "id": "area-78d13488ba05",
+      "name": "Around Burnus Mcknight",
+      "summary": "Nearby stops include Two in the Bush: A Standup Comedy Showcase and Broadway Malls.",
+      "placeIds": [
+        "ChIJTZc2IWP2wokR4jXcdwbuoV4",
+        "ChIJFcAVWzz3wokRw7A5-4bKHNs",
+        "ChIJ0VBZAmP2wokRHASq_n3KNp4",
+        "ChIJoQ42rWP2wokRplSko9jJj7c"
+      ],
+      "walkMeters": 398,
+      "legMeters": [
+        152,
+        85,
+        162
+      ]
+    },
+    {
+      "candidate": "e3e0880e81ea",
+      "id": "area-e3e0880e81ea",
+      "name": "Around East River Esplanade",
+      "summary": "Nearby stops include Public Plaza 626 1st Avenue and Manhattan Place Public Plaza.",
+      "placeIds": [
+        "ChIJQychxhpZwokRwtfheAgnI0o",
+        "ChIJqeb0dcVZwokRmMjmMRdO2ig",
+        "ChIJ0W4eCABZwokRNLa4DGhqaZw",
+        "ChIJ61QpcwVZwokRKRSfanl07Ro",
+        "ChIJNQiw9Q9ZwokRmjh1gFBhwjE"
+      ],
+      "walkMeters": 639,
+      "legMeters": [
+        183,
+        76,
+        133,
+        247
+      ]
+    },
+    {
+      "candidate": "4456025d44e6",
+      "id": "area-4456025d44e6",
+      "name": "Around The Sovereign Public Plaza",
+      "summary": "Nearby stops include Public Plaza and The Evangeline Blashfield Public Fountain.",
+      "placeIds": [
+        "ChIJ4Q9mCABZwokRcunZ2NWzYPQ",
+        "ChIJa2ZXFgBZwokRBiyRGDC3XFc",
+        "ChIJNSAd5cRZwokRs-5GT6hyqJw",
+        "ChIJibPhfQBZwokRCu_dHOrtZa0",
+        "ChIJZWcFi-dYwokRs_xTzIU_H4k"
+      ],
+      "walkMeters": 674,
+      "legMeters": [
+        234,
+        13,
+        285,
+        143
+      ]
+    },
+    {
+      "candidate": "129ab7f646b8",
+      "id": "area-129ab7f646b8",
+      "name": "Around River Bank Park",
+      "summary": "Nearby stops include Dorrance Brooks Square and James Baldwin Lawn.",
+      "placeIds": [
+        "ChIJc5fKEgD3wokRzVpc08lj8jk",
+        "ChIJVQrQIHD2wokR5XOPmdK737w",
+        "ChIJNUqfpuf3wokR0bCJKQ-_yjo",
+        "ChIJa2BZEpL3wokRIxv0YF92Xdo",
+        "ChIJJ3GtBG_2wokRYuqbrrMN7GQ"
+      ],
+      "walkMeters": 641,
+      "legMeters": [
+        59,
+        183,
+        230,
+        170
+      ]
+    },
+    {
+      "candidate": "c789f23180ba",
+      "id": "area-c789f23180ba",
+      "name": "Around Ahearn Park",
+      "summary": "Nearby stops include Harry De Jur Playhouse and Concordia Studio.",
+      "placeIds": [
+        "ChIJg27-rypawokR3VI5GWB_ziQ",
+        "ChIJsVrgsypawokRjuyQw4405Bs",
+        "ChIJ6XiRDS9ZwokRX1mBb-kbnOo",
+        "ChIJbS2tMABbwokRgF-XwpQ7rps",
+        "ChIJxRWOWUhbwokRGZSaI1_9Vjw"
+      ],
+      "walkMeters": 444,
+      "legMeters": [
+        83,
+        99,
+        52,
+        210
+      ]
+    },
+    {
+      "candidate": "cebbdcfcddda",
+      "id": "area-cebbdcfcddda",
+      "name": "Around Harbor View Lawn",
+      "summary": "Nearby stops include Brooklyn Bridge Park Viewing Point and Pier 1 Salt Marsh.",
+      "placeIds": [
+        "ChIJ1UmVAABbwokRzn2kqFwpits",
+        "ChIJJ_CzGQRbwokRoRU7Zc6TMPk",
+        "ChIJC-c4nzlawokR_rgJJj28R94",
+        "ChIJg01JnDlawokRx8bPupQNm60",
+        "ChIJh6G9_0xbwokRPWkwfC3v5po"
+      ],
+      "walkMeters": 338,
+      "legMeters": [
+        3,
+        109,
+        67,
+        160
+      ]
+    },
+    {
+      "candidate": "bba12173609a",
+      "id": "area-bba12173609a",
+      "name": "Around פסל החירות",
+      "summary": "Nearby stops include Statue of Liberty Museum and NY City Skyline Vista Point.",
+      "placeIds": [
+        "ChIJ3V_-WkNRwokRru6nIvk6GpY",
+        "ChIJ36MdVhFRwokRwzmrU---9ys",
+        "ChIJK67dxY5QwokR7drq9WFETbk",
+        "ChIJPTacEpBQwokRKwIlDXelxkA",
+        "ChIJ1ciig5lRwokRERTAns0tWk8"
+      ],
+      "walkMeters": 376,
+      "legMeters": [
+        99,
+        45,
+        232,
+        0
+      ]
+    },
+    {
+      "candidate": "45833fc832ca",
+      "id": "area-45833fc832ca",
+      "name": "Around Uptown Grand Central Plaza",
+      "summary": "Nearby stops include Murals and Corn Exchange Building.",
+      "placeIds": [
+        "ChIJhVQFQQD3wokRoACY8vKVWZ0",
+        "ChIJI0j7qwv2wokRRqrypn9MPpc",
+        "ChIJ59MKEQD3wokRqfSP0FWzqfU",
+        "ChIJqSW5rQv2wokRp9FjG1IGEww",
+        "ChIJ1d2kgYL3wokRqnz6iUZhPL0"
+      ],
+      "walkMeters": 163,
+      "legMeters": [
+        30,
+        20,
+        21,
+        93
+      ]
+    },
+    {
+      "candidate": "2ca5c91e501a",
+      "id": "area-2ca5c91e501a",
+      "name": "Around Diaspora Now Inc.",
+      "summary": "Nearby stops include William A. Harris Garden and Hooper Fountain.",
+      "placeIds": [
+        "ChIJwd1WNIf2wokRALegsR-YaNw",
+        "ChIJccS-6YD2wokRIcO6iEmccCg",
+        "ChIJ-Wfo44D2wokROUmqEbuPYF8",
+        "ChIJYwpXHd_3wokRNrEw_OeupP4",
+        "ChIJh3cvRgD3wokR8Hlep5pC40s"
+      ],
+      "walkMeters": 847,
+      "legMeters": [
+        200,
+        94,
+        89,
+        465
+      ]
+    },
+    {
+      "candidate": "ec724178fce8",
+      "id": "area-ec724178fce8",
+      "name": "Around Museum of the City of New York",
+      "summary": "Nearby stops include El Museo del Barrio and Conservatory Garden.",
+      "placeIds": [
+        "ChIJi4hYtB32wokR1Npx_Tv7phk",
+        "ChIJWT0gUBz2wokRNcAxVUphAAs",
+        "ChIJh70nPBz2wokR7EWPEdNPP9s",
+        "ChIJOZiJBs_3wokRxRU8igwI82w",
+        "ChIJveyiMRz2wokREcluZri7Adk"
+      ],
+      "walkMeters": 483,
+      "legMeters": [
+        113,
+        179,
+        65,
+        126
+      ]
+    },
+    {
+      "candidate": "215637d3334d",
+      "id": "area-215637d3334d",
+      "name": "Around Linden Terrace",
+      "summary": "Nearby stops include Billings Arcade and Heather Garden.",
+      "placeIds": [
+        "ChIJkzjnbQD1wokRv75IHsbT3Qs",
+        "ChIJcQrrBgH1wokRJ1rTMzp8Wbc",
+        "ChIJL_hVtuH1wokRCmpFi8dCcW0",
+        "ChIJxT2ueAH0wokR4Pkn5FUVAHs",
+        "ChIJUdpqUPb1wokRS2WHBOOOlcU"
+      ],
+      "walkMeters": 570,
+      "legMeters": [
+        193,
+        121,
+        57,
+        199
+      ]
+    },
+    {
+      "candidate": "aab3a9b01626",
+      "id": "area-aab3a9b01626",
+      "name": "Around Simon Wallace Design House",
+      "summary": "Nearby stops include Wild Geese Gallery and The Butternut.",
+      "placeIds": [
+        "ChIJ_wZmUQBZwokRISg3GEQ2pu0",
+        "ChIJ2R1PpXBZwokRCaQoYz9Xe0Y",
+        "ChIJz-OfWBdZwokR1GvErGDmTL0",
+        "ChIJ62VOeIZYwokRQwpWIK3w4aU",
+        "ChIJtcljhoZYwokR9zr4IjzzxzI"
+      ],
+      "walkMeters": 447,
+      "legMeters": [
+        111,
+        83,
+        120,
+        133
+      ]
+    },
+    {
+      "candidate": "380adf29495b",
+      "id": "harlem-125th",
+      "name": "Harlem around 125th Street",
+      "summary": "Visit the Studio Museum, neighborhood galleries and a monument around 125th Street.",
+      "placeIds": [
+        "ChIJ_ShwXw32wokRQJpaKAIcCOo",
+        "ChIJG5B4qRL2wokRfgxAthsmL9E",
+        "ChIJF0IREQD3wokRc3OTXmCXxpc",
+        "ChIJ61wwlxL2wokRqW--JKXsvyQ",
+        "ChIJPabWkBL2wokR2NKd-7a6W4o"
+      ],
+      "walkMeters": 259,
+      "legMeters": [
+        95,
+        15,
+        145,
+        5
+      ]
+    },
+    {
+      "candidate": "57eae35cf281",
+      "id": "area-57eae35cf281",
+      "name": "Around Labouret Private Gallery llc.",
+      "summary": "Nearby stops include Lindley House and Scandinavia House.",
+      "placeIds": [
+        "ChIJO2iCwAZZwokRASOEpVTrXCM",
+        "ChIJ7QYh1gZZwokRQgSBBv50DdI",
+        "ChIJdZxaIAdZwokRIojOSbzyjBU",
+        "ChIJ6eWw92ZZwokRlIIiMTR9Ebc",
+        "ChIJCRYIAQdZwokRrqQRAgpr2TU"
+      ],
+      "walkMeters": 592,
+      "legMeters": [
+        176,
+        85,
+        132,
+        200
+      ]
+    },
+    {
+      "candidate": "cd1596fc4af6",
+      "id": "area-cd1596fc4af6",
+      "name": "Around Stephan Weiss Park",
+      "summary": "Nearby stops include Eli Klein Gallery and Marsha P. Johnson Memorial Fountain.",
+      "placeIds": [
+        "ChIJH-D8dY5ZwokRi9frCdihnlk",
+        "ChIJ3R55SOxZwokROhqjREHUxGE",
+        "ChIJr2xX_WtZwokRmCTH0aFgfNY",
+        "ChIJC2TtbexZwokR9qrdjaz-aI8"
+      ],
+      "walkMeters": 306,
+      "legMeters": [
+        143,
+        164,
+        0
+      ]
+    },
+    {
+      "candidate": "b01b09ea7bdb",
+      "id": "area-b01b09ea7bdb",
+      "name": "Around Pier 86 at Hudson River Park",
+      "summary": "Nearby stops include Pier 86 Pedestrian Bridge and USS Intrepid propeller.",
+      "placeIds": [
+        "ChIJ5UcyXQBZwokRlVTvaPu7cD8",
+        "ChIJ3SzdjthZwokRIoqLJBEGBK0",
+        "ChIJy9DnOwBZwokRWplDCPmvaOM",
+        "ChIJM-YbBk5YwokRPO4XIEBUcNU"
+      ],
+      "walkMeters": 294,
+      "legMeters": [
+        125,
+        7,
+        162
+      ]
+    },
+    {
+      "candidate": "c7cf45c34a11",
+      "id": "area-c7cf45c34a11",
+      "name": "Around Hudson River Park Trust",
+      "summary": "Nearby stops include Hudson River Park and Pier 40 at Hudson River Park.",
+      "placeIds": [
+        "ChIJq6qqr8dZwokRNqYPAJcjKas",
+        "ChIJ5aLwb5dZwokR4EzyKJoh3mQ",
+        "ChIJ9dHvB_JZwokRowYQ7b1LdAY",
+        "ChIJ3VWJX6VZwokRu3-AciyXs30",
+        "ChIJBYFPstxbwokRh9j6gzFMuFI"
+      ],
+      "walkMeters": 389,
+      "legMeters": [
+        85,
+        40,
+        63,
+        202
+      ]
+    },
+    {
+      "candidate": "3303e05ac3e2",
+      "id": "tudor-city",
+      "name": "Tudor City gardens",
+      "summary": "Explore the Ford Foundation atrium, Tudor City Greens and the East River overlook.",
+      "placeIds": [
+        "ChIJ3XCUlRxZwokRYbPuE3K9QlM",
+        "ChIJ68T3fABZwokRijJzBaUD-Fg",
+        "ChIJD8jZuRxZwokRGfLCZzEpjOk",
+        "ChIJgznbJABZwokRYQQuN-5igdM"
+      ],
+      "walkMeters": 551,
+      "legMeters": [
+        197,
+        160,
+        195
+      ]
+    },
+    {
+      "candidate": "b00ab3bb32c7",
+      "id": "area-b00ab3bb32c7",
+      "name": "Around Audobon Plaza",
+      "summary": "Nearby stops include McKenna Square and Alianza Dominicana Cultural Center.",
+      "placeIds": [
+        "ChIJlWeC15z2wokRde4A_j6K9ag",
+        "ChIJn-yacQD3wokRXroPgD_mLUc",
+        "ChIJr_wN5pz2wokRek7Q9AHHl44",
+        "ChIJv75EX5z2wokR9lLVnOLKYbk",
+        "ChIJ41aeopz2wokROk-IEAdexpA"
+      ],
+      "walkMeters": 444,
+      "legMeters": [
+        114,
+        62,
+        130,
+        138
+      ]
+    },
+    {
+      "candidate": "e01c84935081",
+      "id": "area-e01c84935081",
+      "name": "Around South Lawn/Quiet Lawn",
+      "summary": "Nearby stops include Arthur Ross Pinetum and The Great Lawn.",
+      "placeIds": [
+        "ChIJsw-uFJpYwokR5x3yq9tDzEM",
+        "ChIJd7iQrJBYwokROrpPbxeQsUc",
+        "ChIJDRjNApFYwokRbjdoHPQd5-U",
+        "ChIJ4zGFAZpYwokRGUGph3Mf37k"
+      ],
+      "walkMeters": 280,
+      "legMeters": [
+        140,
+        131,
+        10
+      ]
+    },
+    {
+      "candidate": "360cefc5da9d",
+      "id": "area-360cefc5da9d",
+      "name": "Around Saint Mark's Garden",
+      "summary": "Nearby stops include Osage Orange Tree and El Barrio.",
+      "placeIds": [
+        "ChIJLw7Bv_71wokRE9-V3EZQhp0",
+        "ChIJ50ZwPP31wokRpRNsrNiAmWQ",
+        "ChIJW1A2Iv31wokRe01KyHqXRf4",
+        "ChIJxXzAPP31wokRk03oKI3VOq0",
+        "ChIJPRB9NwD1wokRELsUzSUqQK4"
+      ],
+      "walkMeters": 408,
+      "legMeters": [
+        206,
+        1,
+        14,
+        188
+      ]
+    },
+    {
+      "candidate": "e28916f9b1b5",
+      "id": "area-e28916f9b1b5",
+      "name": "Around Randalls Island Field 17",
+      "summary": "Nearby stops include Randall’s Island Field #38 and Randall’s Island Field #13.",
+      "placeIds": [
+        "ChIJLVeG7fH1wokRhA4atiZMyy0",
+        "ChIJr2C0GvL1wokRn4Xb50QOIS4",
+        "ChIJ52a8-e31wokRDcF1G6knPt8",
+        "ChIJuZrCxu31wokRCCSuW2U5x2c"
+      ],
+      "walkMeters": 1243,
+      "legMeters": [
+        901,
+        24,
+        319
+      ]
+    },
+    {
+      "candidate": "3a24b95788de",
+      "id": "area-3a24b95788de",
+      "name": "Around FDR Hope Memorial",
+      "summary": "Nearby stops include Southpoint Park and Smallpox Memorial Hospital.",
+      "placeIds": [
+        "ChIJ6T3R2t9YwokRCvOtwtFJEjk",
+        "ChIJCSRB_x9ZwokRgumnsaRDjiA",
+        "ChIJ83B42L1ZwokRzwTTraeIxoI",
+        "ChIJLxSxQgBZwokRuNvoHxg_hnU"
+      ],
+      "walkMeters": 74,
+      "legMeters": [
+        42,
+        24,
+        8
+      ]
+    },
+    {
+      "candidate": "b3e09671e8d8",
+      "id": "area-b3e09671e8d8",
+      "name": "Around Jackson Square",
+      "summary": "Nearby stops include Greenwich substation and Little Spain - La Nacional.",
+      "placeIds": [
+        "ChIJYfqGML5ZwokRYK2jK8PObFc",
+        "ChIJg9O7GABZwokRI7qo_8XJd5w",
+        "ChIJv9ZcFgBZwokRQbGxIxmIpTc",
+        "ChIJ6XBmhaZZwokRlmXoc8vxrsE"
+      ],
+      "walkMeters": 205,
+      "legMeters": [
+        56,
+        110,
+        40
+      ]
+    },
+    {
+      "candidate": "7034519492d6",
+      "id": "area-7034519492d6",
+      "name": "Around Nolan Park",
+      "summary": "Nearby stops include Admiral's House and Harvestworks Art and Technology Building on Governors Island.",
+      "placeIds": [
+        "ChIJzZRULltbwokR8PeE0HiwQ3A",
+        "ChIJ7QVji2VawokRZCr4sI5L480",
+        "ChIJba51rAxbwokRpNfuzYrpavM",
+        "ChIJB4sFpW5bwokR3tbK_1Dy_28",
+        "ChIJ2ynBTWRawokRK38DyDl1dws"
+      ],
+      "walkMeters": 554,
+      "legMeters": [
+        85,
+        148,
+        122,
+        199
+      ]
+    },
+    {
+      "candidate": "8d36d4a11334",
+      "id": "area-8d36d4a11334",
+      "name": "Around Roger Morris Park",
+      "summary": "Nearby stops include Morris-Jumel Community Garden and Sylvan Terrace.",
+      "placeIds": [
+        "ChIJMRmcA4P2wokRjKMXGSjnhQ4",
+        "ChIJO-d-pYP2wokRlY2uhMAJtEE",
+        "ChIJ8xMfToL2wokRzNFCZB5D0jc",
+        "ChIJVVX5yoP2wokRGeJmfXlcMdg",
+        "ChIJYWGvvQ_3wokRrab4ZC_JAIY"
+      ],
+      "walkMeters": 614,
+      "legMeters": [
+        139,
+        123,
+        127,
+        225
+      ]
+    },
+    {
+      "candidate": "c75855781032",
+      "id": "area-c75855781032",
+      "name": "Around SVA Gramercy Gallery",
+      "summary": "Nearby stops include Starta Arta and New York Comedy Club - Midtown.",
+      "placeIds": [
+        "ChIJu_ZLJxdZwokRsZ5GUamBTss",
+        "ChIJQVVxTaBZwokRlpo-sVFowTM",
+        "ChIJ9esxOApZwokR90NQNxR7QRg",
+        "ChIJSbDplQNZwokRcw48lL7Fvpk"
+      ],
+      "walkMeters": 421,
+      "legMeters": [
+        168,
+        253,
+        0
+      ]
+    },
+    {
+      "candidate": "8ce356cd6595",
+      "id": "area-8ce356cd6595",
+      "name": "Around Pa'Lante",
+      "summary": "Nearby stops include 110th Street Block Association and Madison Garden.",
+      "placeIds": [
+        "ChIJx7b_jn33wokRxCt3RocVDbM",
+        "ChIJLRiIzgT2wokRkWJD-_C1vMM",
+        "ChIJpcn9HAD3wokRe9ZDFsKdddo",
+        "ChIJ9zxr3gT2wokRb77EtwdccMo"
+      ],
+      "walkMeters": 265,
+      "legMeters": [
+        0,
+        160,
+        105
+      ]
+    },
+    {
+      "candidate": "52e6135b7742",
+      "id": "area-52e6135b7742",
+      "name": "Around Adam Clayton Powell Jr. Malls",
+      "summary": "Nearby stops include Langston Hughes Playground and Tree of Hope.",
+      "placeIds": [
+        "ChIJAQBAZnL2wokRVhaF8nA6X0s",
+        "ChIJo0YQaVv3wokRZz-lkCtMRL0",
+        "ChIJK20ZMXL2wokRL6QS8E8tJGM",
+        "ChIJr_jqhnX3wokRxYi9AjXjPgM"
+      ],
+      "walkMeters": 363,
+      "legMeters": [
+        132,
+        59,
+        172
+      ]
+    },
+    {
+      "candidate": "1369269d8056",
+      "id": "area-1369269d8056",
+      "name": "Around HomeToHarlem",
+      "summary": "Nearby stops include West 124th Street and West 123rd Street Community Garden.",
+      "placeIds": [
+        "ChIJ_z6gewz2wokRckzxKKyv2yg",
+        "ChIJ0SD-gQ32wokRui1TdKxW8PA",
+        "ChIJidghbJT3wokRc_oahZUh5f0",
+        "ChIJgc1-QwD3wokRpYBDpqLLnyc",
+        "ChIJh3cq98b3wokRY9DISmPYvXw"
+      ],
+      "walkMeters": 574,
+      "legMeters": [
+        223,
+        142,
+        168,
+        42
+      ]
+    },
+    {
+      "candidate": "02fb61cbaf4a",
+      "id": "area-02fb61cbaf4a",
+      "name": "Around Gallery 60 NYC",
+      "summary": "Nearby stops include Tramway Plaza and Roosevelt island tram.",
+      "placeIds": [
+        "ChIJy4WYbOZYwokRe0QhJpPbdrg",
+        "ChIJl_s8tBdZwokRlDSDwzXFFKs",
+        "ChIJDW6mD_NZwokRaDnLaZL7eL4",
+        "ChIJB2G9j9VZwokRCG1HYPcGwbQ",
+        "ChIJfYzyAuZYwokRjQCgzc37Jpc"
+      ],
+      "walkMeters": 443,
+      "legMeters": [
+        157,
+        52,
+        217,
+        18
+      ]
+    },
+    {
+      "candidate": "4fefc2d3505b",
+      "id": "area-4fefc2d3505b",
+      "name": "Around Anya and Andrew Shiva Gallery",
+      "summary": "Nearby stops include Eclipso NYC and IRT Powerhouse.",
+      "placeIds": [
+        "ChIJR56nZXhZwokRZ5ouEJ8Gcrs",
+        "ChIJBUkyc1xYwokRCFFvsTx60xc",
+        "ChIJMYBjiFxYwokRN0O_cJ9UHpw",
+        "ChIJiX0JS1lYwokRHct2eA3hmUk"
+      ],
+      "walkMeters": 550,
+      "legMeters": [
+        134,
+        143,
+        273
+      ]
+    },
+    {
+      "candidate": "9766ce82b292",
+      "id": "area-9766ce82b292",
+      "name": "Around Nicholas Roerich Museum",
+      "summary": "Nearby stops include Straus Park and Schinasi Mansion.",
+      "placeIds": [
+        "ChIJ4zvA1yT2wokRncwNUazVWQw",
+        "ChIJCYAz0Dr2wokRe49DUpkvIL4",
+        "ChIJTcTnZMX3wokR64-xuac6qXo",
+        "ChIJfcWFHAD3wokReUPor-LQvPM"
+      ],
+      "walkMeters": 387,
+      "legMeters": [
+        162,
+        28,
+        197
+      ]
+    },
+    {
+      "candidate": "fa8db4b2b5fb",
+      "id": "area-fa8db4b2b5fb",
+      "name": "Around The National Jazz Museum in Harlem",
+      "summary": "Nearby stops include Astor Row Houses and Maysles Documentary Center.",
+      "placeIds": [
+        "ChIJD6fLnHT2wokRBSG1zzPBLkc",
+        "ChIJoag0QHP2wokRuKUFyoE_Gpo",
+        "ChIJz6L6KHP2wokRjbkkaWZeZI0",
+        "ChIJJbTVyq73wokRlzWYfpVJsyo",
+        "ChIJP0t4DUf3wokRa4XrYHFWmcE"
+      ],
+      "walkMeters": 641,
+      "legMeters": [
+        258,
+        201,
+        155,
+        27
+      ]
+    },
+    {
+      "candidate": "e7615b8b2f52",
+      "id": "area-e7615b8b2f52",
+      "name": "Around Greenacre Park",
+      "summary": "Nearby stops include Dark Horse Comedy Club and Crystal.",
+      "placeIds": [
+        "ChIJGaiaEONYwokR68EFhU8zSNc",
+        "ChIJk6lmzxhawokRRvGgKv8ejNU",
+        "ChIJXwl4E-NYwokRXB0LWp3pdfQ",
+        "ChIJ_R5WCONYwokRuLKtN-C37FY",
+        "ChIJk1BGCONYwokRFtxY69wZEq8"
+      ],
+      "walkMeters": 317,
+      "legMeters": [
+        229,
+        4,
+        69,
+        15
+      ]
+    },
+    {
+      "candidate": "3259e64096e8",
+      "id": "roosevelt-island",
+      "name": "Roosevelt Island Main Street",
+      "summary": "Pair the island gallery with Good Shepherd Plaza, Wildflower Hill and the Meditation Steps.",
+      "placeIds": [
+        "ChIJE_84XQBZwokRjWuBz6-Y2Xs",
+        "ChIJZ3bCKrVZwokRAFdBR4k33FU",
+        "ChIJddj0IsVYwokRYbMdIR1x__A",
+        "ChIJH2NghwhZwokRbsvJQimPHhc"
+      ],
+      "walkMeters": 494,
+      "legMeters": [
+        272,
+        35,
+        187
+      ]
+    },
+    {
+      "candidate": "e9efa391e9bc",
+      "id": "area-e9efa391e9bc",
+      "name": "Around Gallery MC",
+      "summary": "Nearby stops include Juan Alonso and Irish Arts Center.",
+      "placeIds": [
+        "ChIJd0A6CFBYwokRUuEJB5NYfdg",
+        "ChIJERKFCVBYwokR6b887xqWke4",
+        "ChIJiwavmVpYwokRQ93Q8ZodngE",
+        "ChIJrbOpmVpYwokRngdOksvmW6Y",
+        "ChIJzevAJGlZwokR7CD-I7JdkCw"
+      ],
+      "walkMeters": 298,
+      "legMeters": [
+        46,
+        123,
+        6,
+        123
+      ]
+    },
+    {
+      "candidate": "66919cdd3e1d",
+      "id": "area-66919cdd3e1d",
+      "name": "Around Ned Martin Gallery",
+      "summary": "Nearby stops include Our Little Green Acre (Garden Eight) and Hancock Park.",
+      "placeIds": [
+        "ChIJLQDhEhP2wokRf6dv9xr9zVQ",
+        "ChIJdUKStvT1wokRtTAwyZ1FrZI",
+        "ChIJK3YoURP2wokRaakkgyKAoM4",
+        "ChIJpdCfXBP2wokRgvJWe11fD7k",
+        "ChIJpXl1NBP2wokRjpw_FRD5PGA"
+      ],
+      "walkMeters": 448,
+      "legMeters": [
+        125,
+        93,
+        81,
+        149
+      ]
+    },
+    {
+      "candidate": "5ca3d8ef9f72",
+      "id": "area-5ca3d8ef9f72",
+      "name": "Around Riverside-West End Historic District",
+      "summary": "Nearby stops include Robert Oppenheimer's Home and Liz Lemon’s Apartment.",
+      "placeIds": [
+        "ChIJJdo4ihhZwokRE3O6cSww2DM",
+        "ChIJqZGTEn1ZwokRXgAyy-qHLZ4",
+        "ChIJG4RlBG1ZwokRIjtz4-_I4qQ",
+        "ChIJTwGkpIFYwokRf5k4y-SDUfg"
+      ],
+      "walkMeters": 321,
+      "legMeters": [
+        174,
+        58,
+        90
+      ]
+    },
+    {
+      "candidate": "bb61654bb09e",
+      "id": "area-bb61654bb09e",
+      "name": "Around 146 - 156 East 89th Street",
+      "summary": "Nearby stops include Former home of Andy Warhol from 1960-1974 and Urban Dunes.",
+      "placeIds": [
+        "ChIJ4Q57FeRZwokRVmD1ReG7euE",
+        "ChIJYS3qUdNZwokRGr-_tWUaSOE",
+        "ChIJc6ylIExZwokRZlyh_Q40c74",
+        "ChIJbQ4shqRYwokRj5fWqoWtTRA",
+        "ChIJbQ4shqRYwokRY15p4jSHUpo"
+      ],
+      "walkMeters": 443,
+      "legMeters": [
+        74,
+        195,
+        114,
+        61
+      ]
+    },
+    {
+      "candidate": "c2c2bafe0465",
+      "id": "area-c2c2bafe0465",
+      "name": "Around Sitting Room Gallery",
+      "summary": "Nearby stops include Elliot Alderson - Mr Robot Apartments and TaThaTa.",
+      "placeIds": [
+        "ChIJK18tAfdbwokRxUEZCUFucMc",
+        "ChIJLYVSEABbwokRcGA36qZ9a3E",
+        "ChIJIyRTlf9bwokRHwOmqccdsFo",
+        "ChIJSRFx_gBcwokRsCkDuY4rQYs"
+      ],
+      "walkMeters": 122,
+      "legMeters": [
+        108,
+        13,
+        1
+      ]
+    },
+    {
+      "candidate": "3fe35b9467a0",
+      "id": "area-3fe35b9467a0",
+      "name": "Around Seneca Village Site",
+      "summary": "Nearby stops include Summit Rock and Tanner’s Spring.",
+      "placeIds": [
+        "ChIJ8anpOoNZwokRkELgpmWmyjw",
+        "ChIJJZ5rBJBYwokRojcf2FMx__Y",
+        "ChIJJxencQBZwokRiv2NG2dibqA",
+        "ChIJkyleOQBZwokRzZ_h_Rk-G3A"
+      ],
+      "walkMeters": 459,
+      "legMeters": [
+        144,
+        131,
+        185
+      ]
+    },
+    {
+      "candidate": "444d1effa120",
+      "id": "area-444d1effa120",
+      "name": "Around Outdoor PingPong table",
+      "summary": "Nearby stops include Roosevelt Island Pickleball Courts and Roosevelt Island.",
+      "placeIds": [
+        "ChIJmXe7vwRZwokR9Iebsk_CmhQ",
+        "ChIJReTWslRZwokRez-tnt-QBDA",
+        "ChIJKbbBrptZwokRhPKEd5oBxjM",
+        "ChIJW4BJTABZwokRutB9sWYGgwY",
+        "ChIJkeujdE5ZwokRB9QB59NJKbA"
+      ],
+      "walkMeters": 573,
+      "legMeters": [
+        126,
+        147,
+        113,
+        187
+      ]
+    },
+    {
+      "candidate": "7cb43252e991",
+      "id": "area-7cb43252e991",
+      "name": "Around Cooper Hewitt, Smithsonian Design Museum",
+      "summary": "Nearby stops include The Jewish Museum and James A. Burden Mansion.",
+      "placeIds": [
+        "ChIJYWLHOqJYwokRmkVum_hd7Ss",
+        "ChIJsT8qSaJYwokR-m20OGJUKCA",
+        "ChIJxdQbRqJYwokRtsrkJvAtXsw",
+        "ChIJKcSmZKJYwokRJJJ2vP9taTA",
+        "ChIJowl6fKFYwokR8Y8r0RrGgaA"
+      ],
+      "walkMeters": 566,
+      "legMeters": [
+        156,
+        126,
+        160,
+        124
+      ]
+    },
+    {
+      "candidate": "209fd3f93865",
+      "id": "area-209fd3f93865",
+      "name": "Around Upper East Modern",
+      "summary": "Nearby stops include Primavera Gallery and Valerie Goodman Gallery.",
+      "placeIds": [
+        "ChIJLR18VVxZwokRqL_xgOoYShI",
+        "ChIJsy_13LdZwokRbIcac8rveOo",
+        "ChIJmxurXKVYwokRvNT3s6NFdQs",
+        "ChIJy-bYJaVYwokRl3zOwXmUkW8"
+      ],
+      "walkMeters": 166,
+      "legMeters": [
+        0,
+        0,
+        167
+      ]
+    },
+    {
+      "candidate": "74734c721ed9",
+      "id": "area-74734c721ed9",
+      "name": "Around Broodthaers Society of America",
+      "summary": "Nearby stops include Frank White Memorial Garden and Hope Steven Garden.",
+      "placeIds": [
+        "ChIJwSLQgWT2wokRFeP8fUkb1lM",
+        "ChIJQxzsnGT2wokRxwQHSnHS5Po",
+        "ChIJPfOGQ0T3wokRQtGPJBK5z3Q",
+        "ChIJrZzAp2T2wokRb6CiYzfxPW4",
+        "ChIJf24Zud33wokRv8KFooZxPgU"
+      ],
+      "walkMeters": 602,
+      "legMeters": [
+        59,
+        201,
+        145,
+        198
+      ]
+    },
+    {
+      "candidate": "351bd7182e78",
+      "id": "area-351bd7182e78",
+      "name": "Around Mussel Beach",
+      "summary": "Nearby stops include Pier 35 and Mirador NY - rascacielos.",
+      "placeIds": [
+        "ChIJQ9BnISxawokRX8yjY82bnGU",
+        "ChIJxf7bQyxawokRO-rs19qn3fs",
+        "ChIJTbAnPABbwokR4COe0co9ah4"
+      ],
+      "walkMeters": 79,
+      "legMeters": [
+        57,
+        23
+      ]
+    },
+    {
+      "candidate": "677289995092",
+      "id": "area-677289995092",
+      "name": "Around Emma Goldman Plaque",
+      "summary": "Nearby stops include Upright Citizens Brigade Theatre and Classic Stage Company.",
+      "placeIds": [
+        "ChIJYwz0-YJZwokR1XOunnE1Pe4",
+        "ChIJRU2OSWRZwokREYObIQN35g0",
+        "ChIJveAZz55ZwokRiq_jyITazwg",
+        "ChIJ_4vCq55ZwokRIjJSXWnH_0c",
+        "ChIJhRtmUZlZwokRkQOpUZlUGZ8"
+      ],
+      "walkMeters": 674,
+      "legMeters": [
+        293,
+        104,
+        195,
+        82
+      ]
+    },
+    {
+      "candidate": "923a3518da93",
+      "id": "area-923a3518da93",
+      "name": "Around Frederick Douglass Circle Plaza",
+      "summary": "Nearby stops include Electric Ladybug Garden and Frederick Douglass Sculpture and Water Wall.",
+      "placeIds": [
+        "ChIJZRw_fxf2wokRPN0lNGm36YQ",
+        "ChIJq6rqGBj2wokRsGw-G1np-20",
+        "ChIJ16PbGBj2wokRdX0RlI-j5cM",
+        "ChIJidR_v6X3wokRFJ1EzFf6MxU"
+      ],
+      "walkMeters": 533,
+      "legMeters": [
+        220,
+        35,
+        278
+      ]
+    },
+    {
+      "candidate": "3d4afeb00fdf",
+      "id": "area-3d4afeb00fdf",
+      "name": "Around Bellaron Gallery",
+      "summary": "Nearby stops include Ellie’s Park and Marymount Manhattan Theater.",
+      "placeIds": [
+        "ChIJgYGe0FNZwokR1K-MHlx4pzw",
+        "ChIJZcN6qiVZwokRaCeCLGgTqRA",
+        "ChIJmfz3beRYwokRhriUxlPCjcA",
+        "ChIJcccqQABZwokRysAY8_7KA6U",
+        "ChIJg3v1VcBYwokRomArih0Cohg"
+      ],
+      "walkMeters": 1001,
+      "legMeters": [
+        278,
+        277,
+        209,
+        236
+      ]
+    },
+    {
+      "candidate": "ea727e19cfac",
+      "id": "area-ea727e19cfac",
+      "name": "Around Elizabeth Sutton Collection",
+      "summary": "Nearby stops include Beekman Hill and Paul Rudolph Townhouse.",
+      "placeIds": [
+        "ChIJXejTrmZZwokRcGCjGf7GIxc",
+        "ChIJ_aekSnxZwokRu8yGfg3saX4",
+        "ChIJiZx87uFYwokREJeZO96JxAQ",
+        "ChIJf6bQ6eFYwokRZ9lKXTVumsI"
+      ],
+      "walkMeters": 274,
+      "legMeters": [
+        121,
+        146,
+        8
+      ]
+    },
+    {
+      "candidate": "9a4fb1f7b242",
+      "id": "area-9a4fb1f7b242",
+      "name": "Around Oak Tree Triangle",
+      "summary": "Nearby stops include Fort Cockhill and Straus Mansion Site.",
+      "placeIds": [
+        "ChIJtYNzrvrzwokRaVfnAkfw-Fw",
+        "ChIJtx9xngzzwokRNizh70JgXJ8",
+        "ChIJ_d2CmRrzwokRviMNXacL6g4",
+        "ChIJixhsti7zwokRjgGwnyUlQek",
+        "ChIJJTwyS0vzwokRQp1Kd54xBaM"
+      ],
+      "walkMeters": 382,
+      "legMeters": [
+        123,
+        53,
+        158,
+        48
+      ]
+    },
+    {
+      "candidate": "db6a2d0029d5",
+      "id": "area-db6a2d0029d5",
+      "name": "Around Moments. Gallery",
+      "summary": "Nearby stops include Atlantic Theater Company and Metro Private Cinema - Chelsea.",
+      "placeIds": [
+        "ChIJc6zAFr9ZwokRGlGJ7imuflw",
+        "ChIJy8-W6i9ZwokRj1O-zgYP-dY",
+        "ChIJIyNmr6FZwokRN3jVlU0NK7g",
+        "ChIJuVDdcAtZwokR-L67dHeDT3w"
+      ],
+      "walkMeters": 422,
+      "legMeters": [
+        157,
+        266,
+        0
+      ]
+    },
+    {
+      "candidate": "aedbff208a0e",
+      "id": "area-aedbff208a0e",
+      "name": "Around Fort Washington Park",
+      "summary": "Nearby stops include Hudson show view and American Redout Marker.",
+      "placeIds": [
+        "ChIJ0Q6IKwD3wokRMM31sUDTJNw",
+        "ChIJk3-mu6P2wokRJwRIwl08irA",
+        "ChIJd1GHP5j2wokRj6Z5FjdVLvs",
+        "ChIJZS7xxaL2wokRoRPOpwdppgg"
+      ],
+      "walkMeters": 347,
+      "legMeters": [
+        111,
+        21,
+        215
+      ]
+    },
+    {
+      "candidate": "0417f810f0db",
+      "id": "area-0417f810f0db",
+      "name": "Around Harlem Rose Garden",
+      "summary": "Nearby stops include Collyer Brothers Park and Langston Hughes House.",
+      "placeIds": [
+        "ChIJeSYdzHT2wokR8lXB67ft4nA",
+        "ChIJgfyLtnT2wokRl_Y_9D17ffU",
+        "ChIJeTrTIQD3wokRE5kTqZFGRaQ",
+        "ChIJp78WnQz2wokRJckjinfLgQA"
+      ],
+      "walkMeters": 543,
+      "legMeters": [
+        144,
+        182,
+        217
+      ]
+    },
+    {
+      "candidate": "94ec3d353e0c",
+      "id": "area-94ec3d353e0c",
+      "name": "Around York Theatre Company",
+      "summary": "Nearby stops include Theater at St. Jean and St Jean's Players Theatre.",
+      "placeIds": [
+        "ChIJw5RVo-RYwokRsw_KD_SKvug",
+        "ChIJldyFZ5VYwokROwuAeD33Exw",
+        "ChIJv8ZNUJVYwokRwmilbmOmuv0"
+      ],
+      "walkMeters": 188,
+      "legMeters": [
+        6,
+        183
+      ]
+    },
+    {
+      "candidate": "0f4d07fe4cc2",
+      "id": "area-0f4d07fe4cc2",
+      "name": "Around Actress266' Public Temporary Monuments",
+      "summary": "Nearby stops include Willard and Dorothy Whitney Straight Mansion and Mrs. Amory S. Carhart House.",
+      "placeIds": [
+        "ChIJyUwS8PZZwokRDQEgAPg4PXk",
+        "ChIJyZoDNABZwokRqgdzB7TrtD0",
+        "ChIJwyJCYt5ZwokRIl_9ermw84c",
+        "ChIJzZbFCkdZwokRzJXJFfpVI9s",
+        "ChIJm7dq1ylZwokRQb6Zhp8om9k"
+      ],
+      "walkMeters": 295,
+      "legMeters": [
+        37,
+        118,
+        139,
+        0
+      ]
+    },
+    {
+      "candidate": "972a34d7f0a3",
+      "id": "area-972a34d7f0a3",
+      "name": "Around General Grant National Memorial",
+      "summary": "Nearby stops include Sakura Park and Neidorff-Karpati Hall.",
+      "placeIds": [
+        "ChIJoxqn-kD2wokRLvhOLfAneU8",
+        "ChIJ6ZV3WUD2wokRd56jEa1BSjg",
+        "ChIJ9SrhjaT3wokRY29W_HQqmB0",
+        "ChIJEXltawD3wokRtNUQQwXobUM"
+      ],
+      "walkMeters": 994,
+      "legMeters": [
+        337,
+        122,
+        535
+      ]
+    },
+    {
+      "candidate": "2047978f8862",
+      "id": "area-2047978f8862",
+      "name": "Around Hispanic Society Museum & Library",
+      "summary": "Nearby stops include Ilka Tanya Payán Park and Audubon Terrace Historic District.",
+      "placeIds": [
+        "ChIJLS970YX2wokRzxRfvgA2ygg",
+        "ChIJv9uJC4b2wokRI7r1wOp3AHw",
+        "ChIJrXNseYb2wokRfrTFR0TkxBs",
+        "ChIJPcYcX4b2wokRNpwFvevCFzY"
+      ],
+      "walkMeters": 467,
+      "legMeters": [
+        135,
+        23,
+        309
+      ]
+    },
+    {
+      "candidate": "874db6a7f80c",
+      "id": "area-874db6a7f80c",
+      "name": "Around Johnny's Spaha Salsa",
+      "summary": "Nearby stops include Julio Valdez Studio, LLC and Julia De Burgos Latino Cultural Center.",
+      "placeIds": [
+        "ChIJFzfv_QL2wokRKp2p8K6uMAo",
+        "ChIJE6E3FAP2wokRs4HmoHysq2s",
+        "ChIJtf2OJwP2wokRkSkKunEjpVY",
+        "ChIJAYFBy6z3wokR6Rg4K4HplaA"
+      ],
+      "walkMeters": 430,
+      "legMeters": [
+        180,
+        110,
+        141
+      ]
+    },
+    {
+      "candidate": "ad6db81373f9",
+      "id": "area-ad6db81373f9",
+      "name": "Around Locomotive Lawn",
+      "summary": "Nearby stops include Riverside Park South Locomotive and Riverside Park South.",
+      "placeIds": [
+        "ChIJXfUJx1xZwokRla8SBHK1XXY",
+        "ChIJXYTPKwBZwokRRz4wbsqmwlA",
+        "ChIJseNBN2dYwokRWQY41I7ZzvE"
+      ],
+      "walkMeters": 435,
+      "legMeters": [
+        3,
+        433
+      ]
+    },
+    {
+      "candidate": "dbbadd48d0a0",
+      "id": "area-dbbadd48d0a0",
+      "name": "Around Warsaw Ghetto Memorial Plaza",
+      "summary": "Nearby stops include Red House and Mount Tom.",
+      "placeIds": [
+        "ChIJq6oWKYdYwokR-7IhU-Gmkvk",
+        "ChIJy-1ea4dYwokRScwsYRb88Vw",
+        "ChIJI1J9wo1ZwokRZ2cA1GHj4qA",
+        "ChIJexKEXIdYwokRT-Sq1qS_JAA"
+      ],
+      "walkMeters": 466,
+      "legMeters": [
+        213,
+        160,
+        93
+      ]
+    },
+    {
+      "candidate": "743b05132450",
+      "id": "area-743b05132450",
+      "name": "Around Albert Burt's Gravesite",
+      "summary": "Nearby stops include William F. Willett's Gravesite and Gardiner Spring’s Gravesite.",
+      "placeIds": [
+        "ChIJHWiEKABdwokRMgDP5wMsbi0",
+        "ChIJOWMVMABdwokRVE8Cq2q67pU",
+        "ChIJzwtjLABdwokRZxo4ZFZJ_e4",
+        "ChIJwSiSVwBdwokR1dyKy0W90jE",
+        "ChIJd65ELgBdwokR_xF2lrtuviY"
+      ],
+      "walkMeters": 246,
+      "legMeters": [
+        23,
+        58,
+        8,
+        157
+      ]
+    },
+    {
+      "candidate": "35f6f5c15ccd",
+      "id": "area-35f6f5c15ccd",
+      "name": "Around Los Herederos",
+      "summary": "Nearby stops include Diversity Plaza and Diversity Triangle.",
+      "placeIds": [
+        "ChIJ3aQi1QZfwokRP3mnnmEaro0",
+        "ChIJbRD3PyZfwokRoj60jhfxQZU",
+        "ChIJWwWhMaRfwokRdJkOhUrA0ww",
+        "ChIJ0_qyQwBfwokRIHBQsXydsmM",
+        "ChIJozdaEwBfwokRQjGftaz-JXY"
+      ],
+      "walkMeters": 317,
+      "legMeters": [
+        68,
+        19,
+        79,
+        151
+      ]
+    },
+    {
+      "candidate": "9d6076a3829e",
+      "id": "area-9d6076a3829e",
+      "name": "Around Haven Press Studio",
+      "summary": "Nearby stops include Nas Mural and Peekabooo 21st Street.",
+      "placeIds": [
+        "ChIJGSv9XDxZwokREld4za9--eQ",
+        "ChIJ53RK0O5ZwokRutg2H_YMpYw",
+        "ChIJ0wbhCLhZwokRDQR_25lcMnM",
+        "ChIJo1a_k79ZwokRLbRSuztJR5k"
+      ],
+      "walkMeters": 407,
+      "legMeters": [
+        180,
+        75,
+        152
+      ]
+    },
+    {
+      "candidate": "6e270f48d789",
+      "id": "area-6e270f48d789",
+      "name": "Around Pari Passu Gallery",
+      "summary": "Nearby stops include Clemens Triangle and Ridgewood Veterans Memorial.",
+      "placeIds": [
+        "ChIJf9jNNvNdwokRY9CFPAFjHmI",
+        "ChIJ1UdvryZcwokRdHoU9163wco",
+        "ChIJ_Tc54BBdwokRXp0OXxuR9CQ",
+        "ChIJ1-oVUyFcwokRGDwwCjvgSSA"
+      ],
+      "walkMeters": 175,
+      "legMeters": [
+        117,
+        57,
+        1
+      ]
+    },
+    {
+      "candidate": "e2e7b113dad9",
+      "id": "area-e2e7b113dad9",
+      "name": "Around Triborough Bridge Playground C",
+      "summary": "Nearby stops include Access Oasis and Triborough Bridge Playground A.",
+      "placeIds": [
+        "ChIJPSdHOf1fwokRKNRBGSQ94JM",
+        "ChIJkyJwQ0VfwokRJkEkFUsw4kE",
+        "ChIJ1yTVPUVfwokR7Q73z0UmhC0",
+        "ChIJa0VcnUBfwokR9nVOvZJ1mqU",
+        "ChIJ9Syd98pfwokRQ0HIhfxtxWw"
+      ],
+      "walkMeters": 985,
+      "legMeters": [
+        87,
+        118,
+        170,
+        611
+      ]
+    },
+    {
+      "candidate": "66d2f29cedd7",
+      "id": "area-66d2f29cedd7",
+      "name": "Around Hunter's Point South Kayak Ramp",
+      "summary": "Nearby stops include Hunter's Point South Park Observation Deck and Hunter's Point South Walking Trail.",
+      "placeIds": [
+        "ChIJszDSRfRZwokRlEdlaQkKMhI",
+        "ChIJ3WdBPQBZwokR6e9PpRkYaIA",
+        "ChIJ54zuEABZwokRN85zRNltx6w",
+        "ChIJu3EO0bRZwokRnHkf1koPea0"
+      ],
+      "walkMeters": 542,
+      "legMeters": [
+        109,
+        277,
+        156
+      ]
+    },
+    {
+      "candidate": "16a1437d717f",
+      "id": "area-16a1437d717f",
+      "name": "Around Green park: 44 Dr/Jackson Av",
+      "summary": "Nearby stops include 00:00 and Court Square Theater.",
+      "placeIds": [
+        "ChIJxdWgTbxZwokR4eJD7opf13E",
+        "ChIJjQESSIVZwokRMRz90tdTTlg",
+        "ChIJJdu8bABZwokRCJShBaN8t_s",
+        "ChIJB09GEN1ZwokRXP4PQfqLOIk",
+        "ChIJ8VX6L39ZwokRLBB4UcoVE_o"
+      ],
+      "walkMeters": 759,
+      "legMeters": [
+        93,
+        87,
+        195,
+        385
+      ]
+    },
+    {
+      "candidate": "fb812073a965",
+      "id": "area-fb812073a965",
+      "name": "Around Pier",
+      "summary": "Nearby stops include Live At The Gantries.",
+      "placeIds": [
+        "ChIJv0wefABZwokR9B0IL1647gE",
+        "ChIJHVRMFCJZwokRLeNruKsGo90"
+      ],
+      "walkMeters": 9,
+      "legMeters": [
+        9
+      ]
+    },
+    {
+      "candidate": "1412ea1b696d",
+      "id": "queens-college",
+      "name": "Queens College arts walk",
+      "summary": "Explore the campus quad, the Godwin-Ternbach Museum and the performing arts venues.",
+      "placeIds": [
+        "ChIJc9_quQthwokRtSc_BGobkPs",
+        "ChIJhapqCl5gwokRdwBrLXFwAlQ",
+        "ChIJ7xOXkV1gwokRFPKVaJ-E2YQ",
+        "ChIJe87-TFxgwokRGUEyHZd8_c4"
+      ],
+      "walkMeters": 529,
+      "legMeters": [
+        139,
+        273,
+        116
+      ]
+    },
+    {
+      "candidate": "cb2f049ebdbf",
+      "id": "hunters-point",
+      "name": "Hunters Point gardens",
+      "summary": "Explore a neighborhood park and community garden, then follow Vernon Boulevard toward a gallery.",
+      "placeIds": [
+        "ChIJVVWVmyNZwokR4LhQpY99AVU",
+        "ChIJkezZCiNZwokRGLpM9FKw6wc",
+        "ChIJH3a6eyNZwokRyo7fxa42Cjs",
+        "ChIJq5GcXSNZwokR5A8B31Voc7A",
+        "ChIJqbe2DglZwokRMUwdcLNz6jM"
+      ],
+      "walkMeters": 602,
+      "legMeters": [
+        252,
+        140,
+        115,
+        95
+      ]
+    },
+    {
+      "candidate": "0cad254b1317",
+      "id": "area-0cad254b1317",
+      "name": "Around Commemoration of the 1964 World's Fair",
+      "summary": "Nearby stops include Queens Theatre and New York State Pavilion.",
+      "placeIds": [
+        "ChIJk4Fhn9dfwokRw3RxWaWqm-o",
+        "ChIJle1VpNdfwokRDdOjylfQhKs",
+        "ChIJraK0AddfwokRUanVE_DU_r8",
+        "ChIJvw2hC_NfwokRNIFnF_s1wgM",
+        "ChIJBSW-bphfwokRuPpxQD1eRRI"
+      ],
+      "walkMeters": 448,
+      "legMeters": [
+        165,
+        127,
+        46,
+        110
+      ]
+    },
+    {
+      "candidate": "76a735733ac7",
+      "id": "area-76a735733ac7",
+      "name": "Around Kingsland Homestead",
+      "summary": "Nearby stops include Weeping Beech Park and Margaret I Carman Green.",
+      "placeIds": [
+        "ChIJHS6KiRlgwokR9H6RYT42tQ8",
+        "ChIJe_jJIRpgwokR2lVAeSCd0Ko",
+        "ChIJQ9p3GBpgwokR7IbddXuuP8E",
+        "ChIJDxYgGxpgwokR98g8ZyxU-QY",
+        "ChIJG3J71whhwokRbx4TwPR95ME"
+      ],
+      "walkMeters": 390,
+      "legMeters": [
+        34,
+        111,
+        56,
+        190
+      ]
+    },
+    {
+      "candidate": "4bc6afcae277",
+      "id": "area-4bc6afcae277",
+      "name": "Around Marlene Yu Museum",
+      "summary": "Nearby stops include Stuart Cinema & Cafe and Ferox Ninja Park - LIC.",
+      "placeIds": [
+        "ChIJiyBS-wJZwokRafwQRPDmFew",
+        "ChIJrSCXK7pfwokRFntQbVmPc9E",
+        "ChIJY0ccJElfwokR4LqAue-W6ho",
+        "ChIJJdsDIa9fwokRa4pwtVXBlI8",
+        "ChIJjyx6ZDNfwokRO3m0SpvI4Dk"
+      ],
+      "walkMeters": 442,
+      "legMeters": [
+        0,
+        7,
+        191,
+        245
+      ]
+    },
+    {
+      "candidate": "c3e3bbf2f750",
+      "id": "area-c3e3bbf2f750",
+      "name": "Around Modernist Gallery",
+      "summary": "Nearby stops include Windmill Garden and Greetings from New York LIC Mural.",
+      "placeIds": [
+        "ChIJo7-b1ANfwokRx2QnRBlF4xE",
+        "ChIJyUAHWStfwokRflI3y7U_YrE",
+        "ChIJKSMOCABfwokR26Wcg4a6LCc",
+        "ChIJQ3xEebFfwokR_T76vDuC4JM"
+      ],
+      "walkMeters": 454,
+      "legMeters": [
+        196,
+        120,
+        138
+      ]
+    },
+    {
+      "candidate": "1b04e2a1eff6",
+      "id": "area-1b04e2a1eff6",
+      "name": "Around Tom Seaver Statue",
+      "summary": "Nearby stops include Jackie Robinson Rotunda and Shea Stadium Home Run Apple.",
+      "placeIds": [
+        "ChIJod5fGM1fwokRvSGpEsRFPwA",
+        "ChIJL13VWatfwokR9kA-qucvwOE",
+        "ChIJ_____95fwokRCi57echKJ-s",
+        "ChIJWbuZId5fwokR22RdZne-AN0"
+      ],
+      "walkMeters": 151,
+      "legMeters": [
+        50,
+        39,
+        62
+      ]
+    },
+    {
+      "candidate": "c50983f4521b",
+      "id": "area-c50983f4521b",
+      "name": "Around Jackson Pond Playground",
+      "summary": "Nearby stops include Jayne Carlson Triangle and Richmond Hill War Memorial.",
+      "placeIds": [
+        "ChIJC2OzHgJewokRMuk7-lOiOfo",
+        "ChIJM1UkBgJewokR_IsKvynAkBQ",
+        "ChIJ19XrCwJewokRVPwun9VMoQc",
+        "ChIJb_8Puf5fwokRJkVcA8mcgi0"
+      ],
+      "walkMeters": 578,
+      "legMeters": [
+        77,
+        181,
+        321
+      ]
+    },
+    {
+      "candidate": "c2ec2aeeca25",
+      "id": "area-c2ec2aeeca25",
+      "name": "Around Manuel de Dios Unanue Triangle",
+      "summary": "Nearby stops include Terraza 7 and Dunningham Triangle.",
+      "placeIds": [
+        "ChIJd7Vuw65fwokRqM3GO96Fgwc",
+        "ChIJN6zJza5fwokRX0DtEkREuBQ",
+        "ChIJ2akIUalfwokRXeM9CMxOIKw",
+        "ChIJQxYrFKlfwokRPl5AOdA3Oas"
+      ],
+      "walkMeters": 414,
+      "legMeters": [
+        67,
+        158,
+        189
+      ]
+    },
+    {
+      "candidate": "46e9dbdb971f",
+      "id": "area-46e9dbdb971f",
+      "name": "Around TEMPEST",
+      "summary": "Nearby stops include TV Eye and Trans-Pecos.",
+      "placeIds": [
+        "ChIJtUDn10pdwokRk4gTZumTbQs",
+        "ChIJWaAmONldwokRTxpcndCc48Y",
+        "ChIJNdM9hyRcwokRxZn8q3VeNNI",
+        "ChIJ__9jdyRcwokRC4r-8O9Noj4"
+      ],
+      "walkMeters": 388,
+      "legMeters": [
+        78,
+        167,
+        144
+      ]
+    },
+    {
+      "candidate": "5f94145bf507",
+      "id": "area-5f94145bf507",
+      "name": "Around A.D.",
+      "summary": "Nearby stops include Field of Rosemary and Korean Square.",
+      "placeIds": [
+        "ChIJffhUj9BfwokRiz-WYHYxxT8",
+        "ChIJPZhYvjRbwokRdGbXKoPfbu8",
+        "ChIJZ764-ZxewokR22-e4PsodUg",
+        "ChIJ6yVTUpxewokRAqWkaKg4NEA"
+      ],
+      "walkMeters": 405,
+      "legMeters": [
+        163,
+        121,
+        120
+      ]
+    },
+    {
+      "candidate": "826f9dd1646c",
+      "id": "area-826f9dd1646c",
+      "name": "Around Herman Hochberg Plaza",
+      "summary": "Nearby stops include Ridgewood Town Square and Low Cinema.",
+      "placeIds": [
+        "ChIJuddvZwBdwokRbhIdiqQUiw4",
+        "ChIJy8BRt_5dwokRN1E5PZFzMEo",
+        "ChIJh7YV-c1dwokRDWF5elk2_aA",
+        "ChIJQ5_ArKhdwokRjteTNZG0MyA"
+      ],
+      "walkMeters": 295,
+      "legMeters": [
+        26,
+        124,
+        145
+      ]
+    },
+    {
+      "candidate": "e7ab8c0ee153",
+      "id": "area-e7ab8c0ee153",
+      "name": "Around 12th Street Public Plaza",
+      "summary": "Nearby stops include Aero Adventure Park and Secret Academy.",
+      "placeIds": [
+        "ChIJkZKFrS1ZwokRbYLlAMENRbw",
+        "ChIJKftbyylZwokRMsNLfr6LcJY",
+        "ChIJV4wA_pZfwokRltlZGHhAXA0",
+        "ChIJQeHuI11ZwokRsHheYKhdpk8",
+        "ChIJcz-yBthYwokRNgBW0ZQ-p0w"
+      ],
+      "walkMeters": 546,
+      "legMeters": [
+        312,
+        0,
+        155,
+        79
+      ]
+    },
+    {
+      "candidate": "9aa9cef4c598",
+      "id": "area-9aa9cef4c598",
+      "name": "Around Daniel Carter Beard Mall",
+      "summary": "Nearby stops include Mom's Couch Comedy and Main Plaza.",
+      "placeIds": [
+        "ChIJR6UFJ5phwokRWLHmovagMtM",
+        "ChIJ6Zm4xw9gwokRmCrI32P7J54",
+        "ChIJVSoK0FdhwokRHiRKrRZUeHs",
+        "ChIJb9U_rRpgwokRS6PS5lyZwYg",
+        "ChIJg3XWRbxhwokRFtj0KA-V2A8"
+      ],
+      "walkMeters": 661,
+      "legMeters": [
+        294,
+        108,
+        161,
+        98
+      ]
+    },
+    {
+      "candidate": "1ba0f0bc3cc3",
+      "id": "area-1ba0f0bc3cc3",
+      "name": "Around Cheeko mural by Son Coro and Big Mato",
+      "summary": "Nearby stops include Sparrow's Nest Community Garden and Louis Simeone Park.",
+      "placeIds": [
+        "ChIJD5rERwBfwokRqqHYC02uPPU",
+        "ChIJZXjWe8xfwokREn1FGvjfpWg",
+        "ChIJabsHjMtfwokR1G6c42nEddE",
+        "ChIJNRU48ctfwokRLijCjM_nks8"
+      ],
+      "walkMeters": 390,
+      "legMeters": [
+        111,
+        114,
+        165
+      ]
+    },
+    {
+      "candidate": "d60e1b891674",
+      "id": "area-d60e1b891674",
+      "name": "Around Rockaway Beach",
+      "summary": "Nearby stops include Beach 52nd St Boardwalk Access and Beach 54th St Boardwalk Access.",
+      "placeIds": [
+        "ChIJV-H9mDVpwokRBAXQ7V9Z_O4",
+        "ChIJh320LO1owokRuRxbgSP4NKk",
+        "ChIJi7EDboRpwokRKmk8taYhthw",
+        "ChIJz5VOzA1pwokRvnS5yX1hIZM",
+        "ChIJv6FTlUtpwokR6PdBvC3O7TE"
+      ],
+      "walkMeters": 570,
+      "legMeters": [
+        68,
+        105,
+        276,
+        122
+      ]
+    },
+    {
+      "candidate": "ecabb0e3941d",
+      "id": "area-ecabb0e3941d",
+      "name": "Around Victory Field",
+      "summary": "Nearby stops include Forest Park Carousel Way and Bench dedications.",
+      "placeIds": [
+        "ChIJ03eDBAZewokRVlxzTwVHPSw",
+        "ChIJEaHEGwBfwokRMF_oL67ibv8",
+        "ChIJm3kxIZVfwokRaSTmxWZt8Y8",
+        "ChIJExxZxGhfwokROS5oZ3jQ-3k"
+      ],
+      "walkMeters": 313,
+      "legMeters": [
+        201,
+        53,
+        60
+      ]
+    },
+    {
+      "candidate": "8950a5c6c1c6",
+      "id": "area-8950a5c6c1c6",
+      "name": "Around Queens Museum",
+      "summary": "Nearby stops include Police World's Fair and Unisphere.",
+      "placeIds": [
+        "ChIJmWMJBtBfwokR5qK7waLcgAM",
+        "ChIJTcmzo2RfwokRNxqvfu6C2hk",
+        "ChIJn11TytlfwokRvgXAIibPBJQ",
+        "ChIJRexG9X1fwokRMLgWmd8CrzM",
+        "ChIJxwgfOX1fwokRWFD8Y7row2w"
+      ],
+      "walkMeters": 427,
+      "legMeters": [
+        45,
+        208,
+        25,
+        149
+      ]
+    },
+    {
+      "candidate": "89adfb31143d",
+      "id": "area-89adfb31143d",
+      "name": "Around Woodside Heights Art Museum",
+      "summary": "Nearby stops include Deseos Lounge (EST.2009) and Happy Space Playground.",
+      "placeIds": [
+        "ChIJmXdb-GpfwokRZsLc1eekgdU",
+        "ChIJnwXGBOBewokRT6yfxZEhphA",
+        "ChIJsz9u7VlfwokRRqkueTl85ng",
+        "ChIJ5Zpb6N9ewokR50RB_G5o5eE"
+      ],
+      "walkMeters": 477,
+      "legMeters": [
+        157,
+        144,
+        176
+      ]
+    },
+    {
+      "candidate": "28cb255909fe",
+      "id": "fort-wadsworth",
+      "name": "Fort Wadsworth overlooks",
+      "summary": "Visit the lookout and the grounds around Battery Weed and Fort Tompkins.",
+      "placeIds": [
+        "ChIJ51TsyQpPwokRBtMas67mQTY",
+        "ChIJl5dlVApPwokRA-YhBmx9VuM",
+        "ChIJw5xkFwBPwokRmZj6rY-81N4"
+      ],
+      "walkMeters": 689,
+      "legMeters": [
+        573,
+        116
+      ]
+    },
+    {
+      "candidate": "b8ad963562de",
+      "id": "alice-austen",
+      "name": "Alice Austen waterfront",
+      "summary": "Explore the house, park and beach around the foot of Hylan Boulevard.",
+      "placeIds": [
+        "ChIJ-7kQDaVPwokROIH316_NDog",
+        "ChIJ59hppaVPwokRTb19z0TfIuY",
+        "ChIJ0Wp-qKVPwokROxaG4TRWKS0"
+      ],
+      "walkMeters": 161,
+      "legMeters": [
+        133,
+        28
+      ]
+    },
+    {
+      "candidate": "b659e5538a20",
+      "id": "area-b659e5538a20",
+      "name": "Around The Noble Maritime Collection",
+      "summary": "Nearby stops include Randall Garden and Weissglass Gazebo.",
+      "placeIds": [
+        "ChIJk30EFxhOwokRPtFU2xH2uTg",
+        "ChIJlSPwShhOwokREId6ANCG78A",
+        "ChIJK_ZXgRdOwokRXL7NO7twjPQ",
+        "ChIJw_2KmiJOwokRtifdssh9kq8",
+        "ChIJ_WBB9hdOwokRCSmj-cqbe0E"
+      ],
+      "walkMeters": 583,
+      "legMeters": [
+        148,
+        219,
+        98,
+        118
+      ]
+    },
+    {
+      "candidate": "3eab1a3a20cc",
+      "id": "area-3eab1a3a20cc",
+      "name": "Around CASPER'S COVE in Stapleton Waterfront Park",
+      "summary": "Nearby stops include Canal Street Waterfront Observation Deck Benches and Maker Park.",
+      "placeIds": [
+        "ChIJLZXGeUZPwokRbhCQ8IR6xN8",
+        "ChIJt_RwWflPwokRrZE7TnxQi6I",
+        "ChIJ4eQQdrxPwokRBYLaZ4TJgmM"
+      ],
+      "walkMeters": 248,
+      "legMeters": [
+        175,
+        73
+      ]
+    }
+  ],
+  "excluded": {}
+}

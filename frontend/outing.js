@@ -4,22 +4,39 @@ window.createOutingEditor=function({get,h,safeImage,straightDistance,mapImageUrl
   const fmt=m=>m>=60?Math.floor(m/60)+"h"+(m%60?" "+m%60+"m":""):m+"m";
   const photo=(p,large=false)=>p?.photo?`<img alt="" loading="lazy" src="${safeImage(large?p.photo.replace(/\?size=marker$/,""):p.photo)}">`:"";
   let guideIndex=0;
+  let firstCard=0,seenStarts=[];
+  function enterGuide(areas){
+    guideIndex=0;firstCard=0;
+    if(!areas?.length)return;
+    try{
+      const saved=JSON.parse(localStorage.getItem("recommendation-starts"));
+      if(Array.isArray(saved))seenStarts=saved.filter(id=>typeof id==="string");
+    }catch{/* Keep using in-memory history if storage is unavailable. */}
+    let options=areas.filter(a=>!seenStarts.includes(a.id));
+    if(!options.length){
+      const previous=seenStarts.at(-1);seenStarts=[];
+      options=areas.length===1?areas:areas.filter(a=>a.id!==previous);
+    }
+    const pick=options[Math.floor(Math.random()*options.length)];
+    firstCard=areas.indexOf(pick);seenStarts.push(pick.id);
+    try{localStorage.setItem("recommendation-starts",JSON.stringify(seenStarts));}catch{}
+  }
   function guide(areas,error,back){
-    const cards=(areas||[]).map(a=>{
+    const cards=(areas?[...areas.slice(firstCard),...areas.slice(0,firstCard)]:[]).map(a=>{
       const stops=a.placeIds.map(get),time=stops.reduce((s,p)=>s+minutes(p),0);
       return `<article class="guide-card" data-walk="${h(a.id)}">
         <div class="guide-leaf">
           <button type="button" class="guide-front guide-photo" aria-label="Show route and stops for ${h(a.name)}" aria-expanded="false">${photo(stops.find(p=>p.photo),true)}</button>
-          <section class="guide-back" aria-label="${h(a.name)} route and stops" inert>
+          <template><section class="guide-back" aria-label="${h(a.name)} route and stops" inert>
             <div class="guide-scroll"><div class="guide-map">
               <button type="button" class="guide-map-cover" aria-label="Show cover for ${h(a.name)}"></button>
               ${stops.map((p,i)=>`<button type="button" class="guide-pin" data-act="stop-card" data-id="${h(p.id)}" aria-label="Stop ${i+1}, ${h(p.name)}"><span>${i+1}</span></button>`).join("")}
             </div>
             <ol class="guide-stops">${stops.map(p=>`<li data-place="${h(p.id)}"><button type="button" data-act="stop-card" data-id="${h(p.id)}"><span class="guide-thumb">${photo(p)}</span><span><strong>${h(p.name)}</strong><small>${h(p.category)}</small></span></button></li>`).join("")}</ol></div>
-          </section>
+          </section></template>
         </div><div class="guide-copy"><strong class="guide-name">${h(a.name)}</strong><span>${h(a.summary)}</span><small>${h(a.borough)} · ${stops.length} stops · ~${fmt(time)} visiting</small></div><footer><button class="pill" data-act="save-area" data-id="${h(a.id)}">Add to trip</button></footer></article>`;
     });
-    return `<section class="full collection like outing-guide"><header class="topbar">${back}<h1>Recommended walks</h1></header>${cards.length?`<div class="guide-stage"><div class="guide-track" aria-label="Recommended walks">${cards.join("")}</div><nav class="guide-pager" aria-label="Browse walks"><button class="round" data-page="-1" aria-label="Previous walk">‹</button><button class="round" data-page="1" aria-label="Next walk">›</button></nav><footer class="guide-mobile-actions"><button class="pill" data-act="save-area" disabled>Add to trip</button></footer></div>`:`<p class="empty">${error?"Walks could not load. Try again.":"No reviewed walks in this catalog yet."}</p>`}</section>`;
+    return `<section class="full collection like outing-guide"><header class="topbar">${back}<h1>Recommendations</h1></header>${cards.length?`<div class="guide-stage"><div class="guide-track" aria-label="Recommendations">${cards.join("")}</div><nav class="guide-pager" aria-label="Browse recommendations"><button class="round" data-page="-1" aria-label="Previous recommendation">‹</button><button class="round" data-page="1" aria-label="Next recommendation">›</button></nav><footer class="guide-mobile-actions"><button class="pill" data-act="save-area" disabled>Add to trip</button></footer></div>`:`<p class="empty">${error?"Recommendations could not load. Try again.":"No recommendations in this catalog yet."}</p>`}</section>`;
   }
   // Draw the stop sequence immediately, then replace it with the walking geometry.
   function routePreview(stops,route){
@@ -59,7 +76,8 @@ window.createOutingEditor=function({get,h,safeImage,straightDistance,mapImageUrl
     const cards=[...track.children],nav=root.querySelector(".guide-pager"),buttons=nav.querySelectorAll("button");
     const mobileAdd=root.querySelector(".guide-mobile-actions button");
     const prepareCard=new Map();
-    for(const card of cards){
+    function mountCard(card){
+      const template=card.querySelector("template");template.replaceWith(template.content);
       const front=card.querySelector(".guide-front"),back=card.querySelector(".guide-back"),cover=card.querySelector(".guide-map-cover");
       const stops=[...card.querySelectorAll("[data-place]")].map(el=>get(el.dataset.place));
       const pins=card.querySelectorAll(".guide-pin"),scroll=card.querySelector(".guide-scroll");
@@ -126,9 +144,11 @@ window.createOutingEditor=function({get,h,safeImage,straightDistance,mapImageUrl
       guideIndex=wrap(slot-offset);
       // Once snapped to an edge cover, move to its identical real card without animation.
       if(loop && (slot===0 || slot===count+1) && Math.abs(track.scrollLeft-slot*width)<1.5)jump(guideIndex);
-      cards.forEach((card,i)=>{card.inert=i!==guideIndex;});
       const current=cards[guideIndex];
       if(current!==active){
+        if(active)active.inert=true;
+        current.inert=false;
+        if(!prepareCard.has(current))mountCard(current);
         mobileAdd.dataset.id=current.dataset.walk;mobileAdd.disabled=false;
         clearTimeout(warmTimer);
         if(active)warmTimer=setTimeout(prepareCard.get(current),120);
@@ -140,6 +160,7 @@ window.createOutingEditor=function({get,h,safeImage,straightDistance,mapImageUrl
       if(!loop)return;
       track.scrollTo({left:(guideIndex+offset+n)*slotWidth(),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
     }
+    cards.forEach(card=>{card.inert=true;});
     nav.hidden=!loop;
     jump(Math.min(guideIndex,count-1));
     sync();track.addEventListener("scroll",sync,{passive:true});
@@ -259,5 +280,5 @@ window.createOutingEditor=function({get,h,safeImage,straightDistance,mapImageUrl
     }
     return best;
   }
-  return {guide,mountGuide,editor,stopList,mountStops,candidate};
+  return {enterGuide,guide,mountGuide,editor,stopList,mountStops,candidate};
 };

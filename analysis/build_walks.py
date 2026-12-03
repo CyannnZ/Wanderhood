@@ -49,13 +49,31 @@ def build(db, reviews, report, publish):
     write(report, dict(candidates=groups, membership=membership))
     if publish:
         areas = []
-        for item in json.loads(reviews.read_text(encoding="utf-8")):
+        reviewed = {a["candidate"]:a for a in json.loads(reviews.read_text(encoding="utf-8"))}
+        audit = json.loads((ROOT/"analysis/routed.json").read_text(encoding="utf8"))
+        routed = {a["candidate"]:a for a in audit["cards"]}
+        if (len(routed)!=len(audit["cards"]) or set(routed) & set(audit["excluded"])
+                or set(routed) | set(audit["excluded"]) != set(groups)):
+            raise ValueError("Route audit is stale or incomplete. Recheck candidates before publishing.")
+        copy = json.loads((ROOT/"analysis/card-copy.json").read_text(encoding="utf8"))
+        lookup = {p["id"]:p for p in places}
+        for key in dict.fromkeys([*reviewed,*routed]):
+            item=routed[key]
+            if key in reviewed and (item["id"],item["placeIds"]) != (reviewed[key]["id"],reviewed[key]["placeIds"]):
+                raise ValueError("Curated order changed; recheck "+key)
+            item = item | reviewed.get(key,{}) | copy.get(key,{})
             g = groups[item["candidate"]]
             ids = item["placeIds"]
-            if not (g["onLand"] and g["spanMeters"] <= 750 and 2 <= len(set(ids)) == len(ids) <= 27
+            xy=[(lookup[i]["longitude"],lookup[i]["latitude"]) for i in ids]
+            hull=MultiPoint(xy).convex_hull
+            span=haversine_distances(np.radians([(y,x) for x,y in xy])).max()*EARTH
+            if not (boundaries()[g["borough"]].covers(hull) and span <= 750
+                    and len(item["legMeters"])==len(ids)-1 and max(item["legMeters"])<=1000
+                    and 2 <= len(set(ids)) == len(ids) <= 27
                     and all(membership.get(i) == item["candidate"] for i in ids)):
                 raise ValueError(f"Review required before publishing {item['name']}")
             areas.append({k:item[k] for k in ("id","name","summary","placeIds")} | {"borough":g["borough"]})
+        if len({a["id"] for a in areas})!=len(areas):raise ValueError("Duplicate card IDs")
         write(ROOT / "frontend/walk-areas.json", areas)
     print(f"{len(places)} map places, {len(groups)} candidates, {sum(v is None for v in membership.values())} unassigned")
 

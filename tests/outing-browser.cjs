@@ -73,7 +73,8 @@ async function run(){
     await send("Emulation.setDeviceMetricsOverride",{width:402,height:874,deviceScaleFactor:2,mobile:true});
     await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
 
-    const [harlem,industry,hunters]=require("../frontend/walk-areas.json").map(a=>a.placeIds);
+    const manifest=require("../frontend/walk-areas.json");
+    const [harlem,industry,hunters]=manifest.map(a=>a.placeIds);
     const likedFixture=[hunters[1],industry[3],harlem[3],hunters[2],industry[1],harlem[1]];
     // Keep browser verification out of the user's private notebook.
     await send("Page.addScriptToEvaluateOnNewDocument",{source:`
@@ -87,6 +88,10 @@ async function run(){
       };
       window.fetch=(url,opt={})=>{
         const path=new URL(url,location.href).pathname;
+        if(path.endsWith("/map/markers"))return original(url,opt).then(async response=>{
+          const markers=await response.json();
+          return Response.json(markers.filter(p=>p.id!==${JSON.stringify(manifest.at(-1).placeIds[0])}));
+        });
         if(path.endsWith("/auth/login"))return Promise.resolve(Response.json({name:"Test",email:"test@example.org",notebook}));
         if(path.endsWith("/me/trips") && opt.method==="POST"){notebook.trips.unshift(JSON.parse(opt.body));window.savedArea=notebook.trips[0];return Promise.resolve(Response.json(notebook));}
         if(path.includes("/me/trips/")){
@@ -176,7 +181,11 @@ async function run(){
       assert.ok(idle.icon.every(v=>Math.abs(v-21.84)<.02));assert.equal(idle.fill,"rgba(0, 0, 0, 0)");
       await down(idle.at);assert.equal((await areaControl()).fill,pressFill);
       await up(idle.at);await view("areas");
-      assert.equal(await evaluate('document.querySelectorAll(".guide-card").length'),12);
+      assert.equal(await evaluate('document.querySelector(".topbar h1").textContent'),"Recommendations");
+      const cardIds=()=>evaluate('[...document.querySelectorAll(".guide-card")].map(c=>c.dataset.walk)');
+      const opening=(await cardIds())[0];
+      assert.deepEqual((await cardIds()).sort(),manifest.map(a=>a.id).sort());
+      assert.equal(await evaluate('document.querySelector(".guide-card:not([inert])").dataset.walk'),opening);
       assert.equal(await evaluate('new Set([...document.querySelectorAll(".guide-photo")].map(p=>p.clientWidth+"x"+p.clientHeight)).size'),1);
       assert.equal(await evaluate('new Set([...document.querySelectorAll(".guide-card")].map(p=>p.clientHeight)).size'),1);
       assert.equal(await evaluate('!!document.querySelector(".guide-pager output")'),false);
@@ -197,19 +206,28 @@ async function run(){
         for(let i=1;i<=8;i++){await touch("touchMove",[[x-n*20*i,y]]);await delay(16);if(i===4)assert.deepEqual(await mobileCTA(),fixedPosition);}
         await touch("touchEnd",[]);
       };
-      // Reopening keeps the viewed area. Start this crossing test on the first real card.
-      await evaluate('(()=>{const t=document.querySelector(".guide-track"),cards=document.querySelectorAll(".guide-card");t.scrollTo({left:cards[1].offsetLeft-cards[0].offsetLeft,behavior:"instant"})})()');
-      await until('document.querySelectorAll(".guide-card")[0].inert===false');await realStart();
-      await wrapStep(-1);await until('document.querySelectorAll(".guide-card")[11].inert===false');await realStart();
-      await wrapStep(1);await until('document.querySelectorAll(".guide-card")[0].inert===false');await realStart();
-      if(width===402){
-        const [x,y]=await evaluate('(()=>{const r=document.querySelector(".guide-track").getBoundingClientRect();return [r.right-35,r.top+60]})()');
-        await touch("touchStart",[[x,y]]);
-        for(let i=1;i<=6;i++){await touch("touchMove",[[x-40*i,y]]);await delay(20);}
-        await touch("touchEnd",[]);
-      }else await pageBy(1);
-      await until('document.querySelectorAll(".guide-card")[1].inert===false');
-      if(width!==402){await pageBy(-1);await until('document.querySelectorAll(".guide-card")[0].inert===false');}
+      await wrapStep(-1);await until('document.querySelector(".guide-card:not([inert])")===Array.from(document.querySelectorAll(".guide-card")).at(-1)');await realStart();
+      await wrapStep(1);await until('document.querySelector(".guide-card:not([inert])")===document.querySelector(".guide-card")');await realStart();
+      // Drive the same next button through every slot, including the wraparound.
+      await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+      const circuit=await send("Runtime.evaluate",{awaitPromise:true,returnByValue:true,expression:`(async()=>{
+        const current=()=>document.querySelector(".guide-card:not([inert])").dataset.walk;
+        const result=[current()],next=document.querySelector("[data-page='1']");
+        for(let i=0;i<${manifest.length};i++){
+          next.click();
+          for(let n=0;n<20 && current()===result.at(-1);n++)await new Promise(requestAnimationFrame);
+          result.push(current());
+        }
+        return result;
+      })()`});
+      assert.deepEqual(circuit.result.value,[...await cardIds(),opening]);
+      await send("Emulation.setEmulatedMedia",{features:[]});
+      const selectCard=async id=>{
+        await evaluate(`(()=>{const t=document.querySelector(".guide-track"),c=[...t.querySelectorAll(".guide-card")],i=c.findIndex(el=>el.dataset.walk===${JSON.stringify(id)});t.scrollTo({left:(i+1)*(c[1].getBoundingClientRect().left-c[0].getBoundingClientRect().left),behavior:"instant"})})()`);
+        await until('document.querySelector(".guide-card:not([inert])").dataset.walk==='+JSON.stringify(id));await realStart();
+      };
+      const fixtureId=manifest[width===402?1:0].id;
+      await selectCard(fixtureId);
       const activeSel=".guide-card:not([inert])";
       const activeClick=async child=>evaluate('document.querySelector('+JSON.stringify(activeSel+' '+child)+').click()');
       const addActiveWalk=async()=>{
@@ -370,7 +388,9 @@ async function run(){
       }
       await click("back");await view("side");
       await evaluate('document.querySelector(".side-wrap").click()');await view("home");
-      await click("areas");await view("areas");await addActiveWalk();await view("planning");
+      await click("areas");await view("areas");
+      assert.notEqual((await cardIds())[0],opening);
+      await selectCard(fixtureId);await addActiveWalk();await view("planning");
       await click("back");await view("go");await click("back");await view("trip");
       assert.equal(await evaluate('document.querySelectorAll(".trip-card").length'),count);
       await click("back");await view("side");await evaluate('document.querySelector(".side-wrap").click()');await view("home");

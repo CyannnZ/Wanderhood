@@ -6,6 +6,20 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const markers = document.querySelector("#markers");
   const credit = document.querySelector("#home-controls .credit");
   let creditHeight = credit.offsetHeight;
+  let routeFooter=0;
+  const sheetObserver=new ResizeObserver(([entry])=>measureRouteSheet(entry.target));
+  function measureRouteSheet(sheet){
+    // End the provider image just above the panel so its printed credits stay visible.
+    routeFooter=surface.clientHeight-sheet.offsetTop+6;
+    schedule();
+  }
+  function watchRouteSheet(sheet){
+    sheetObserver.disconnect();
+    routeFooter=0;
+    if(!sheet || !mapImageUrl)return;
+    measureRouteSheet(sheet);
+    sheetObserver.observe(sheet);
+  }
   const width = 402, height = 874, pixelsPerWorld = 244800;
   const mercatorY = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2;
   const originX = (-74.259 + 180) / 360 - 15 / pixelsPerWorld;
@@ -157,7 +171,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   function paintSnapshot(){
     // Keep the full provider image (including its printed credits) above the
     // fixed home controls. Local streets continue underneath to the screen edge.
-    const footer=route?0:Math.min(creditHeight,viewportHeight-1);
+    const footer=Math.min(route?routeFooter:creditHeight,viewportHeight-1);
     const sw=viewportWidth,sh=viewportHeight-footer;
     if(!sw||!sh)return "hidden";
     let streetMode="base";
@@ -235,15 +249,12 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   const routeConnectors=document.createElementNS(ns,"path");
   routeConnectors.classList.add("route-connectors");
   overlay.classList.add("map-lines");overlay.setAttribute("aria-hidden","true");
-  const sketch=document.createElementNS(ns,"path"),vertices=document.createElementNS(ns,"path");
-  sketch.classList.add("sketch-line");vertices.classList.add("sketch-vertices");
-  let vertexListener=null;
-  world.append(sharedLines,routeConnectors,itineraryLine,sketch,vertices);overlay.append(world);surface.insertBefore(overlay,markers);
-  function setSketch(coords=[],listener=null){
-    vertexListener=listener;
+  const sketch=document.createElementNS(ns,"path");
+  sketch.classList.add("sketch-line");
+  world.append(sharedLines,routeConnectors,itineraryLine,sketch);overlay.append(world);surface.insertBefore(overlay,markers);
+  // Older saved trips can still include a hand-drawn path.
+  function setSketch(coords=[]){
     sketch.setAttribute("d",linePath({type:"LineString",coordinates:coords}));
-    vertices.setAttribute("d",listener?coords.map(([longitude,latitude])=>"M"+project({longitude,latitude}).join(",")+"l0.000001,0").join(" "):"");
-    surface.classList.toggle("drawing",!!listener);
   }
   function coordinatesAt(pos){
     const x=camera.x+(pos[0]-viewportWidth/2)/scale(),y=camera.y+(pos[1]-viewportHeight/2)/scale();
@@ -473,8 +484,11 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     const coords=stops.map(project);
     const xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1]);
     const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
-    camera.z=clamp(Math.min(viewportWidth*.51/Math.max(1,right-left),viewportHeight*.35/Math.max(1,bottom-top))/fit(),1,18);
-    camera.x=(left+right)/2;camera.y=(top+bottom)/2+viewportHeight*.075/scale();
+    const availableHeight=viewportHeight-routeFooter;
+    const span=Math.min(viewportHeight*.35,availableHeight*.5);
+    camera.z=clamp(Math.min(viewportWidth*.51/Math.max(1,right-left),span/Math.max(1,bottom-top))/fit(),1,18);
+    camera.x=(left+right)/2;
+    camera.y=(top+bottom)/2+Math.max(routeFooter/2,viewportHeight*.075)/scale();
     routeOverviewZoom = camera.z;
     schedule();
   }
@@ -514,13 +528,12 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     if(dragged){
       lastTap=null;
       const speed=Math.hypot(input.vx,input.vy);
-      if(!pointers.size && !vertexListener && speed>.12 && e.timeStamp-input.time<70 && !reducedMotion.matches){
+      if(!pointers.size && speed>.12 && e.timeStamp-input.time<70 && !reducedMotion.matches){
         const duration=clamp(speed*185,150,380),travel=duration/3/scale();
         glide({...camera,x:camera.x-input.vx*travel,y:camera.y-input.vy*travel},duration,"pan");
       }else schedule();
       return;
     }
-    if(vertexListener){lastTap=null;vertexListener(coordinatesAt(local(e)));return;}
     const sticker=input.target.closest(".sticker");
     if(sticker){
       lastTap=null;tapPlace=sticker.dataset.place;
@@ -577,7 +590,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     glide(browseCamera,190,"restore");browseCamera=null;
   }
   return {companions:place=>stickerGrid.companions(place,Math.floor(Math.log2(camera.z))).concat(nearbyHidden.get(place.id) || []),
-    reset,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,leaveRoute(){
+    reset,inspect,finishInspection,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){
     motion=null;
     activeRouteStop=null;
     setRouteGeometry(null,"preview");

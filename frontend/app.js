@@ -114,22 +114,24 @@
   let view="home",user=null,book=null,detail=null,flipped=false,reviewId=null,activeTrip=null;
   let selected=[],draft=null,sortIndex=null,pending=null,formState={},busy=false;
   let routeRequest,routeTimer,routeState="";
-  let editPoints=null;
   let walkingStop=null;
   const titles={like:"Like",trip:"Trip",memory:"Memory"};
   const authViews=["login","signup","reset"];
   const footer='<p class="terms">By continuing, you agree to our<br><a href="policies.html#terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="policies.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>';
   const msg=err=>err?.message || "Something went wrong. Please try again.";
+  function renderScreen(){
+    screen.innerHTML=render();
+    map.watchRouteSheet(screen.querySelector(".route-sheet"));
+    if(view==="detail")measureCard();
+  }
   function show(next){
     clearTimeout(routeTimer);routeRequest?.abort();routeState="";
-    editPoints=null;
     if(["go","planning"].includes(view)&&!["go","planning"].includes(next))map.leaveRoute();
     if(inspection && next==="home"){map.finishInspection();inspection=null;}
     view=next;phone.dataset.view=view;
     document.querySelector("#map").inert=!["home","go","planning"].includes(view);
     document.querySelector("#home-controls").inert=view!=="home";
-    screen.innerHTML=render();
-    if(view==="detail")measureCard();
+    renderScreen();
     if(view==="planning" || view==="go"){
       const t=view==="planning"?draft:activeTrip;
       map.setRoute(t.stops.map(get).filter(Boolean));
@@ -267,18 +269,13 @@
       return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small>
         <section class="route-sheet glass"><header aria-live="polite"><p>Stop ${walkingStop+1} of ${t.stops.length}</p><h1>${h(place.name)}</h1><p>${h(place.address)}</p></header>
         <a class="walking-link" href="${h(link.href)}" target="_blank" rel="noopener noreferrer">${h(link.label)} ↗</a>
-        <div class="drawing-tools">${walkingStop?'<button data-act="previous-stop">Previous stop</button>':""}<button data-act="arrived">${last?"Finish walk":"Arrived · Next stop"}</button></div></section>`;
+        <div class="walk-controls">${walkingStop?'<button data-act="previous-stop">Previous stop</button>':""}<button data-act="arrived">${last?"Finish walk":"Arrived · Next stop"}</button></div></section>`;
     }
-    const drawControls=planning&&config.drawingEnabled
-      ? editPoints
-        ? `<div class="drawing-tools"><span>Tap map to add points · ${editPoints.length}</span><button data-act="undo-point" ${editPoints.length?"":"disabled"}>Undo</button><button data-act="cancel-draw">Cancel</button><button data-act="finish-draw" ${editPoints.length===1?"disabled":""}>Done</button></div>`
-        : `<div class="drawing-tools"><button data-act="draw">${t.drawing?"Edit line":"Draw line"}</button></div>`
-      : "";
     return `<div class="route-back">${backButton}</div><small class="route-credit">${h(config.attribution || "© OpenStreetMap")}</small><section class="route-sheet glass"><header><h1>${h(t.name)}</h1><p class="summary">${summary(t)}<span class="route-state" aria-live="polite">${h(routeState)}</span></p></header><div class="stop-list">${t.stops.map((id,i)=>{
       const text=`<span>${i+1}</span> ${h(get(id)?.name)}`;
-      return planning?`<button class="stop sortable" ${editPoints?"disabled":""} data-act="sort" data-index="${i}" draggable="true" aria-label="Reorder ${h(get(id)?.name)}" aria-pressed="${sortIndex===i}">${text}</button>`:`<p class="stop">${text}</p>`;
+      return planning?`<button class="stop sortable" data-act="sort" data-index="${i}" draggable="true" aria-label="Reorder ${h(get(id)?.name)}" aria-pressed="${sortIndex===i}">${text}</button>`:`<p class="stop">${text}</p>`;
     }).join("")}</div>${planning&&sortIndex!==null?`<div class="reorder"><button data-act="up" ${sortIndex===0?"disabled":""}>Move up</button><button data-act="down" ${sortIndex===t.stops.length-1?"disabled":""}>Move down</button></div>`:""}
-      <div class="route-actions">${drawControls}<button class="pill" data-act="${planning?"add-trip":"start"}" ${editPoints?"disabled":""}>${planning?"Add to trip":"Start"}</button></div></section>`;
+      <div class="route-actions"><button class="pill" data-act="${planning?"add-trip":"start"}">${planning?"Add to trip":"Start"}</button></div></section>`;
   }
   function render(){
     if(authViews.includes(view))return auth();
@@ -315,7 +312,12 @@
   }
   const cardTextMeasure=document.createElement("canvas").getContext("2d");
   document.fonts.addEventListener("loadingdone",measureCard);
-  function rerender(){const scroll=screen.querySelector(".cards")?.scrollTop;screen.innerHTML=render();map.setActiveRouteStop(view==="go"?walkingStop:null);if(view==="detail")measureCard();if(scroll)screen.querySelector(".cards").scrollTop=scroll;}
+  function rerender(){
+    const scroll=screen.querySelector(".cards")?.scrollTop;
+    renderScreen();
+    map.setActiveRouteStop(view==="go"?walkingStop:null);
+    if(scroll)screen.querySelector(".cards").scrollTop=scroll;
+  }
   new ResizeObserver(()=>{
     const card=screen.querySelector(".postcard");
     if(card && card.offsetWidth!==cardWidth(phone.clientWidth,phone.clientHeight))rerender();
@@ -351,7 +353,6 @@
     else show("home");
   }
   function moveStop(from,to){
-    if(editPoints)return;
     if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=draft.stops.length||to>=draft.stops.length)return;
     const [id]=draft.stops.splice(from,1);draft.stops.splice(to,0,id);sortIndex=null;show("planning");
   }
@@ -419,12 +420,6 @@
         const tripId=crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
         draft={id:tripId,name:selected.length===1?get(selected[0]).name:get(selected[0]).name+" walk",stops:[...selected]};sortIndex=null;show("planning");break;
       case "sort":{const i=Number(button.dataset.index);if(sortIndex!=null&&sortIndex!==i)moveStop(sortIndex,i);else{sortIndex=sortIndex===i?null:i;rerender();}break;}
-      case "draw":editPoints=structuredClone(draft.drawing?.coordinates || []);sortIndex=null;refreshSketch();break;
-      case "undo-point":editPoints.pop();refreshSketch();break;
-      case "cancel-draw":editPoints=null;map.setSketch(draft.drawing?.coordinates || []);rerender();break;
-      case "finish-draw":
-        draft.drawing=editPoints.length>=2?{type:"LineString",coordinates:editPoints}:null;
-        editPoints=null;map.setSketch(draft.drawing?.coordinates || []);rerender();break;
       case "up":case "down":moveStop(sortIndex,sortIndex+(action==="up"?-1:1));break;
       case "add-trip":{
         await update(b=>{
@@ -444,13 +439,6 @@
       case "review":reviewId=id;rerender();screen.querySelector("textarea")?.focus();break;
       case "cancel-review":reviewId=null;rerender();break;
     }
-  }
-  function refreshSketch(){
-    map.setSketch(editPoints,point=>{
-      if(editPoints.length>=512){notify("A sketch can have up to 512 points.");return;}
-      editPoints.push(point.map(v=>Number(v.toFixed(6))));refreshSketch();
-    });
-    rerender();
   }
   phone.addEventListener("click",async e=>{
     const button=e.target.closest("[data-act]");if(!button||busy)return;

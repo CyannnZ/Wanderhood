@@ -111,6 +111,7 @@ async function run(){
         return samples;
       };
       const home=await pin();assert.equal(home.hit,44);
+      assert.equal(await evaluate("innerHeight-buttons.getBoundingClientRect().bottom"),24,"Map controls bottom gap");
       await evaluate("document.fonts.ready");
       const credit=await evaluate(`(()=>{
         const rect=s=>document.querySelector(s).getBoundingClientRect();

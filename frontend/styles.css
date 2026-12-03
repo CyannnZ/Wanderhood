@@ -42,9 +42,7 @@ img{display:block}
 }
 .round img{width:21px;height:21px}
 .menu{position:absolute;top:16px;left:16px}
-#home-controls{--tools-inset:calc(24px + env(safe-area-inset-bottom,0px))}
-/* Keep the same anchor at every zoom. The right-hand notice uses up to .55 × 25 × 2 / 640 of the long edge. */
-.proxy-map #home-controls{--tools-inset:max(calc(24px + env(safe-area-inset-bottom,0px)),calc(4.3vmax + 4px))}
+#home-controls{--tools-inset:24px}
 .map-tools{position:absolute;right:16px;bottom:var(--tools-inset);display:flex;flex-direction:row-reverse;gap:8px;max-width:calc(100% - 32px)}
 .map-buttons{width:46px;height:94px;flex:none;grid-template-rows:44px 44px;gap:4px;border-radius:23px;--glass-fill:rgb(255 255 255 / .10);--rim:rgb(245 245 245 / .11)}
 .map-buttons button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
@@ -113,7 +111,11 @@ img{display:block}
 .full,.scrim{position:absolute;inset:0}
 .city-back{background:#18191b url("assets/nyc.png") center/contain no-repeat}
 .side-wrap{background:rgba(0,0,0,.26)}
-.side{position:absolute;top:6px;bottom:6px;left:0;width:84.83%;padding:24px 16px;display:flex;flex-direction:column;border-radius:0 28px 28px 0;animation:drawer-in .22s ease-out}
+.side{
+  --glass-fill:rgb(24 25 27 / .82);--frost:12px;
+  position:absolute;top:6px;bottom:6px;left:0;width:84.83%;padding:24px 16px;
+  display:flex;flex-direction:column;border-radius:0 28px 28px 0;animation:drawer-in .22s ease-out;
+}
 @keyframes drawer-in{from{transform:translateX(-100%)}}
 .side nav{display:grid;gap:10px}
 .side nav button{height:92px;text-align:left;padding:20px 24px;border-radius:18px;background:#ffffff0a;display:grid;align-content:center;gap:8px}

@@ -454,6 +454,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
         button=document.createElement(route?"span":"button");
         button.className=route?"route-dot":"sticker";
         if(!route){
+          if(p.id===inspectedId)button.classList.add("inspected");
           if(depth>0 && !reducedMotion.matches)button.animate([{opacity:0},{opacity:1}],{duration:180});
           button.type="button";button.dataset.place=p.id;button.setAttribute("aria-label",p.name+" · "+p.category);
           const frame=document.createElement("span");frame.className="sticker-photo";
@@ -603,12 +604,18 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       y:inspectedPin.worldY-(tipY-viewportHeight/2)/scale()};
     glide(target,310,"inspect");
   }
-  function inspect(id,tip){
-    const pin=hitPositions.get(id);if(!pin)return null;
+  function inspect(place,tip){
+    const id=place.id,pin=hitPositions.get(id);
+    // A liked place may be outside the viewport or hidden in a cluster.
+    inspectedPin=pin;
+    if(!pin){
+      const [worldX,worldY]=placePoint(place);
+      inspectedPin={worldX,worldY};
+    }
     inspectedId=id;buttonCache.get(id)?.classList.add("inspected");
     browseCamera={...camera};
-    inspectedPin=pin;inspectionTip=tip;focusInspection();
-    return {origin:[pin.x,pin.y],size:pin.size};
+    inspectionTip=tip;focusInspection();
+    return pin?{origin:[pin.x,pin.y],size:pin.size}:{origin:null};
   }
   function finishInspection(){
     if(!browseCamera)return;

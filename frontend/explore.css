@@ -94,7 +94,8 @@
 .collection.like .cards{padding-top:16px;padding-bottom:78px}
 .panel{background:var(--panel);border:1px solid #ffffff1f;border-radius:18px;padding:11px 12px;text-align:left;flex:none}
 .panel h2{font-size:13px;line-height:19.5px}
-.like-card{min-height:99px;display:flex;align-items:center;gap:12px;width:100%;overflow-wrap:anywhere}
+.like-card{position:relative;flex:none;display:flex;align-items:center}
+.like-open{min-height:99px;display:flex;align-items:center;gap:12px;width:100%;padding-right:47px;overflow-wrap:anywhere}
 .thumb{height:75px;width:72px;flex:none;border-radius:11px;object-fit:cover;background:#353638}
 .like-body{flex:1;min-width:0;display:grid;gap:6px}
 .like-body>span:first-child{font-size:13px;line-height:19.5px}
@@ -102,10 +103,10 @@
 .like-body small{color:#bebac4}
 .like-body .note,.memory-meta,.question{font-size:10px;line-height:15px;color:#bebac4}
 .like-body .note{color:#b0acb6}
-.check{width:23px;height:23px;flex:none;border-radius:7px;border:1px solid #ffffff52;background:#ffffff09;display:grid;place-items:center}
-.like-card[aria-pressed="true"]{border-color:rgba(230,224,214,.68)}
-.like-card[aria-pressed="true"] .check{background:#e6e0d6;color:#202124}
-.like-card[aria-pressed="true"] .check:after{content:"✓"}
+.check{position:absolute;right:13px;width:23px;height:23px;border-radius:7px;border:1px solid #ffffff52;background:#ffffff09;display:grid;place-items:center}
+.like-card:has(.check[aria-pressed="true"]) .like-open{border-color:rgba(230,224,214,.68)}
+.check[aria-pressed="true"]{background:#e6e0d6;color:#202124}
+.check[aria-pressed="true"]:after{content:"✓"}
 .plan-button{position:absolute;bottom:24px;right:24px;min-width:52px}
 .trip-card,.memory-card{display:grid;gap:8px;padding:12px}
 .trip-card h2+.summary{margin-top:4px}

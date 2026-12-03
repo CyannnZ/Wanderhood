@@ -138,7 +138,7 @@
     choosingPlace=false;
     if(fromMap){
       companions=[get(id),...map.companions(get(id))];
-      inspection=map.inspect(id,cardTip);
+      inspection=map.inspect(get(id),cardTip);
     }
     detail=id;flipped=false;show("detail");
     const card=screen.querySelector(".postcard"),pin=fromMap && inspection?.origin;
@@ -268,7 +268,13 @@
       <div class="face back" tabindex="${flipped?0:-1}" data-act="flip" role="group" aria-label="Show cover" aria-hidden="${!flipped}"><h2 class="place-name">${h(p.name)}</h2><p class="address">${h(p.address)}</p>${rating(p)}<p class="story">${h(p.description || "Waiting to explore")}${p.credits.length?`<br>Photo · ${h(p.credits.join(", "))}`:""}</p><button class="more" data-act="more" aria-expanded="false" hidden>See more</button>${photos.length?`<div class="gallery" role="region" aria-label="Place photos" tabindex="0">${photos.map((src,i)=>`<img draggable="false" alt="${h(p.name)}, photo ${i+1}" src="${safeImage(src)}">`).join("")}</div>`:""}${title("back")}</div></article></div>`;
   }
   function likedCards(){
-    return book.likes.map(get).filter(Boolean).map(p=>`<button class="panel like-card" aria-pressed="${selected.includes(p.id)}" data-act="select" data-id="${h(p.id)}">${p.photo?`<img class="thumb" alt="" src="${safeImage(p.photo)}">`:'<span class="thumb"></span>'}<span class="like-body"><span>${h(p.name)}</span><small>${h(p.address)}</small><span class="note">${h(p.tagline)}</span></span><span class="check"></span></button>`).join("")||'<p class="empty">Tap the heart on a place to save it here.</p>';
+    return book.likes.map(get).filter(Boolean).map(p=>`<div class="like-card" data-id="${h(p.id)}">
+      <button type="button" class="panel like-open" data-act="open-like" data-id="${h(p.id)}">
+        ${p.photo?`<img class="thumb" alt="" src="${safeImage(p.photo)}">`:'<span class="thumb"></span>'}
+        <span class="like-body"><span>${h(p.name)}</span><small>${h(p.address)}</small><span class="note">${h(p.tagline)}</span></span>
+      </button>
+      <button type="button" class="check" data-act="select" data-id="${h(p.id)}" aria-label="Select ${h(p.name)} for trip" aria-pressed="${selected.includes(p.id)}"></button>
+    </div>`).join("")||'<p class="empty">Tap the heart on a place to save it here.</p>';
   }
   function summary(t){return `${t.stops.length} ${t.stops.length===1?"stop":"stops"} &nbsp;·&nbsp; Walking${t.distance?" &nbsp;·&nbsp; "+h(t.distance):""}`;}
   function tripCards(){return book.trips.map(t=>{
@@ -491,6 +497,7 @@
       case "dismiss":if(!e.target.closest(".postcard,.location-list"))back();break;
       case "other-places":choosingPlace=true;rerender();screen.querySelector('[data-act="close-places"]').focus();break;
       case "close-places":back();break;
+      case "open-like":openPlace(id,true);screen.querySelector(".face.front").focus({preventScroll:true});break;
       case "open-neighbor":openPlace(id,false);screen.querySelector(".face.front").focus();break;
       case "flip":if(!e.target.closest(".gallery,.back.expanded"))flip();break;
       case "more":{const expanded=button.closest(".back").classList.toggle("expanded");button.textContent=expanded?"See less":"See more";button.setAttribute("aria-expanded",String(expanded));if(!expanded)measureCard();break;}

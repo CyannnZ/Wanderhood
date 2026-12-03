@@ -113,6 +113,7 @@
   if(config.attribution)document.querySelector(".credit small").textContent=config.attribution;
   let view="home",user=null,book=null,detail=null,flipped=false,reviewId=null,activeTrip=null;
   let selected=[],draft=null,sortIndex=null,pending=null,formState={},busy=false;
+  let likeQuery="";
   let routeRequest,routeTimer,routeState="";
   let walkingStop=null;
   const titles={like:"Like",trip:"Trip",memory:"Memory"};
@@ -121,11 +122,13 @@
   const msg=err=>err?.message || "Something went wrong. Please try again.";
   function renderScreen(){
     screen.innerHTML=render();
+    if(view==="like" && likeQuery)filterLikes(likeQuery);
     map.watchRouteSheet(screen.querySelector(".route-sheet"));
     if(view==="detail")measureCard();
   }
   function show(next){
     clearTimeout(routeTimer);routeRequest?.abort();routeState="";
+    if(next!=="like" && next!=="planning")likeQuery="";
     if(["go","planning"].includes(view)&&!["go","planning"].includes(next))map.leaveRoute();
     if(inspection && next==="home"){map.finishInspection();inspection=null;}
     view=next;phone.dataset.view=view;
@@ -228,8 +231,40 @@
       return `<form class="panel memory-card editor" id="review-form">${info}<select name="rating" aria-label="Rating">${[5,4,3,2,1].map(v=>`<option value="${v}" ${v===(m.rating||5)?"selected":""}>${"★".repeat(v)}</option>`).join("")}</select><textarea name="text" required maxlength="2000" aria-label="Private review" placeholder="What will you remember?">${h(m.text)}</textarea><div class="editor-actions"><button type="button" class="link" data-act="cancel-review">Cancel</button><button class="pill">Save</button></div></form>`;
     }).join("")||'<p class="empty">Places in your saved trips will appear here for your private reviews.</p>';
   }
+  function filterLikes(query){
+    const terms=query.trim().toLowerCase().split(/\s+/);
+    const list=screen.querySelector(".cards");
+    const cards=list.querySelectorAll(".like-card");
+    let matches=0;
+    for(const card of cards){
+      const place=get(card.dataset.id);
+      const text=[place.name,place.address,place.borough,place.category,place.tagline].join(" ").toLowerCase();
+      card.hidden=!terms.every(term=>text.includes(term));
+      if(!card.hidden)matches++;
+    }
+    list.querySelector(".no-matches").hidden=!cards.length || matches>0;
+    list.scrollTop=0;
+  }
+  screen.addEventListener("input",event=>{
+    if(!event.target.matches(".like-search input"))return;
+    likeQuery=event.target.value;
+    filterLikes(likeQuery);
+  });
   function collection(){
-    return `<div class="full collection ${view}"><header class="topbar">${backButton}<h1>${titles[view]}</h1></header><div class="cards">${view==="like"?likedCards():view==="trip"?tripCards():memoryCards()}</div>${view==="like"?'<button class="pill plan-button" data-act="plan">Plan</button>':""}</div>`;
+    const likes=view==="like";
+    const search=likes?`<label class="like-search">
+      <span><img src="assets/search.svg" alt=""></span>
+      <input type="search" placeholder="Search" aria-label="Search liked places" autocomplete="off" value="${h(likeQuery)}">
+    </label>`:"";
+    return `<div class="full collection ${view}">
+      <header class="topbar">${backButton}<h1>${titles[view]}</h1></header>
+      ${search}
+      <div class="cards">
+        ${likes?likedCards():view==="trip"?tripCards():memoryCards()}
+        ${likes?'<p class="empty no-matches" role="status" hidden>No matching places.</p>':""}
+      </div>
+      ${likes?'<button class="pill plan-button" data-act="plan">Plan</button>':""}
+    </div>`;
   }
   function walkingMapLink(stops,current){
     const coordinates=p=>p.latitude+","+p.longitude;
@@ -477,6 +512,16 @@
   });
   document.addEventListener("keydown",e=>{
     if(busy)return;
+    if(e.target.matches?.(".like-search input")){
+      if(e.isComposing)return;
+      if(e.key==="Escape" && e.target.value){
+        e.preventDefault();
+        e.target.value="";
+        e.target.dispatchEvent(new Event("input",{bubbles:true}));
+        return;
+      }
+      if(e.key==="Enter")e.target.blur();
+    }
     if(e.key==="Escape"){e.preventDefault();back();}
     if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("face")){e.preventDefault();flip(true);}
   });

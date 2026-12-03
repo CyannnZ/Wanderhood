@@ -621,10 +621,10 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     gestureBounds=surface.getBoundingClientRect();schedule();
     if(inspectedPin)focusInspection();
   }).observe(surface);
-  let browseCamera=null,inspectedId=null,inspectedPin=null,inspectionTip=null;
+  let inspectionZoom=null,inspectedId=null,inspectedPin=null,inspectionTip=null;
   function focusInspection(){
     const [tipX,tipY]=inspectionTip(viewportWidth,viewportHeight);
-    const z=browseCamera.z,targetScale=fit()*z;
+    const z=inspectionZoom,targetScale=fit()*z;
     const target={z,x:inspectedPin.worldX-(tipX-viewportWidth/2)/targetScale,
       y:inspectedPin.worldY-(tipY-viewportHeight/2)/targetScale};
     glide(target,310,"inspect");
@@ -641,11 +641,11 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     if(fromLikes){
       const z=allPlacesGrid.revealZoom(place);
       likedFocus={place,z};
-      browseCamera={x:inspectedPin.worldX,y:inspectedPin.worldY,z};
-    }else browseCamera={...camera};
+      inspectionZoom=z;
+    }else inspectionZoom=camera.z;
     inspectionTip=tip;focusInspection();
     const grid=fromLikes?allPlacesGrid:stickerGrid;
-    const companions=grid.companions(place,Math.floor(Math.log2(browseCamera.z)));
+    const companions=grid.companions(place,Math.floor(Math.log2(inspectionZoom)));
     if(!fromLikes)companions.push(...(nearbyHidden.get(id) || []));
     return {origin:pin?[pin.x,pin.y]:null,size:pin?.size,companions};
   }
@@ -655,9 +655,10 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   }
   function clearLikedLocation(){likedFocus=null;schedule();}
   function finishInspection(){
-    if(!browseCamera)return;
+    if(inspectionZoom===null)return;
     buttonCache.get(inspectedId)?.classList.remove("inspected");inspectedId=null;inspectedPin=null;inspectionTip=null;
-    glide(browseCamera,190,"restore");browseCamera=null;
+    if(motion?.kind==="inspect")motion=null;
+    inspectionZoom=null;schedule();
   }
   return {
     reset,filterCategories,refreshControls,inspect,finishInspection,locateLikedPlace,clearLikedLocation,setRoute,setActiveRouteStop,setLines,setRouteGeometry,setSketch,watchRouteSheet,leaveRoute(){

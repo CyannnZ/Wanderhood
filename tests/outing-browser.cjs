@@ -109,16 +109,40 @@ async function run(){
     const view=v=>until('document.querySelector("#phone")?.dataset.view==='+JSON.stringify(v));
     const click=async a=>{await evaluate('document.querySelector(\'[data-act="'+a+'"]\').click()');await delay(70)};
     const cardOpen=()=>until('!!document.querySelector("dialog[open] .postcard")');
-    const outside=async()=>{
-      assert.equal(await evaluate('document.querySelector("dialog[open] [data-act=back]")'),null);
-      await send("Input.dispatchMouseEvent",{type:"mousePressed",x:8,y:80,button:"left",clickCount:1});
-      await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:8,y:80,button:"left",clickCount:1});
-      await until('!document.querySelector("dialog[open]")');
-    };
     await view("home");
     for(const [width,height] of [[402,874],[1440,900]]){
       await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<500});
       await send("Emulation.setTouchEmulationEnabled",{enabled:width===402});
+      const tap=async(x,y)=>{
+        if(width===402){await touch("touchStart",[[x,y]]);await touch("touchEnd",[]);}
+        else{
+          await send("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",clickCount:1});
+          await send("Input.dispatchMouseEvent",{type:"mouseReleased",x,y,button:"left",clickCount:1});
+        }
+      };
+      const outside=async()=>{
+        assert.equal(await evaluate('document.querySelector("dialog[open] [data-act=back]")'),null);
+        assert.ok(await evaluate('["none","1"].includes(getComputedStyle(document.querySelector("#phone")).scale)'));
+        await until('document.elementFromPoint(8,80)?.matches("dialog[open] .detail") && !document.querySelector("dialog .postcard").getAnimations().length');
+        await tap(8,80);
+        await until('!document.querySelector("dialog[open]")');
+      };
+      const visiblePin='(()=>{for(const el of document.querySelectorAll("#markers .sticker")){const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(document.elementFromPoint(x,y)?.closest(".sticker")===el)return [x,y]}return null})()';
+      await until(visiblePin);await tap(...await evaluate(visiblePin));await view("detail");
+      await delay(400);
+      const mapPosition=()=>evaluate('document.querySelector(".city-overview").style.transform');
+      const position=await mapPosition();assert.ok(position);
+      await tap(8,80);await view("home");
+      for(let i=0;i<5;i++){await delay(50);assert.equal(await mapPosition(),position,"Dismissing a card must keep the map in place");}
+      // A subsequent deliberate drag still moves the map.
+      if(width===402){
+        await touch("touchStart",[[width/2,height/2]]);await touch("touchMove",[[width/2+58,height/2]]);await touch("touchEnd",[]);
+      }else{
+        await send("Input.dispatchMouseEvent",{type:"mousePressed",x:width/2,y:height/2,button:"left",clickCount:1});
+        await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:width/2+58,y:height/2,buttons:1});
+        await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:width/2+58,y:height/2,button:"left",clickCount:1});
+      }
+      await until('document.querySelector(".city-overview").style.transform!=='+JSON.stringify(position));
       await click("areas");await view("areas");
       assert.equal(await evaluate('document.querySelectorAll(".guide-card").length'),12);
       assert.equal(await evaluate('new Set([...document.querySelectorAll(".guide-photo")].map(p=>p.clientWidth+"x"+p.clientHeight)).size'),1);
@@ -167,13 +191,6 @@ async function run(){
       const captionY=()=>evaluate('document.querySelector(".guide-card:not([inert]) .guide-copy").getBoundingClientRect().top');
       const beforeFlip=await captionY();
       assert.equal(await evaluate('document.querySelector(".guide-return")'),null);
-      const tap=async(x,y)=>{
-        if(width===402){await touch("touchStart",[[x,y]]);await touch("touchEnd",[]);}
-        else{
-          await send("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",clickCount:1});
-          await send("Input.dispatchMouseEvent",{type:"mouseReleased",x,y,button:"left",clickCount:1});
-        }
-      };
       if(width===402 && process.env.TEST_LIVE_GUIDE==="1"){
         await until('window.testedLiveGuide && document.querySelector(".guide-card:not([inert]) .guide-map img")?.naturalWidth>0');
         assert.ok(await evaluate('document.querySelector(".guide-card:not([inert]) .guide-map polyline").hasAttribute("stroke-dasharray")'));

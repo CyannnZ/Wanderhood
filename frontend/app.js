@@ -229,8 +229,10 @@
     if(closingCard || !cardDialog)return;
     closingCard=true;detailRequest?.abort();
     const dialog=cardDialog,card=dialog.querySelector(".postcard");
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      await card.animate([{scale:1,opacity:1},{scale:.86,opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"}).finished.catch(()=>{});
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      for(const animation of card.getAnimations())animation.pause();
+      await card.animate([{opacity:getComputedStyle(card).opacity},{opacity:0}],{duration:120,easing:"ease-out",fill:"forwards"}).finished.catch(()=>{});
+    }
     dialog.close();dialog.remove();cardDialog=null;cardReturn=null;closingCard=false;
     if(cardTrigger?.isConnected)cardTrigger.focus({preventScroll:true});
     cardTrigger=null;
@@ -615,6 +617,23 @@
     if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=draft.stops.length||to>=draft.stops.length)return;
     const [id]=draft.stops.splice(from,1);draft.stops.splice(to,0,id);show("planning");
   }
+  // Consume a backdrop tap before the map underneath becomes interactive.
+  let backdropTouch=null;
+  screen.addEventListener("touchstart",e=>{
+    backdropTouch=e.touches.length===1 && e.target.matches(".detail[data-act=dismiss]")?e.changedTouches[0]:null;
+  },{passive:true});
+  screen.addEventListener("touchmove",e=>{
+    const p=e.touches[0];
+    if(backdropTouch && (!p || Math.hypot(p.clientX-backdropTouch.clientX,p.clientY-backdropTouch.clientY)>8))backdropTouch=null;
+  },{passive:true});
+  screen.addEventListener("touchcancel",()=>{backdropTouch=null;},{passive:true});
+  screen.addEventListener("touchend",e=>{
+    const start=backdropTouch,p=e.changedTouches[0];
+    backdropTouch=null;
+    if(!start || start.identifier!==p.identifier || !e.cancelable ||
+       !document.elementFromPoint(p.clientX,p.clientY)?.matches(".detail[data-act=dismiss]"))return;
+    e.preventDefault();back();
+  },{passive:false});
   let galleryDrag=null;
   screen.addEventListener("pointerdown",e=>{
     const gallery=e.target.closest(".gallery");

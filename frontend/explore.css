@@ -32,7 +32,7 @@
 }
 .sample-route{position:absolute;left:0;top:0;transform-origin:0 0}
 .sample-route img{left:0;top:0}
-.detail{position:absolute;inset:0;display:grid;place-items:center;perspective:900px}
+.detail{touch-action:manipulation;position:absolute;inset:0;display:grid;place-items:center;perspective:900px}
 .postcard{position:relative;width:var(--card-width);aspect-ratio:5/6;container-type:inline-size;transform-style:preserve-3d}
 .face{position:absolute;inset:0;border-radius:12cqw;background:white;color:#1c1c1c;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer;transition:transform .48s cubic-bezier(.25,.7,.2,1)}
 #phone[data-touch-input] .postcard .face{outline:none;-webkit-tap-highlight-color:transparent}

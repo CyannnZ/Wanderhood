@@ -35,6 +35,7 @@
 .detail{position:absolute;inset:0;display:grid;place-items:center;perspective:900px}
 .postcard{position:relative;width:var(--card-width);aspect-ratio:5/6;container-type:inline-size;transform-style:preserve-3d}
 .face{position:absolute;inset:0;border-radius:12cqw;background:white;color:#1c1c1c;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer;transition:transform .48s cubic-bezier(.25,.7,.2,1)}
+#phone[data-touch-input] .postcard .face{outline:none;-webkit-tap-highlight-color:transparent}
 .face.front{transform:rotateY(0deg)}
 .postcard.flipped .face.front{transform:rotateY(-180deg)}
 .postcard.flipped .face.back{transform:rotateY(0deg)}

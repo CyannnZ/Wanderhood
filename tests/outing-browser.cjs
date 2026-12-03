@@ -194,6 +194,15 @@ async function run(){
         const scroll=await evaluate('document.querySelector(".is-flipped .guide-scroll").scrollTop');
         await tap(x,y);await cardOpen();
         assert.equal(await evaluate('document.querySelector("dialog[open]").ariaLabel'),name);
+        if(width===402){
+          assert.ok(await evaluate('document.querySelector("#phone").hasAttribute("data-touch-input")'));
+          assert.equal(await evaluate('getComputedStyle(document.querySelector("dialog .face.front")).outlineStyle'),"none");
+          if(selector===".guide-pin"){
+            await send("Input.dispatchKeyEvent",{type:"keyDown",key:"Tab",windowsVirtualKeyCode:9});
+            await send("Input.dispatchKeyEvent",{type:"keyUp",key:"Tab",windowsVirtualKeyCode:9});
+            assert.ok(await evaluate('!document.querySelector("#phone").hasAttribute("data-touch-input") && document.activeElement.matches(":focus-visible") && getComputedStyle(document.activeElement).outlineStyle!=="none"'));
+          }
+        }
         await outside();
         assert.equal(await evaluate('document.querySelector(".is-flipped .guide-scroll").scrollTop'),scroll);
         await until('!document.querySelector("#phone").getAnimations().some(a=>a.playState==="running")');

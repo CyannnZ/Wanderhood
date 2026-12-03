@@ -1,6 +1,9 @@
 (async function startExplorer() {
   "use strict";
   const phone=document.querySelector("#phone"), screen=document.querySelector("#screen");
+  // A modal moves focus onto the postcard even when it was opened with a tap.
+  phone.addEventListener("pointerdown",e=>phone.toggleAttribute("data-touch-input",e.pointerType==="touch"),{capture:true,passive:true});
+  document.addEventListener("keydown",()=>phone.removeAttribute("data-touch-input"),true);
   const config=window.WanderhoodSource || {}, preview=window.WanderhoodPreview;
   const h=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const safeImage=value=>{

@@ -7,6 +7,9 @@
     if(!value || typeof value!=="string")return "";
     try{const u=new URL(value,location.href);return ["https:","http:","blob:"].includes(u.protocol)||u.protocol==="file:"&&location.protocol==="file:"?h(u.href):"";}catch{return "";}
   };
+  const safeLink=value=>{
+    try{const u=new URL(value);return ["https:","http:"].includes(u.protocol)?h(u.href):"";}catch{return "";}
+  };
   const backButton='<button class="round" data-act="back" aria-label="Back"><img alt="" src="assets/back.svg"></button>';
   function notify(message){
     const n=document.querySelector("#notice");n.textContent=message;
@@ -39,7 +42,8 @@
       try{const authors=JSON.parse(p.author);if(Array.isArray(authors))return authors.map(a=>a.displayName).filter(Boolean);}catch{}
       return [p.author];
     });
-    return {...data,credits:[...new Set(credits)],id:String(data.id),name:data.title || data.name || "Place",category:names[data.category] || data.category || "Place",
+    const licensedPhoto=(Array.isArray(data.photos)?data.photos:[]).find(p=>p?.license?.startsWith("CC BY-SA 4.0") && p.author && safeLink(p.sourceUrl));
+    return {...data,credits:[...new Set(credits)],licensedPhoto,id:String(data.id),name:data.title || data.name || "Place",category:names[data.category] || data.category || "Place",
       longitude:Number(data.longitude),latitude:Number(data.latitude),photo:photo || "",tagline:data.tagline || data.label || "",
       photos:(Array.isArray(data.photos)?data.photos:[]).map(p=>typeof p==="string"?p:p?.url).filter(Boolean)};
   }
@@ -266,7 +270,7 @@
     const photos=p.photos.length?p.photos:placeholder?Array(3).fill(placeholder):p.photo?[p.photo]:[];
     return `<div class="detail" data-act="dismiss"><article class="postcard ${flipped?"flipped":""}" style="--card-width:${width}px" aria-label="${h(p.name)}">
       <div class="face front" data-act="flip" role="group" tabindex="${flipped?-1:0}" aria-label="Show place details" aria-hidden="${flipped}"><div class="hero-photo">${p.photo?`<img src="${safeImage(p.photo)}" alt="">`:""}<div class="hero-copy"><h2 class="place-name">${h(p.name)}</h2><p class="tagline">${h(p.tagline)}</p></div><button class="heart ${liked?"saved":""}" tabindex="${flipped?-1:0}" data-act="favorite" aria-label="${liked?"Remove from":"Add to"} likes" aria-pressed="${!!liked}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.8933 3.07333C13.5528 2.73267 13.1485 2.46243 12.7036 2.27806C12.2586 2.09368 11.7817 1.99878 11.3 1.99878C10.8183 1.99878 10.3414 2.09368 9.89643 2.27806C9.45146 2.46243 9.04717 2.73267 8.70667 3.07333L8 3.78L7.29333 3.07333C6.60554 2.38554 5.67269 1.99914 4.7 1.99914C3.72731 1.99914 2.79446 2.38554 2.10667 3.07333C1.41887 3.76113 1.03247 4.69398 1.03247 5.66667C1.03247 6.63936 1.41887 7.57221 2.10667 8.26L8 14.1533L13.8933 8.26C14.234 7.9195 14.5042 7.51521 14.6886 7.07024C14.873 6.62526 14.9679 6.14832 14.9679 5.66667C14.9679 5.18501 14.873 4.70807 14.6886 4.2631C14.5042 3.81812 14.234 3.41384 13.8933 3.07333Z"/></svg></button></div><div class="card-foot"><p class="address">${h(p.address)}</p>${rating(p)}${otherPlaces}</div>${title("front")}</div>
-      <div class="face back" tabindex="${flipped?0:-1}" data-act="flip" role="group" aria-label="Show cover" aria-hidden="${!flipped}"><h2 class="place-name">${h(p.name)}</h2><p class="address">${h(p.address)}</p>${rating(p)}<p class="story">${h(p.description || "Waiting to explore")}${p.credits.length?`<br>Photo · ${h(p.credits.join(", "))}`:""}</p><button class="more" data-act="more" aria-expanded="false" hidden>See more</button>${photos.length?`<div class="gallery" role="region" aria-label="Place photos" tabindex="0">${photos.map((src,i)=>`<img draggable="false" alt="${h(p.name)}, photo ${i+1}" src="${safeImage(src)}">`).join("")}</div>`:""}${title("back")}</div></article></div>`;
+      <div class="face back" tabindex="${flipped?0:-1}" data-act="flip" role="group" aria-label="Show cover" aria-hidden="${!flipped}"><h2 class="place-name">${h(p.name)}</h2><p class="address">${h(p.address)}</p>${rating(p)}<p class="story">${h(p.description || "Waiting to explore")}${p.credits.length?`<br>Photo · ${h(p.credits.join(", "))}`:""}${p.licensedPhoto?` · <a href="${safeLink(p.licensedPhoto.sourceUrl)}" target="_blank" rel="noopener noreferrer">source</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>${p.licensedPhoto.license.includes("resized")?" · resized":""}`:""}</p><button class="more" data-act="more" aria-expanded="false" hidden>See more</button>${photos.length?`<div class="gallery" role="region" aria-label="Place photos" tabindex="0">${photos.map((src,i)=>`<img draggable="false" alt="${h(p.name)}, photo ${i+1}" src="${safeImage(src)}">`).join("")}</div>`:""}${title("back")}</div></article></div>`;
   }
   function likedCards(){
     return book.likes.map(get).filter(Boolean).map(p=>`<div class="like-card" data-id="${h(p.id)}">
@@ -500,7 +504,7 @@
       case "close-places":back();break;
       case "open-like":openPlace(id,"like");screen.querySelector(".face.front").focus({preventScroll:true});break;
       case "open-neighbor":openPlace(id,"neighbor");screen.querySelector(".face.front").focus();break;
-      case "flip":if(!e.target.closest(".gallery,.back.expanded"))flip();break;
+      case "flip":if(!e.target.closest(".gallery,.back.expanded,a[href]"))flip();break;
       case "more":{const expanded=button.closest(".back").classList.toggle("expanded");button.textContent=expanded?"See less":"See more";button.setAttribute("aria-expanded",String(expanded));if(!expanded)measureCard();break;}
       case "favorite":await favorite();break;
       case "signup":case "forgot":{

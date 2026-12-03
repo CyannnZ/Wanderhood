@@ -67,6 +67,7 @@
 .rating img{width:4cqw;height:4cqw}
 .back .address{margin:1.5cqw 0 .5cqw}.back .rating{margin-bottom:2.5cqw}
 .story{flex:1;min-height:0;overflow:hidden;font-size:round(nearest, 4cqw, 1px);line-height:1.45;color:#737373;overflow-wrap:anywhere}
+.story a{color:#0077a3;text-decoration:underline;text-underline-offset:2px}
 .more{flex:none;align-self:flex-start;font-size:round(nearest, 4cqw, 1px);line-height:1.5;color:#0077a3}
 .gallery{display:flex;flex:none;gap:2cqw;height:35cqw;margin-top:4cqw;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;cursor:grab}
 .gallery.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}

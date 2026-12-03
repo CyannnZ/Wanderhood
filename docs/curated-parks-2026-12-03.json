@@ -1,0 +1,31 @@
+[
+  {
+    "property_id": "B130",
+    "place_id": "parks-B130",
+    "name": "Greenwood Playground",
+    "address": "Ft Hamilton Pkwy, Prospect Ave & Greenwood Ave, Brooklyn",
+    "borough": "Brooklyn",
+    "category": "Park",
+    "description": "A 3.39-acre NYC Parks neighborhood park in Windsor Terrace with playgrounds, handball courts and ballfields.",
+    "tagline": "Playground and ballfields in Windsor Terrace",
+    "official_url": "https://nycgovparks.org/parks/greenwood-playground",
+    "photo_title": "Ft Hamilton Pkwy Prospect Expy td (2018-04-18) 08 - Greenwood Playground.jpg",
+    "photo_author": "Tdorante10",
+    "photo_license": "CC BY-SA 4.0"
+  },
+  {
+    "property_id": "Q336",
+    "place_id": "parks-Q336",
+    "name": "Judge Moses Weinstein Playground",
+    "aliases": ["Vleigh Place Playground"],
+    "address": "78th Ave between Vleigh Pl and 141st St, Queens",
+    "borough": "Queens",
+    "category": "Park",
+    "description": "A 3.25-acre NYC Parks property in Kew Gardens Hills with a playground and ballfields. Formerly called Vleigh Place Playground.",
+    "tagline": "Playground and ballfields in Kew Gardens Hills",
+    "official_url": "https://nycgovparks.org/parks/judge-moses-weinstein-playground",
+    "photo_title": "Vleigh Place Playground td (2019-05-05) 25.jpg",
+    "photo_author": "Tdorante10",
+    "photo_license": "CC BY-SA 4.0"
+  }
+]

@@ -48,6 +48,10 @@ img{display:block}
 .map-buttons button{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
 .map-buttons button[aria-expanded="true"]{background:rgb(255 255 255 / .14)}
 .map-buttons button[aria-expanded="false"].filtered::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:white}
+#phone{--map-press-fill:rgb(90 90 90 / .5)}
+.map-buttons [data-act="areas"]{border-radius:23px}
+.map-buttons [data-act="areas"]:is(.is-pressed,:active){background-color:var(--map-press-fill)}
+.map-buttons [data-act="areas"] img{width:auto;height:auto;pointer-events:none}
 .map-buttons img{width:20px;height:20px}
 .map-buttons .locate img{width:17.25px;height:17.25px}
 #place-filters{
@@ -96,6 +100,7 @@ img{display:block}
 .sticker-photo img{width:100%;height:100%;object-fit:cover}.sticker-tip{position:absolute;width:19.44%;height:16.2%;left:40.28%;top:82.4%}
 .sticker-title{position:absolute;inset:0;width:100%;height:100%;transform:rotate(calc(0deg - var(--pin-tilt)));transform-origin:center;overflow:visible;pointer-events:none;font:16.2px Candal,sans-serif;letter-spacing:0}
 .sticker-title text{fill:#070707;stroke:white;stroke-width:5.83;stroke-linejoin:round;paint-order:stroke fill}
+.sticker.is-pressed .sticker-photo::after{content:"";position:absolute;inset:0;background:var(--map-press-fill);pointer-events:none}
 .sticker:focus-visible{border-radius:50%}
 #phone[data-view="detail"] .sticker.inspected{visibility:hidden}
 #phone:not([data-view="home"]):not([data-view="detail"]):not([data-view="planning"]):not([data-view="go"]):not([data-view="area"]):not([data-view="areas"]):not([data-view="like-map"]) #markers{visibility:hidden}

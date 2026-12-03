@@ -87,6 +87,29 @@
   let companions=[],choosingPlace=false;
   const map=window.createCityMap({places,stickers:demo?preview.stickers:null,tileUrl:config.tileUrl,mapImageUrl:config.mapImageUrl,
     onViewport:viewportCredit,onTileError:()=>notify("Online map could not be loaded."),onPlace:id=>view==="like-map" ? openRouteCard(id,document.querySelector('#markers [data-place="'+CSS.escape(id)+'"]')) : openPlace(id,"map")});
+  const areasButton=document.querySelector('.map-buttons [data-act="areas"]');
+  let areasTouch=null;
+  function clearAreasPress(){
+    areasTouch=null;
+    areasButton.classList.remove("is-pressed");
+  }
+  areasButton.addEventListener("touchstart",e=>{
+    clearAreasPress();
+    if(e.touches.length!==1)return;
+    areasTouch=e.changedTouches[0];
+    areasButton.classList.add("is-pressed");
+  },{passive:true});
+  areasButton.addEventListener("touchmove",e=>{
+    const p=e.touches[0];
+    if(areasTouch && Math.hypot(p.clientX-areasTouch.clientX,p.clientY-areasTouch.clientY)>8)clearAreasPress();
+  },{passive:true});
+  areasButton.addEventListener("touchcancel",clearAreasPress);
+  areasButton.addEventListener("touchend",e=>{
+    const p=e.changedTouches[0],activate=areasTouch?.identifier===p.identifier &&
+      document.elementFromPoint(p.clientX,p.clientY)?.closest("button")===areasButton;
+    clearAreasPress();
+    if(e.cancelable){e.preventDefault();if(activate)areasButton.click();}
+  },{passive:false});
   const filterToggle=document.querySelector('[data-act="toggle-filter"]');
   const filters=document.querySelector("#place-filters");
   const categoryList=filters.querySelector(".category-list");

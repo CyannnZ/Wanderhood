@@ -142,7 +142,20 @@ async function run(){
       const rings=await evaluate('document.removeEventListener("wanderhood:mapdraw",recordRings);zoomFrames');
       assert.ok(rings.every(n=>n===0),"Unselected map pins showed a location ring while zooming: "+rings);
       await click("reset-view");await delay(350);
-      await until(visiblePin);await tap(...await evaluate(visiblePin));await view("detail");
+      const down=([x,y])=>width===402?touch("touchStart",[[x,y]]):send("Input.dispatchMouseEvent",{type:"mousePressed",x,y,button:"left",clickCount:1});
+      const up=([x,y])=>width===402?touch("touchEnd",[]):send("Input.dispatchMouseEvent",{type:"mouseReleased",x,y,button:"left",clickCount:1});
+      const pressFill="rgba(90, 90, 90, 0.5)";
+      const markerPressed=()=>evaluate('document.querySelector(".sticker.is-pressed") && getComputedStyle(document.querySelector(".sticker.is-pressed .sticker-photo"),"::after").backgroundColor');
+      await until(visiblePin);
+      const pointOnPin=await evaluate(visiblePin);
+      await down(pointOnPin);assert.equal(await markerPressed(),pressFill);
+      const draggedTo=[pointOnPin[0]+12,pointOnPin[1]];
+      if(width===402)await touch("touchMove",[draggedTo]);
+      else await send("Input.dispatchMouseEvent",{type:"mouseMoved",x:draggedTo[0],y:draggedTo[1],buttons:1});
+      assert.equal(await markerPressed(),null);
+      await up(draggedTo);await view("home");
+      await until(visiblePin);const pinToOpen=await evaluate(visiblePin);
+      await down(pinToOpen);assert.equal(await markerPressed(),pressFill);await up(pinToOpen);await view("detail");
       await delay(400);
       const mapPosition=()=>evaluate('document.querySelector(".city-overview").style.transform');
       const position=await mapPosition();assert.ok(position);
@@ -157,7 +170,12 @@ async function run(){
         await send("Input.dispatchMouseEvent",{type:"mouseReleased",x:width/2+58,y:height/2,button:"left",clickCount:1});
       }
       await until('document.querySelector(".city-overview").style.transform!=='+JSON.stringify(position));
-      await click("areas");await view("areas");
+      const areaControl=()=>evaluate('(()=>{const b=document.querySelector(".map-buttons [data-act=areas]"),r=b.getBoundingClientRect(),g=b.firstElementChild.getBoundingClientRect();return {at:[r.x+r.width/2,r.y+r.height/2],size:[r.width,r.height],icon:[g.width,g.height],fill:getComputedStyle(b).backgroundColor}})()');
+      await until('!document.querySelector("#map").classList.contains("moving")');await delay(200);
+      const idle=await areaControl();assert.deepEqual(idle.size,[44,44]);
+      assert.ok(idle.icon.every(v=>Math.abs(v-21.84)<.02));assert.equal(idle.fill,"rgba(0, 0, 0, 0)");
+      await down(idle.at);assert.equal((await areaControl()).fill,pressFill);
+      await up(idle.at);await view("areas");
       assert.equal(await evaluate('document.querySelectorAll(".guide-card").length'),12);
       assert.equal(await evaluate('new Set([...document.querySelectorAll(".guide-photo")].map(p=>p.clientWidth+"x"+p.clientHeight)).size'),1);
       assert.equal(await evaluate('new Set([...document.querySelectorAll(".guide-card")].map(p=>p.clientHeight)).size'),1);

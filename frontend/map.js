@@ -544,8 +544,15 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
     schedule();
   }
   function reset(){likedFocus=null;glide(city(),260,"reset");}
+  let pressedPin=null;
+  function setPressedPin(pin){
+    pressedPin?.classList.remove("is-pressed");
+    pressedPin=pin;
+    pressedPin?.classList.add("is-pressed");
+  }
   surface.addEventListener("pointerdown",e=>{
     if(e.target.closest(".route-dot") || e.button!==0 || pointers.size>=2)return;
+    setPressedPin(pointers.size===0?e.target.closest(".sticker"):null);
     motion=null;tapPlace=null;
     if(!pointers.size){dragged=false;gestureBounds=surface.getBoundingClientRect();}
     const xy=local(e);pointers.set(e.pointerId,{xy,origin:xy,target:e.target,time:e.timeStamp,vx:0,vy:0});
@@ -564,6 +571,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
       input.vx=input.vy=other.vx=other.vy=0;
     }else{
       if(!dragged && Math.hypot(next[0]-input.origin[0],next[1]-input.origin[1])<4)return;
+      if(!dragged)setPressedPin(null);
       const dx=next[0]-prev[0],dy=next[1]-prev[1];
       const dt=Math.max(1,e.timeStamp-input.time),weight=1-Math.exp(-dt/35);
       input.vx+=(clamp(dx/dt,-2,2)-input.vx)*weight;
@@ -575,7 +583,7 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   surface.addEventListener("pointerup",e=>{
     const input=pointers.get(e.pointerId);pointers.delete(e.pointerId);
     if(!input)return;
-    schedule();
+    setPressedPin(null);schedule();
     if(dragged){
       lastTap=null;
       const speed=Math.hypot(input.vx,input.vy);
@@ -599,7 +607,12 @@ window.createCityMap = function createCityMap({places, stickers, tileUrl, mapIma
   surface.addEventListener("click",e=>{
     if(e.detail && tapPlace){const id=tapPlace;tapPlace=null;onPlace(id);}
   });
-  surface.addEventListener("pointercancel",e=>{pointers.delete(e.pointerId);tapPlace=null;dragged=true;schedule();});
+  function cancelPointer(e){
+    if(!pointers.delete(e.pointerId))return;
+    setPressedPin(null);tapPlace=null;dragged=true;schedule();
+  }
+  surface.addEventListener("pointercancel",cancelPointer);
+  surface.addEventListener("lostpointercapture",cancelPointer);
   surface.addEventListener("wheel",e=>{
     e.preventDefault();
     const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewportHeight:1);

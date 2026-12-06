@@ -1,21 +1,28 @@
 # Wanderhood
 
-Wanderhood is a mobile-first map for planning short walks across New York City's five boroughs. Start with a place you want to visit, find nearby stops, and put them in walking order. Or pick one of **182 recommended walks** and make it your own.
+<a href="https://wanderhood.chenyan-zhao03.workers.dev/"><img align="right" width="220" src="cloudflare/static-extra/assets/wanderhood-qr.png" alt="Scan to open the Wanderhood map on your phone"></a>
 
-[Explore the live map](https://wanderhood.chenyan-zhao03.workers.dev/) · [Browse recommendations](https://wanderhood.chenyan-zhao03.workers.dev/?view=recommendations) · [Run locally](#run-locally) · [How the walks are built](#how-the-walks-are-built)
+**You want to go somewhere in New York City. But where?**
 
-The live app has the full place catalog. A fresh clone runs without API keys and includes four sample places. Those samples let you try the map and trip planner, but they do not include the stops needed for the published walks.
+Maybe you have an hour to spare before meeting a friend. Maybe it's Sunday afternoon and you feel like exploring a neighborhood you've never been to. Wanderhood is a mobile map that helps you find somewhere to go, even when you have no particular destination in mind.
 
-## Plan a walk
+[Open the map](https://wanderhood.chenyan-zhao03.workers.dev/) and see what catches your eye, or [browse 182 short walks](https://wanderhood.chenyan-zhao03.workers.dev/?view=recommendations) across all five boroughs. On a computer? Scan the QR code to take the map with you.
 
-1. **Explore the map.** Pan and zoom, then open a place card to see photos and details. Sign in to save places to **Like**.
-2. **Choose a starting point.** Open **Recommendations** and flip a card to see the route and numbered stops. Try *Harlem around 125th Street* for galleries and a monument, or *Alice Austen waterfront* for a walk on Staten Island.
-3. **Make it yours.** Choose **Add to trip** on a recommendation, or select saved places in **Like** and tap **Plan**. Add stops, drag them into order, or swipe right to remove one. Tap **Save** to keep your route.
-4. **Follow the route.** Open a saved walk in **Trip** and tap **Start**. Open walking directions in Google Maps, mark each arrival, and keep private notes about places in **Memory**.
+<br clear="right">
+
+## Find a place to start
+
+Say you're in **Hunters Point, Queens**, with some time before dinner. You spot a community garden on the map. That might be enough for today. If you feel like walking a little farther, the *Hunters Point gardens* recommendation takes you along Vernon Boulevard toward a gallery.
+
+- **Already in the neighborhood?** Zoom in to see what's nearby, filter by category, and tap a photo to learn more about a place. You can browse the map without signing in.
+- **Open to ideas anywhere in the city?** Flip a card in **Recommendations** to see the stops and how they fit together. You might end up exploring the courtyards of Industry City in Brooklyn or the Alice Austen waterfront on Staten Island.
+- **Want to make your own walk?** Sign in to save places to **Like**, then select a few and tap **Plan**. You can also start from a recommendation with **Add to trip**, rearrange the stops, and save your changes.
+
+When you're ready to head out, open a saved walk in **Trip** and tap **Start**. From there you can open walking directions in Google Maps. Afterward, you can keep private notes about places you visited in **Memory**.
 
 ## How the walks are built
 
-The [published collection](frontend/walk-areas.json) covers **812 distinct stops**. Each walk has two to five stops. The table shows the number of walks in each borough.
+Each recommendation brings together **two to five nearby stops** so you can explore one pocket of the city on foot. The [published collection](frontend/walk-areas.json) includes **812 distinct stops** across 182 walks.
 
 | Manhattan | Brooklyn | Queens | Bronx | Staten Island | Total |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -30,6 +37,8 @@ The [published collection](frontend/walk-areas.json) covers **812 distinct stops
 See the [analysis guide in Chinese](analysis/README.md) for the steps to regenerate candidates, review routes, and publish the cards. The [recorded walking distances](analysis/routed.json) and card order are available in Git. Rebuilding the clusters requires the full local catalog, and new routing requests can incur charges.
 
 ## Run locally
+
+A fresh clone runs without API keys and includes four sample places. You can try the map and trip planner with those samples. To explore the full catalog and all 182 walks, use the [live map](https://wanderhood.chenyan-zhao03.workers.dev/).
 
 Use Python 3.11 or later. From PowerShell, clone the default branch and start the Python server.
 

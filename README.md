@@ -82,10 +82,11 @@ The last command writes a local candidate report to `analysis/local/candidates.j
 
 ## Tests
 
-From the repository root, run the Python suite with the server dependencies installed. The two JavaScript checks use Node.js and run without a browser.
+From the repository root, run the Python suite with the server dependencies installed. Use Node.js 24 for the JavaScript checks. The Worker authentication tests use an in-memory SQLite database.
 
 ```powershell
 python -m unittest discover -s tests -v
 node tests/recommendation-starts.cjs
 node tests/sticker-grid.cjs
+node --test tests/worker-auth.mjs
 ```

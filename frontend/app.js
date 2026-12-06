@@ -380,7 +380,8 @@
     return `<label class="field"><i><img src="assets/${icon}.svg" alt=""></i><input type="${type}" name="${name}" value="${h(value)}" placeholder="${label}" aria-label="${label}" autocomplete="${autocomplete}" ${required}>${view==="login"&&name==="password"?'<button type="button" data-act="forgot" class="pill">I forgot</button>':""}</label>`;
   }
   function auth(){
-    const [title,subtitle]={login:["Log in","Good to see you again."],signup:["Sign up","Welcome!"],reset:["Reset","No worries!"]}[view];
+    const hint="Use 15–256 characters for your new password.";
+    const [title,subtitle]={login:["Log in","Good to see you again."],signup:["Sign up",hint],reset:["Reset",hint]}[view];
     return `<div class="full auth city-back"><div class="auth-inner"><header class="intro"><p>NEW YORK CITY</p><h1>Find your<br>side of the city.</h1></header>
       <form id="auth-form" class="glass"><div class="form-head"><h2>${title}</h2><p>${subtitle}</p></div>
       <div><div class="fields">${view==="reset"?"":authField("name","Name")}${authField("email","e-mail address","email")}${authField("password",view==="reset"?"New password":"Password","password")}</div>
@@ -797,6 +798,7 @@
       }
       data.email=data.email.trim().toLowerCase();data.name=data.name?.trim();
       if(view==="signup"&&!data.name)throw new Error("Enter your name.");
+      if(view==="signup"||view==="reset")window.validateNewPassword(data.password);
       if(view==="reset"){
         await account.reset(data);
         user=null;book=null;notify("Password updated. Log in to continue.");

@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from serve import Application, Handler
+from api.personal import password_hash
 
 
 class ExplorerTests(unittest.TestCase):
@@ -48,8 +49,28 @@ class ExplorerTests(unittest.TestCase):
         self.server.application = Application(self.server.server_port)
         self.assertEqual(self.request("map/markers")[1], [])
 
+    def test_new_password_policy_and_legacy_login(self):
+        form = {"name": "Test", "email": "test@example.org", "password": "a" * 15}
+        for invalid in ("x", " " * 15, "a" * 257, "💡" * 14, None):
+            self.assertEqual(self.request("auth/signup", dict(form, password=invalid))[0], 400)
+        status, _, cookies = self.request("auth/signup", form)
+        self.assertEqual(status, 201)
+        self.assertEqual(self.request("auth/reset", dict(form, password="short"), cookies)[0], 400)
+        self.assertEqual(self.request("me", cookies=cookies)[0], 200)
+        with self.server.application.personal.connect() as db:
+            salt = bytes(16)
+            db.execute("UPDATE users SET salt=?,password_hash=?", (salt, password_hash("old", salt)))
+        self.assertEqual(self.request("auth/login", dict(form, password="old"))[0], 200)
+
+    def test_expired_login_cannot_authorize_recovery(self):
+        form = {"name": "Test", "email": "test@example.org", "password": "first test phrase"}
+        _, _, cookies = self.request("auth/signup", form)
+        with self.server.application.personal.connect() as db:
+            db.execute("UPDATE sessions SET expires=0")
+        self.assertEqual(self.request("auth/reset", form, cookies)[0], 403)
+
     def test_logout_revokes_only_that_login_and_password_change_revokes_all(self):
-        form = {"name": "Test", "email": "test@example.org", "password": "first"}
+        form = {"name": "Test", "email": "test@example.org", "password": "first test phrase"}
         status, _, first = self.request("auth/signup", form)
         self.assertEqual(status, 201)
         status, _, second = self.request("auth/login", form)
@@ -57,7 +78,7 @@ class ExplorerTests(unittest.TestCase):
         status, _, cleared = self.request("auth/logout", {}, {"wanderhood_session": first["wanderhood_session"]})
         self.assertEqual(status, 200)
         self.assertEqual(cleared, {"wanderhood_session": "", "wanderhood_recovery": ""})
-        changed = dict(form, password="second")
+        changed = dict(form, password="second test phrase")
         self.assertEqual(self.request("auth/reset", changed, first)[0], 403)
         self.assertEqual(self.request("me", cookies=first)[0], 401)
         self.assertEqual(self.request("me", cookies=second)[0], 200)
@@ -66,7 +87,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(self.request("auth/login", changed)[0], 200)
 
     def test_edit_trip_in_place_and_keep_memories_private(self):
-        form = {"name": "Trip editor", "email": "owner@example.org", "password": "first"}
+        form = {"name": "Trip editor", "email": "owner@example.org", "password": "first test phrase"}
         _, _, owner = self.request("auth/signup", form)
         _, _, other = self.request("auth/signup", dict(form, email="other@example.org"))
         ids = [p["id"] for p in self.request("map/markers")[1]]

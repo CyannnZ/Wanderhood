@@ -1,5 +1,10 @@
 /* Local preview adapter. The private notebook is encrypted with a password-derived
    key and kept in IndexedDB. A production identity adapter can replace this object. */
+window.validateNewPassword = function validateNewPassword(password) {
+  const length = typeof password === "string" ? Array.from(password).length : 0;
+  if (length < 15 || length > 256 || !password.trim())
+    throw new Error("Use 15–256 characters, including at least one non-space character.");
+};
 window.createPreviewAccount = function createPreviewAccount(initialNotebook) {
   let dbPromise, unlocked;
   const bytes = n => crypto.getRandomValues(new Uint8Array(n));
@@ -51,6 +56,7 @@ window.createPreviewAccount = function createPreviewAccount(initialNotebook) {
   }
   return {
     async signup({name,email,password}){
+      window.validateNewPassword(password);
       const salt=bytes(16), key=await keyFor(password,salt);
       const session={name,email,key,salt,revision:0};
       const notebook=initialNotebook();
@@ -68,6 +74,7 @@ window.createPreviewAccount = function createPreviewAccount(initialNotebook) {
       return {name:record.name,email,notebook:JSON.parse(new TextDecoder().decode(content))};
     },
     async reset({email,password}){
+      window.validateNewPassword(password);
       const saved=JSON.parse(sessionStorage.getItem(recoverySlot)||"null"),record=await read(email);
       if(!record||saved?.email!==email)throw new Error("Open Reset in the tab you last used to sign in.");
       const key=await crypto.subtle.importKey("jwk",saved.key,"AES-GCM",false,["decrypt"]);

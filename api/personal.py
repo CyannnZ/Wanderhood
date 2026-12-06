@@ -35,7 +35,9 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def password_hash(password, salt):
+def password_hash(password, salt, *, creating=False):
+    if creating and (not isinstance(password, str) or not 15 <= len(password) <= 256 or not password.strip()):
+        raise ApiError(400, "Use 15–256 characters, including at least one non-space character.")
     if not isinstance(password, str) or not 1 <= len(password) <= 256:
         raise ApiError(400, "Enter a password of up to 256 characters.")
     return hashlib.scrypt(password.encode(), salt=salt, n=2**15, r=8, p=1, maxmem=64*1024*1024)
@@ -114,7 +116,7 @@ class Personal:
         if signup:
             name = string(body.get("name"),"name",120)
             salt = secrets.token_bytes(16)
-            encoded = password_hash(body.get("password"),salt)
+            encoded = password_hash(body.get("password"), salt, creating=True)
             try:
                 db.execute("INSERT INTO users(name,email,salt,password_hash) VALUES(?,?,?,?)",(name,email,salt,encoded))
             except sqlite3.IntegrityError:
@@ -136,9 +138,10 @@ class Personal:
     def reset_password(self, db, body, recovery, session=""):
         email = email_address(body)
         db.execute("BEGIN IMMEDIATE")
-        row = db.execute("""SELECT owner FROM resets JOIN users ON users.id=resets.owner
-                            WHERE digest=? AND expires>? AND email=?""",
-                         (digest(recovery),time.time(),email)).fetchone()
+        row = db.execute("""SELECT r.owner FROM resets r JOIN users u ON u.id=r.owner
+                            JOIN sessions s ON s.digest=r.session_digest AND s.owner=r.owner
+                            WHERE r.digest=? AND r.expires>? AND s.expires>? AND u.email=?""",
+                         (digest(recovery),time.time(),time.time(),email)).fetchone()
         if not row:
             row = db.execute("""SELECT owner FROM sessions JOIN users ON users.id=sessions.owner
                                 WHERE digest=? AND expires>? AND email=?""",
@@ -146,7 +149,7 @@ class Personal:
         if not row:
             raise ApiError(403,"Use a browser where you are still signed in to this account.")
         salt = secrets.token_bytes(16)
-        encoded = password_hash(body.get("password"),salt)
+        encoded = password_hash(body.get("password"), salt, creating=True)
         owner = row["owner"]
         db.execute("UPDATE users SET salt=?,password_hash=? WHERE id=?",(salt,encoded,owner))
         db.execute("DELETE FROM resets WHERE owner=?",(owner,))

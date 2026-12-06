@@ -57,9 +57,12 @@ async function limit(request, db, action) {
     throw new ApiError(429,"Please wait before trying again.");
 }
 
-async function passwordHash(password, salt) {
-  if (typeof password !== "string" || password.length < 1 || password.length > 256)
-    throw new ApiError(400, "Enter a password of up to 256 characters.");
+async function passwordHash(password, salt, creating = false) {
+  // Existing accounts may have shorter passwords. Enforce the new minimum on writes.
+  const length = typeof password === "string" ? Array.from(password).length : 0;
+  if (creating && (length < 15 || length > 256 || !password.trim()))
+    throw new ApiError(400, "Use 15–256 characters, including at least one non-space character.");
+  if (!length || length > 256) throw new ApiError(400, "Enter a valid password.");
   return Buffer.from(await scrypt(password, Buffer.from(salt, "hex"), 64,
     { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 })).toString("hex");
 }
@@ -115,7 +118,7 @@ export async function handlePersonal(request, env, parts, json, placeExists) {
     if (signup) {
       if (user) throw new ApiError(409, "An account already uses this email.");
       const name = field(json.name, "name", 120), salt = randomBytes(16).toString("hex");
-      const hash = await passwordHash(json.password, salt);
+      const hash = await passwordHash(json.password, salt, true);
       try {
         await db.prepare("INSERT INTO users(email,name,salt,password_hash,hash_type) VALUES(?,?,?,?,?)")
           .bind(email, name, salt, hash, "scrypt").run();
@@ -131,31 +134,48 @@ export async function handlePersonal(request, env, parts, json, placeExists) {
         throw new ApiError(401, "Check your email and password.");
     }
     const session = token(), recovery = token(), expiry = now() + SESSION_TTL;
-    await db.batch([
+    const issued = await db.batch([
       db.prepare("DELETE FROM sessions WHERE expires<=?").bind(now()),
-      db.prepare("DELETE FROM resets WHERE expires<=?").bind(now()),
-      db.prepare("INSERT INTO sessions(digest,owner,expires) VALUES(?,?,?)").bind(digest(session), user.id, expiry),
-      db.prepare("INSERT INTO resets(digest,owner,expires,session_digest) VALUES(?,?,?,?)")
-        .bind(digest(recovery), user.id, expiry, digest(session))
+      db.prepare("DELETE FROM resets WHERE expires<=? OR NOT EXISTS (SELECT 1 FROM sessions WHERE digest=resets.session_digest AND owner=resets.owner)").bind(now()),
+      // A password change during scrypt must not issue a session for the old hash.
+      db.prepare("INSERT INTO sessions(digest,owner,expires) SELECT ?,id,? FROM users WHERE id=? AND password_hash=?")
+        .bind(digest(session), expiry, user.id, user.password_hash),
+      db.prepare("INSERT INTO resets(digest,owner,expires,session_digest) SELECT ?,owner,expires,digest FROM sessions WHERE digest=?")
+        .bind(digest(recovery), digest(session))
     ]);
+    if (!issued[2].meta.changes) throw new ApiError(401, "Sign in again.");
     return { data: await profile(db, user), status: signup ? 201 : 200, cookies: sessionCookies(request, session, recovery) };
   }
   if (parts.join("/") === "auth/logout" && method === "POST") {
-    await db.prepare("DELETE FROM sessions WHERE digest=?").bind(digest(cookies(request).wanderhood_session || "")).run();
+    const session = digest(cookies(request).wanderhood_session || "");
+    await db.batch([
+      db.prepare("DELETE FROM resets WHERE session_digest=?").bind(session),
+      db.prepare("DELETE FROM sessions WHERE digest=?").bind(session)
+    ]);
     return { data: { ok: true }, cookies: sessionCookies(request) };
   }
   if (parts.join("/") === "auth/reset" && method === "POST") {
     await limit(request, db, "reset");
     const email = emailAddress(json), c = cookies(request);
-    const owner = await db.prepare("SELECT users.id FROM users LEFT JOIN sessions ON sessions.owner=users.id AND sessions.digest=? AND sessions.expires>? LEFT JOIN resets ON resets.owner=users.id AND resets.digest=? AND resets.expires>? WHERE users.email=? AND (sessions.owner IS NOT NULL OR resets.owner IS NOT NULL)")
-      .bind(digest(c.wanderhood_session || ""), now(), digest(c.wanderhood_recovery || ""), now(), email).first();
-    if (!owner) throw new ApiError(403, "Use a browser where you are still signed in to this account.");
-    const salt = randomBytes(16).toString("hex"), hash = await passwordHash(json.password, salt);
-    await db.batch([
-      db.prepare("UPDATE users SET salt=?,password_hash=?,hash_type='scrypt' WHERE id=?").bind(salt, hash, owner.id),
-      db.prepare("DELETE FROM resets WHERE owner=?").bind(owner.id),
-      db.prepare("DELETE FROM sessions WHERE owner=?").bind(owner.id)
+    const credentials = [email, digest(c.wanderhood_session || ""), digest(c.wanderhood_recovery || "")];
+    // A recovery cookie is valid only while its original login is still active.
+    const authorized = `SELECT u.id FROM users u JOIN sessions s ON s.owner=u.id
+      WHERE u.email=? AND s.expires>unixepoch() AND (s.digest=? OR EXISTS (
+        SELECT 1 FROM resets r WHERE r.digest=? AND r.session_digest=s.digest
+          AND r.owner=u.id AND r.expires>unixepoch()))`;
+    const denied = () => new ApiError(403, "Use a browser where you are still signed in to this account.");
+    const owner = await db.prepare(authorized).bind(...credentials).first();
+    if (!owner) throw denied();
+    const salt = randomBytes(16).toString("hex"), hash = await passwordHash(json.password, salt, true);
+    // Recheck after hashing, inside the transaction. Revoke only if this update won.
+    const changed = "SELECT id FROM users WHERE id=? AND password_hash=?";
+    const [update] = await db.batch([
+      db.prepare(`UPDATE users SET salt=?,password_hash=?,hash_type='scrypt' WHERE id=(${authorized})`)
+        .bind(salt, hash, ...credentials),
+      db.prepare(`DELETE FROM resets WHERE owner=(${changed})`).bind(owner.id, hash),
+      db.prepare(`DELETE FROM sessions WHERE owner=(${changed})`).bind(owner.id, hash)
     ]);
+    if (!update.meta.changes) throw denied();
     return { data: { ok: true }, cookies: sessionCookies(request) };
   }
   const user = await userFor(request, db), owner = user.id;

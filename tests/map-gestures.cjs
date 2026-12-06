@@ -281,13 +281,15 @@ async function run(){
     const preview=await send("Runtime.evaluate",{awaitPromise:true,returnByValue:true,expression:`
       (async()=>{
         const account=window.createPreviewAccount(()=>({likes:[],trips:[],memories:[]}));
-        const form={email:"preview@example.org",name:"Preview",password:"initial"};
+        const form={email:"preview@example.org",name:"Preview",password:"initial test phrase"};
+        try{await account.signup({...form,password:"short"});return false;}catch{}
         await account.signup(form);
         account.logout();
-        try{await account.reset({...form,password:"changed"});return false;}catch{}
+        try{await account.reset({...form,password:"changed test phrase"});return false;}catch{}
         await account.login(form);
-        await account.reset({...form,password:"changed"});
-        return (await account.login({...form,password:"changed"})).email===form.email;
+        try{await account.reset({...form,password:"short"});return false;}catch{}
+        await account.reset({...form,password:"changed test phrase"});
+        return (await account.login({...form,password:"changed test phrase"})).email===form.email;
       })()`});
     assert.equal(preview.result.value,true,"Standalone sign-out and password recovery");
     console.log("PASS: policy links, ordered walking directions and standalone password recovery.");

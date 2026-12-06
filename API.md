@@ -48,6 +48,12 @@ Coordinates use WGS84 in **[longitude, latitude]** order. This public line conne
 }
 ```
 
+## Account security
+
+New passwords must contain 15–256 Unicode characters and include a non-space character. Existing accounts can still sign in with a shorter password. Use **Change password** to update it.
+
+Each recovery cookie is tied to one active login. Signing out invalidates both credentials for that login. A password change revokes every session and recovery cookie for the account. The server checks the original login even for cookies issued before this update.
+
 ## JSON endpoints
 
 Paths below are relative to `/api/v1`. The server exposes the contract at `GET /api/v1/openapi.json`. Map images, tiles and place photos return image bytes. Other endpoints return JSON, with errors shaped as `{"error":{"status":400,"message":"..."}}`. [OpenAPI contract](api/openapi.json)

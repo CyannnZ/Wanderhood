@@ -442,7 +442,10 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "password"
+                    "format": "password",
+                    "minLength": 15,
+                    "maxLength": 256,
+                    "pattern": "\\S"
                   }
                 },
                 "required": [
@@ -504,7 +507,9 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "password"
+                    "format": "password",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 },
                 "required": [
@@ -1027,7 +1032,11 @@
                 "type": "object",
                 "properties": {
                   "password": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 15,
+                    "maxLength": 256,
+                    "pattern": "\\S"
                   },
                   "email": {
                     "type": "string",

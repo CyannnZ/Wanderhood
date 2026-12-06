@@ -34,7 +34,7 @@ Each plan brings together **two to five nearby stops** so you can explore one po
 
 **From straight lines to walking routes.** The selected stops must lie within one borough's land boundary and span at most 750 meters as the crow flies. The [route checks](analysis/expand_recommendations.py) use Google Routes to verify that each walking leg is at most 1 km. A route can still pass through a venue with limited hours or paid admission. Check access before setting out.
 
-See the [analysis guide in Chinese](analysis/README.md) for the steps to regenerate candidates, review routes, and publish the cards. The [recorded walking distances](analysis/routed.json) and card order are available in Git. Rebuilding the clusters requires the full local catalog, and new routing requests can incur charges.
+The [analysis guide](analysis/README.md) explains how to find clusters, check walking distances, and publish Recommendation Plans. You can inspect the [stop order and distances for each plan](analysis/routed.json) without an API key. Rebuilding the clusters requires the full local catalog, and new routing requests may incur charges.
 
 ## Run locally
 

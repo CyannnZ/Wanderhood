@@ -1,35 +1,76 @@
-# 推荐逛的片区
+# How Wanderhood builds Recommendation Plans
 
-首页右下角的 **Recommendations** 一次展示一张卡，所有已发布的卡都在同一个循环中。每次从地图进入时，随机从还没当过起点的卡里选一张。所有卡都当过起点后再开始下一轮，相邻两次不会相同。左右切换不会改变顺序，翻开地点详情再关闭会回到原卡。
+A group of places can look close on a map even when a river, a highway, or a park entrance makes the walk much longer. Wanderhood first looks for clusters of nearby places, then checks the walking distance between the stops it selects.
 
-## 候选片区怎么来
+The current [Recommendation Plans](../frontend/walk-areas.json) cover all five New York City boroughs. Each plan gives you two to five places to explore in one neighborhood.
 
-在项目根目录，用装有离线依赖的 Python 运行以下命令。
+| Stage | Result for the published catalog |
+| --- | ---: |
+| Places on the map | 6,360 |
+| Places outside a cluster | 2,705 |
+| Candidate clusters | 182 |
+| Published plans | 182 |
+| Distinct stops in those plans | 812 |
 
-```powershell
+The collection keeps the IDs and stop order of the 12 original handpicked plans and adds 170 more. Each cluster contributed one plan in this release. A large cluster can contain many more places than the plan shows.
+
+## Rebuild the plans
+
+Run the commands from the repository root with Python 3.11 or later. The full workflow expects a prepared catalog at `data/nyc_leisure.sqlite`. The four places in the [local demo](../README.md#run-locally) are enough to try the interface. To inspect the published results without the database, open the [route records](routed.json) and [plan cards](../frontend/walk-areas.json).
+
+### 1. Find candidate clusters
+
+```sh
 python -m pip install -r requirements-analysis.txt
 python -m analysis.build_walks
 ```
 
-分析读取本地 SQLite，通过和地图相同的目录筛选取出地点。按行政区分开，用 scikit-learn 的 DBSCAN 按球面距离寻找密集点。160 米范围内至少有 4 个点（含自身）就能形成核心点，因此整组的跨度可能大于 160 米。类别用于整理主题。缺类别、无法归入行政区或周围地点太少的记录可以没有候选组。报告写到 `analysis/local/candidates.json`，包括每个地点的归属、候选组成员、类别数量、最大直线跨度，以及整个组的凸包是否落在同一区的陆地边界内。完整报告仅用于本地核查。
+[The clustering script](build_walks.py) reads the same approved places that appear on the map. It groups them by borough and runs DBSCAN using haversine distance. A place is a core point when at least four places, including itself, fall within 160 meters. Overlapping groups of neighbors can form a cluster wider than 160 meters.
 
-这次对 6,360 个地图地点进行聚类，得到 182 个候选片区，2,705 个地点没有分组。全部 182 个候选各对应一张已发布的卡，共 812 个不同站点，每张 2–5 站。保留了原来编辑的 12 张卡及其行程 ID，新增 170 张。地点密集的大组从中选取一小块适合一起逛的范围，不会把整个行政区塞进一条路线。
+Places without a borough or category stay unassigned, as do isolated places that DBSCAN classifies as noise. The local report at `analysis/local/candidates.json` lists cluster membership, category counts, the greatest straight-line distance between members, and whether the cluster's convex hull fits inside the borough's land boundary.
 
-## 如何更新推荐
+### 2. Select stops and check walking distances
 
-1. 运行上面的聚类命令生成候选报告。
-2. 运行 `python -m analysis.expand_recommendations`。原有 12 张卡的编辑记录来自 `reviewed.json`。其他候选从一个有清晰名称的地点起步，优先选择附近不同类别的地点并去掉重名；同一张卡的地点须在同一区的陆地范围内，最大直线跨度不超过 750 米。检查的是最终入选地点，即使原始候选组很大也可以整理出紧凑的路线。
-3. 展开脚本调用项目的 Google Routes 步行接口，会使用配额。新增路线先获取各站之间两个方向的步行距离，在最多 5 个地点的全部顺序中选出总距离最短的一种，再单独请求整条路线。单段超过 1 公里时缩短组合并重新验证。老卡保留原顺序并重新核对。审查结果和各段米数写入 `routed.json`，本地成功请求可复用。若要取得全新路线数据，请使用一个新的本地检查缓存。API 失败不会覆盖发布清单。
-4. 需要定制标题和简介时编辑 `card-copy.json`，然后运行 `python -m analysis.build_walks --publish`。该命令重新计算聚类并核对候选覆盖、成员归属、跨度、陆地范围、分段数和重复 ID，最终写出 `frontend/walk-areas.json`。前端无需运行 Python。
+Set `GOOGLE_ROUTES_API_KEY` in your local `.env` or use a `GOOGLE_MAPS_API_KEY` with routing enabled. [Provider settings](../API.md#configuration-and-startup) are documented in the API guide. New routing requests use quota and may incur charges.
 
-路线核查仅确认地图服务能连接入选地点。博物馆、动物园、墓园、码头或岛上景点可能有门票、开放时间或共用入口，个别站之间的步行距离可能为零。路线从片区内开始，不含到达片区的交通。
+```sh
+python -m analysis.expand_recommendations
+```
 
-## 如何进入行程
+[The selection script](expand_recommendations.py) reads the original plans from [reviewed.json](reviewed.json). For each new plan it starts with a clearly named place, favors nearby stops in different categories, and skips duplicate names. The selected stops must fit within one borough's land boundary and span at most 750 meters in a straight line.
 
-点推荐封面图可以翻面，标题和简介保持原位。背面上方显示路线，下方按顺序列出照片、名称和类型。点地图空白处翻回封面，点编号或地点行打开对应的地点卡片。路线服务不可用时显示带编号的虚线示意。点 Add to trip 会将推荐加入 Trip 并打开站点编辑，再次点开会回到同一条行程。Plan 里的 Add 打开 Like，可以从收藏里选多个地点一起加回当前行程。初始停留时间按类别估算，步行耗时优先使用路线接口返回的值。预计停留时间不能推断营业时间。
+For new plans, the script measures walking distances in both directions between every pair of stops. It compares all possible orders for up to five stops, then requests the full route for the shortest order. If a leg exceeds 1 km, the script keeps the longest connected section that meets the limit and checks it again. A long leg in a handpicked plan requires review.
 
-要专门调整原有 12 张编辑卡的顺序，可运行 `python -m analysis.check_walk_order --apply`；随后重新运行展开和发布命令，使线路核查记录同步更新。
+The script writes distances and any reasons for exclusion to [routed.json](routed.json). It reuses successful checks in `analysis/local/recommendation-checks/`. To request fresh routes, move that local cache aside before rerunning the command. A failed request leaves the published cards in place.
 
-从 Like 新建行程或添加站点时，Plan 自动比较当前顺序和候选顺序的步行距离。三个站点会比较六种顺序，更多站点会检查地理距离推算的顺序及其反向。路线服务不可用时保留现有顺序。右滑站点露出 Delete。整行都是可操作区域，手机上轻滑滚动列表，长按后拖动换序，电脑上直接拖动。已保存的 Trip 和 Plan 共用固定高度的照片、名称和类别列表。地图编号和站点名称都可以打开地点详情。
+### 3. Review and publish
 
-点 Save 保存草稿。在 Trip 中打开行程，点 Start 旁边的 Plan 可以继续编辑。较早版本保存的行程第一次进入 Plan 时也会检查顺序。用新版保存后会保留你确认的顺序。返回会放弃这次修改，再次保存会更新同一条行程。
+Edit [card-copy.json](card-copy.json) to customize titles and descriptions, then run the publication check.
+
+```sh
+python -m analysis.build_walks --publish
+```
+
+The script rebuilds the clusters and checks that every candidate has a route or an exclusion reason. It verifies stop membership, the order of handpicked stops, land boundaries, span, leg counts, walking distances, and unique plan IDs. It then writes [frontend/walk-areas.json](../frontend/walk-areas.json), which the browser reads directly.
+
+To revisit the order of the 12 handpicked plans, start the [local server](../README.md#run-locally) with the full catalog. In a second terminal, run the following command to preview the comparison.
+
+```sh
+python -m analysis.check_walk_order --base http://localhost:8000
+```
+
+Add `--apply` to save the revised order in [reviewed.json](reviewed.json). Repeat steps 2 and 3 to refresh the route records and published cards.
+
+## Explore a plan on the map
+
+Open [Recommendations](https://wanderhood.chenyan-zhao03.workers.dev/?view=recommendations) to browse one card at a time. The app picks a different starting card on each visit until every card has appeared first. Browsing follows a fixed loop, and closing a place card returns you to the same plan.
+
+Tap a cover to see the route and the ordered list of stops. Tap a number or a row for place details, or tap an empty part of the map to return to the cover. A dashed line shows the stop order when walking directions are unavailable.
+
+Choose **Add to trip** to save the plan and edit its stops. Opening the same plan again returns you to that trip.
+
+- In **Plan**, tap **Add** to choose more places from **Like**. Swipe right on a stop to reveal **Delete**. Press and hold to drag a stop on a phone, or drag it directly on a computer.
+- When you start from **Like** or add stops, the planner compares possible orders. For three stops it checks all six orders. For larger groups it also tries a geographically estimated order and its reverse. If routing is unavailable, it keeps the current order.
+- Tap **Save** to keep your changes. To edit a saved trip, open **Trip** and tap **Plan** beside **Start**. Older trips may get one order check the first time you edit them. Saving preserves the order you confirm. Going back discards unsaved edits.
+
+Visit times are estimates based on place categories. Walking times come from the route provider when available and exclude travel to the first stop. Two venues may share an entrance, so a leg can measure zero meters. Check admission, hours, and access before heading out.
